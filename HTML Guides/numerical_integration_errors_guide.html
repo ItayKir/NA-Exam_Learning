@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>המדריך המלא לניתוח שגיאות והשוואת קירובים באינטגרציה נומרית | מבוא לאנליזה נומרית</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5fd;
+      --ink: #172033;
+      --muted: #52607a;
+      --border: #dfe6f2;
+      --primary: #2f54eb;
+      --primary-dark: #1d39c4;
+      --primary-light: #eef2ff;
+      --emerald: #0ca678;
+      --emerald-bg: #e6fcf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e03131;
+      --rose-bg: #fff5f5;
+      --violet: #7048e8;
+      --violet-bg: #f3f0ff;
+      --shadow: 0 8px 28px rgba(23, 32, 51, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16.5px;
+    }
+
+    /* Ensure math is always LTR so signs never flip in Hebrew */
+    .katex, .katex-display, .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 4px;
+      margin: 14px 0;
+    }
+
+    /* Progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--violet), var(--emerald));
+      z-index: 1001;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Nav */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 7px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    nav.nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    nav.nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    nav.nav-links a:hover,
+    nav.nav-links a.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 45%, #3730a3 100%);
+      color: #fff;
+      padding: 54px 20px 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(99, 102, 241, 0.35), transparent 40%),
+        radial-gradient(circle at 82% 75%, rgba(16, 185, 129, 0.22), transparent 45%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.9rem, 3.8vw, 2.75rem);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .hero p.lead {
+      margin: 0 0 26px;
+      max-width: 760px;
+      font-size: 1.08rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .stat-chip strong {
+      color: #a5f3fc;
+      margin-left: 4px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1020px;
+      margin: -28px auto 64px;
+      padding: 0 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 34px;
+      margin-bottom: 28px;
+      scroll-margin-top: 78px;
+    }
+
+    @media (max-width: 680px) {
+      section.card {
+        padding: 22px 18px;
+      }
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .muted-note {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 18px 0;
+      border-right: 4px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .callout.tip {
+      border-right-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .callout.warn {
+      border-right-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .callout.danger {
+      border-right-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .callout.violet {
+      border-right-color: var(--violet);
+      background: var(--violet-bg);
+    }
+
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    /* Formula Highlight Box */
+    .formula-box {
+      background: linear-gradient(180deg, #f8faff 0%, #eff4ff 100%);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .formula-box.success {
+      background: linear-gradient(180deg, #f2fdf9 0%, #e6fcf5 100%);
+      border-color: #96f2d7;
+    }
+
+    /* Golden Rule Highlight Box */
+    .golden-rule {
+      margin-top: 26px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+      border-radius: 14px;
+      padding: 22px 24px;
+      scroll-margin-top: 86px;
+    }
+
+    .golden-rule h3 {
+      margin-top: 0;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .golden-rule .formula-box {
+      background: #fff;
+      border-color: #fcd34d;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .var-card {
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .var-card .var-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5fd;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-highlight td {
+      background: #eef2ff;
+      font-weight: 600;
+    }
+
+    /* Recipe Steps */
+    .steps-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 16px;
+      background: #fbfcff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .step-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Interactive Canvas Section */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #fcfdff;
+    }
+
+    .controls-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .slider-row {
+      margin-bottom: 14px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline.active-choice {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+    }
+
+    .metric-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .metric-sub {
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-left: 6px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(47, 84, 235, 0.25);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Solver Lab */
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: end;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .field.wide {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 720px) {
+      .lab-controls {
+        grid-template-columns: 1fr;
+      }
+      .field.wide {
+        grid-column: span 1;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .field select,
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"] {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .field select:focus,
+    .field input[type="text"]:focus,
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 84, 235, 0.14);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(47, 84, 235, 0.28);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lab-output {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: #fff;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: var(--emerald-bg); color: #087f5b; }
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-amber { background: var(--amber-bg); color: #b45309; }
+    .badge-violet { background: var(--violet-bg); color: var(--violet); }
+
+    /* Practice Quiz Cards */
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      background: #fcfdff;
+      scroll-margin-top: 86px;
+    }
+
+    .exercise-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .exercise-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quiz-opt {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.94rem;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #087f5b;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
+    .quiz-feedback {
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin: 8px 0 10px;
+      min-height: 24px;
+    }
+
+    details.solution-toggle {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    details.solution-toggle summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f8faff;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.solution-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.solution-toggle summary::after {
+      content: "▼";
+      font-size: 0.78rem;
+      transition: transform 0.2s ease;
+    }
+
+    details.solution-toggle[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .solution-body {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Mistakes & Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .check-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .check-card h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 20px 40px;
+    }
+
+    @media print {
+      header.topbar, #scroll-progress, .presets, .btn, .btn-outline, input[type="range"] {
+        display: none !important;
+      }
+      body { background: #fff; }
+      section.card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">∫f</span>
+        <span>שגיאות אינטגרציה נומרית</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#intuition">1. אינטואיציה</a>
+        <a href="#toolkit">2. טבלת השגיאות</a>
+        <a href="#recipe">3. המתכון המלא</a>
+        <a href="#examples">4. דוגמאות פתורות</a>
+        <a href="#lab">5. מעבדה אינטראקטיבית</a>
+        <a href="#practice">6. תרגול עצמי</a>
+        <a href="#pitfalls">7. מלכודות למבחן</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-pill">מבוא לאנליזה נומרית • תרגול 11 (חלק 1) • הכנה מלאה למבחן</div>
+      <h1>איך פותרים כל תרגיל בניתוח שגיאות והשוואת קירובים באינטגרציה נומרית — מאפס עד מאה</h1>
+      <p class="lead">
+        איך קובעים בתוך שניות אם השגיאה חיובית, שלילית או אפס? מתי סימטריה או דרגת פולינום מאפסות את השגיאה, למה $m=2$ יכול לנצח את $m=3$ בפונקציה מפוצלת, ואיך מסדרים את כל הקירובים מהקטן לגדול בלי לחשב את האינטגרל?
+      </p>
+      <div class="hero-stats">
+        <div class="stat-chip"><strong>10 מתוך 12 מבחנים</strong> (12 הופעות — סוג השאלה הנפוץ ביותר!)</div>
+        <div class="stat-chip"><strong>הכלי המרכזי:</strong> סימני $f', f'', f^{(4)}$, סימטריה ונוסחאות השגיאה</div>
+        <div class="stat-chip"><strong>כולל:</strong> מעבדת שטחים חיה, מחשבון חסמי שגיאה ו-4 שאלות בוחן</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================================================ -->
+    <!-- SECTION 1: INTUITION & VISUAL LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="intuition">
+      <span class="section-tag">חלק 1 • האינטואיציה</span>
+      <h2>מאיפה בכלל מגיעה השגיאה, ומה אומר הסימן שלה?</h2>
+      <p>
+        כל שיטת אינטגרציה נומרית נולדת מאותו רעיון פשוט: במקום לחשב את השטח המדויק $I = \int_a^b f(x)\,dx$, אנחנו מחליפים את $f(x)$ ב<strong>פולינום אינטרפולציה ממעלה $i$</strong> (קבוע במלבן ובמידפוינט, קו ישר בטרפז, פרבולה בסימפסון) ומחשבים את האינטגרל שלו, שאותו נסמן ב-$I_i$.
+      </p>
+
+      <div class="formula-box">
+        $$ E_i = I - I_i = \int_a^b f(x)\,dx - I_i, \qquad E_i^{\text{Total}} = I - I_i^{\text{Total}} $$
+      </div>
+
+      <p>
+        שימו לב למוסכמת הסימן של הקורס (תרגול 11): השגיאה היא תמיד <strong>האמיתי פחות המקורב</strong>!
+        לכן: אם השיטה <strong>מקרבת מלמטה</strong> ($I_i < I$, חסר לנו שטח) — השגיאה <strong>חיובית</strong> ($E_i > 0$). אם השיטה <strong>מקרבת מלמעלה</strong> ($I_i > I$, לקחנו עודף שטח) — השגיאה <strong>שלילית</strong> ($E_i < 0$). ולפעמים, גם כשפולינום האינטרפולציה עצמו לא מדויק בכלל, השטח העודף בצד אחד והשטח החסר בצד השני <strong>מתקזזים בדיוק לאפס</strong> ($E_i = 0$)!
+      </p>
+
+      <h3>מעבדה ויזואלית: ראו בעיניים מתי השגיאה חיובית, שלילית או אפס</h3>
+      <p class="muted-note">בחרו פונקציה, שיטת קירוב ומספר תתי-קטעים $m$. שימו לב במיוחד לפונקציה המפוצלת מתרגול 11 כשעוברים מ-$m=2$ ל-$m=3$, ולפונקציה האי-זוגית $x^3$!</p>
+
+      <div class="viz-grid">
+        <div class="canvas-box">
+          <canvas id="vizCanvas" class="viz-canvas" width="560" height="340"></canvas>
+        </div>
+        <div class="controls-panel">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>בחרו פונקציה:</span>
+            </div>
+            <div class="btn-group" id="vizFuncBtns">
+              <button class="btn-outline active-choice" data-func="convex" onclick="setVizFunc('convex')">קמורה עולה $e^x$</button>
+              <button class="btn-outline" data-func="concave" onclick="setVizFunc('concave')">קעורה $\sqrt{x+1}$</button>
+              <button class="btn-outline" data-func="odd" onclick="setVizFunc('odd')">אי-זוגית $x^3$</button>
+              <button class="btn-outline" data-func="piecewise" onclick="setVizFunc('piecewise')">מפוצלת (תרגול 11)</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>שיטה מוצגת על הגרף:</span>
+            </div>
+            <div class="btn-group" id="vizMethodBtns">
+              <button class="btn-outline" data-method="left" onclick="setVizMethod('left')">מלבן שמאלי $I_0$</button>
+              <button class="btn-outline" data-method="mid" onclick="setVizMethod('mid')">מידפוינט $I_{\text{mid}}$</button>
+              <button class="btn-outline active-choice" data-method="trap" onclick="setVizMethod('trap')">טרפז $I_1$</button>
+              <button class="btn-outline" data-method="simp" onclick="setVizMethod('simp')">סימפסון $I_2$</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>מספר מקטעים ($m$):</span>
+              <span class="mono" id="paramValLabel" style="color: var(--primary); font-size: 1.05rem;">2</span>
+            </div>
+            <input type="range" id="paramSlider" min="1" max="8" step="1" value="2" />
+            <div class="btn-group">
+              <button class="btn-outline" onclick="setVizParam(1)">פשוט ($m=1$)</button>
+              <button class="btn-outline" onclick="setVizParam(2)">$m=2$</button>
+              <button class="btn-outline" onclick="setVizParam(3)">$m=3$</button>
+              <button class="btn-outline" onclick="setVizParam(6)">$m=6$</button>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#172033"></span>אינטגרל מדויק $I$</span>
+              <span class="mono" id="metricExact"></span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#d97706"></span>מלבן שמאלי $I_0^{\text{Total}}$</span>
+              <span class="mono" id="metricLeft"></span>
+            </div>
+            <div class="metric-sub">שגיאה $E_0$: <span class="mono" id="metricLeftErr" style="font-weight:700;"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#0ca678"></span>מידפוינט $I_{\text{mid}}^{\text{Total}}$</span>
+              <span class="mono" id="metricMid"></span>
+            </div>
+            <div class="metric-sub">שגיאה $E_{\text{mid}}$: <span class="mono" id="metricMidErr" style="font-weight:700;"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#e03131"></span>טרפז $I_1^{\text{Total}}$</span>
+              <span class="mono" id="metricTrap"></span>
+            </div>
+            <div class="metric-sub">שגיאה $E_1$: <span class="mono" id="metricTrapErr" style="font-weight:700;"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#7048e8"></span>סימפסון $I_2^{\text{Total}}$</span>
+              <span class="mono" id="metricSimp"></span>
+            </div>
+            <div class="metric-sub">שגיאה $E_2$: <span class="mono" id="metricSimpErr" style="font-weight:700;"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: CORE TOOLKIT & REFERENCE TABLE                    -->
+    <!-- ============================================================ -->
+    <section class="card" id="toolkit">
+      <span class="section-tag">חלק 2 • ארגז הכלים</span>
+      <h2>טבלת הקירובים, נוסחאות השגיאה והקשרים האלגבריים</h2>
+      <p>
+        עבור פונקציה חלקה מספיק על $[a, b]$, קיימת נקודה $\mu \in (a,b)$ כך ששגיאת השיטה הפשוטה מתבטאת באמצעות נגזרת אחת של $f$. בשיטה המורכבת מחלקים ל-$m$ מקטעי שיטה, ורוחב הצעד הוא $h = \frac{b-a}{m}$ (במלבנים, מידפוינט וטרפז) או $h = \frac{b-a}{2m}$ (בסימפסון, כי כל מקטע פרבולי דורש שני חצאי-צעדים).
+      </p>
+
+      <div class="formula-box">
+        $$ h_{\text{rect, mid, trap}} = \frac{b-a}{m}, \qquad h_{\text{Simpson}} = \frac{b-a}{2m}, \qquad M_k = \sup_{\mu \in (a,b)} \left|f^{(k)}(\mu)\right| $$
+      </div>
+
+      <h3>טבלת השוואה מלאה של 5 שיטות האינטגרציה</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>שיטה (וסימון בתרגול 11)</th>
+              <th>נוסחה פשוטה על $[a,b]$</th>
+              <th>שגיאה פשוטה $E = I - I_{\text{num}}$</th>
+              <th>חסם שגיאה מורכבת ($m$ מקטעים)</th>
+              <th>מעלת דיוק $d$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>מלבן שמאלי</strong> ($I_0$, ברירת מחדל)</td>
+              <td>$f(a)(b-a)$</td>
+              <td>$+\dfrac{(b-a)^2}{2} f'(\mu)$</td>
+              <td>$\dfrac{b-a}{2}\,h\,M_1$</td>
+              <td>$d = 0$ (קבועות)</td>
+            </tr>
+            <tr>
+              <td><strong>מלבן ימני</strong> ($I_{0,R}$)</td>
+              <td>$f(b)(b-a)$</td>
+              <td>$-\dfrac{(b-a)^2}{2} f'(\mu)$</td>
+              <td>$\dfrac{b-a}{2}\,h\,M_1$</td>
+              <td>$d = 0$ (קבועות)</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong>מידפוינט</strong> ($I_{\text{mid}}$) ★</td>
+              <td>$f\!\left(\dfrac{a+b}{2}\right)(b-a)$</td>
+              <td>$+\dfrac{(b-a)^3}{24} f''(\mu)$</td>
+              <td>$\dfrac{b-a}{24}\,h^2\,M_2$</td>
+              <td>$d = 1$ (ליניאריות!)</td>
+            </tr>
+            <tr>
+              <td><strong>טרפז</strong> ($I_1$)</td>
+              <td>$\dfrac{f(a)+f(b)}{2}(b-a)$</td>
+              <td>$-\dfrac{(b-a)^3}{12} f''(\mu)$</td>
+              <td>$\dfrac{b-a}{12}\,h^2\,M_2$</td>
+              <td>$d = 1$ (ליניאריות)</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong>סימפסון</strong> ($I_2$) ★</td>
+              <td>$\dfrac{b-a}{6}\!\left[f(a)+4f\!\left(\dfrac{a+b}{2}\right)+f(b)\right]$</td>
+              <td>$-\dfrac{1}{90}\!\left(\dfrac{b-a}{2}\right)^5 f^{(4)}(\mu)$</td>
+              <td>$\dfrac{b-a}{180}\,h^4\,M_4 = \dfrac{(b-a)^5}{2880\,m^4}\,M_4$</td>
+              <td>$d = 3$ (מעלה $\le 3$!)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>הזהויות הזהובות להשוואה מהירה בין השיטות (בלי לחשב את $I$!)</h3>
+      <p>שתי זהויות אלגבריות פשוטות שמאפשרות לקפוץ בין שיטות ולסדר אותן מהקטן לגדול בשאלות מבחן:</p>
+      <div class="formula-box">
+        $$ I_1^{(m=2)} = \frac{I_1 + I_{\text{mid}}}{2}, \qquad\qquad I_2 = \frac{2 I_{\text{mid}} + I_1}{3} $$
+      </div>
+      <p>
+        מכאן נובעת מיד <strong>שרשרת ההיררכיה לקמירות קבועה</strong>:
+      </p>
+      <ul>
+        <li>אם $f''(x) > 0$ (<strong>קמורה ממש</strong>): המיתר מעל הגרף והמשיק באמצע מתחת לגרף $\implies$ $I_{\text{mid}} < I < I_1^{(m=2)} < I_1$, וכמו כן $|E_{\text{mid}}| \approx \frac{1}{2}|E_1|$ (מידפוינט מדויק בערך פי 2 מטרפז!).</li>
+        <li>אם $f''(x) < 0$ (<strong>קעורה ממש</strong>): כל האי-שוויונות מתהפכים $\implies$ $I_1 < I_1^{(m=2)} < I < I_{\text{mid}}$.</li>
+      </ul>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 טריק של 2 שניות לזכירת כל הסימנים בלי לשנן בעל-פה</div>
+        <div>
+          שכחתם אם בטרפז יש מינוס ובמידפוינט פלוס? ציירו בראש חיוך קמור $f(x) = x^2$ ($f'' > 0$):
+          המיתר של הטרפז יושב <strong>מעל</strong> הקערה $\implies I_1 > I \implies E_1 = I - I_1 < 0$ (מינוס!).
+          המלבן של מידפוינט יושב <strong>מתחת</strong> לקערה (קרוב לקודקוד) $\implies I_{\text{mid}} < I \implies E_{\text{mid}} > 0$ (פלוס!).
+          ועבור מלבן שמאלי, ציירו קו עולה $f(x)=x$ ($f'>0$): המלבן מהקצה השמאלי תמיד <strong>מתחת</strong> לקו $\implies I_0 < I \implies E_0 > 0$ (פלוס!).
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: STEP-BY-STEP RECIPE + GOLDEN RULE                 -->
+    <!-- ============================================================ -->
+    <section class="card" id="recipe">
+      <span class="section-tag">חלק 3 • המתכון המנצח</span>
+      <h2>אלגוריתם 5 השלבים לפתרון כל שאלת שגיאות והשוואה (עובד ב-100% מהמקרים!)</h2>
+      <p>בכל פעם שמופיעה במבחן שאלה על סימן שגיאה, איפוס שגיאה, השוואת שיטות או חסם $m$ — עובדים לפי הסדר הבא ולא נופלים באף מלכודת:</p>
+
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>בודקים חלקות ונקודות פיצול לפני הכול!</h4>
+            <p>
+              האם $f(x)$ גזירה ברציפות ב<strong>כל</strong> הקטע $(a,b)$? אם הפונקציה <strong>מפוצלת</strong> או מכילה ערך מוחלט / "פינה" בנקודה $x^*$ בתוך $(a,b)$ — <strong>אסור</strong> להפעיל אוטומטית את נוסחאות השגיאה עם $f'', f^{(4)}$. במקום זאת, פצלו את האינטגרל ב-$x^*$, ובדקו האם נקודות החלוקה של השיטה המורכבת נופלות בדיוק על $x^*$ (אם כן — אין שגיאת חציה!).
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>סורקים קיצורי דרך לאיפוס שגיאה ($E = 0$)</h4>
+            <p>
+              שגיאה מתאפסת באחד משני מקרים:
+              (א) <strong>מעלת פולינום:</strong> $f$ היא פולינום ממעלה $\le d$ ($0$ למלבן, $1$ לטרפז/מידפוינט, $3$ לסימפסון).
+              (ב) <strong>אנטי-סימטריה (אי-זוגיות):</strong> הקטע סימטרי והפונקציה אנטי-סימטרית סביב מרכז הקטע $c = \frac{a+b}{2}$ (בפרט $f(-x) = -f(x)$ על $[-a,a]$, או $f = f_{\text{odd}} + p_d$ כש-$p_d$ פולינום ממעלה $\le d$), <strong>וגם</strong> השיטה סימטרית (מידפוינט, טרפז או סימפסון — לא מלבן שמאלי/ימני!).
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>גוזרים את הנגזרת הקובעת וקובעים את סימן השגיאה</h4>
+            <p>
+              מחשבים את הנגזרת המתאימה לשיטה: $f'$ למלבנים, $f''$ לטרפז ומידפוינט, $f^{(4)}$ לסימפסון.
+              אם הנגזרת שומרת על סימן קבוע בכל $(a,b)$ — מציבים בנוסחת השגיאה וקובעים מיד את סימן $E = I - I_{\text{num}}$.
+              אם הנגזרת <strong>מחליפה סימן</strong> בקטע (למשל נקודת פיתול), אין התחייבות כללית לסימן ויש לבדוק ישירות או לבדוק אם יש קיזוז.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>משווים שיטות או מחלצים חסם שגיאה ומינימום $m$</h4>
+            <p>
+              בשאלות השוואה תיאורטיות, מסדרים בעזרת מונוטוניות, קמירות והזהויות $I_1^{(m=2)} = \frac{I_1+I_{\text{mid}}}{2}$, $I_2 = \frac{2I_{\text{mid}}+I_1}{3}$.
+              בשאלות חסם ($|E^{\text{Total}}| \le \varepsilon$): מוצאים $M_k = \max_{[a,b]} |f^{(k)}|$, מציבים בנוסחת החסם המורכב, מבודדים את $m$ ומעגלים <strong>כלפי מעלה</strong> לשלם הקרוב ($\lceil m \rceil$). בסימפסון זוכרים תמיד ש-$h = \frac{b-a}{2m}$!
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>בדיקת שפיות מהירה (כולל בדיקת שפיות)</h4>
+            <p>
+              לפני שמסמנים תשובה: בדקו שוב שהסימן תואם את $E = I - I_{\text{num}}$ (ולא ההפך!), בדקו אם ה-$m$ שקיבלתם בשיטת סימפסון אכן מקיים $|E_2^{\text{Total}}(m)| \le \varepsilon$ בעוד $m-1$ גדול מ-$\varepsilon$, וודאו ששיטת מידפוינט וטרפז קיבלו סימנים <strong>הפוכים</strong> כשהקמירות קבועה.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout violet">
+        <div class="callout-title">🔄 הווריאנט הקלאסי של המבחן: "פונקציה מסתורית" בלי נוסחה מפורשת</div>
+        <div>
+          לעיתים במבחן לא נותנים נוסחה ל-$f(x)$, אלא רק מידע חלקי כמו: <em>"נתונה $f$ חלקה על $[a,b]$ כך ש-$f'(x) < 0$ ו-$f''(x) > 0$"</em>, ושואלים מי הכי גדול מבין $I_0, I_{0,R}, I_{\text{mid}}, I, I_1, I_1^{(m=2)}$.
+          במקרה כזה מפעילים שני פילטרים נפרדים:
+          <strong>פילטר המונוטוניות ($f'<0$):</strong> מלבן ימני קטן מכל השאר ומלבן שמאלי גדול מכל השאר ($I_{0,R} < \dots < I_0$).
+          <strong>פילטר הקמירות ($f''>0$):</strong> בפנים תמיד מתקיים $I_{\text{mid}} < I < I_1^{(m=2)} < I_1$.
+          יחד מתקבלת השרשרת המלאה: $I_{0,R} < I_{\text{mid}} < I < I_1^{(m=2)} < I_1 < I_0$!
+        </div>
+      </div>
+
+      <!-- Golden Rule Box -->
+      <div class="golden-rule" id="golden-rule">
+        <h3>✨ כלל הזהב למבחן: משולש "דרגת דיוק – סימטריה – סימן נגזרת"</h3>
+        <p>לפני כל חישוב ארוך, בדקו שלושה גדלים שמאפשרים לפתור רבות משאלות המבחן ב-10 שניות:</p>
+
+        <div class="var-grid">
+          <div class="var-card">
+            <strong style="color: var(--primary); font-size: 1.05rem;">$d$ — מעלת הדיוק</strong>
+            <div class="var-desc">מלבנים: $d=0$. מידפוינט וטרפז: $d=1$. סימפסון: $d=3$. כל איבר פולינומי ממעלה $\le d$ תורם <strong>אפס שגיאה</strong> ואפשר למחוק אותו מחישוב השגיאה!</div>
+          </div>
+          <div class="var-card">
+            <strong style="color: var(--violet); font-size: 1.05rem;">$c = \frac{a+b}{2}$ — סימטריה</strong>
+            <div class="var-desc">כל רכיב אי-זוגי סביב $c$ (ובפרט פונקציה אי-זוגית על $[-a,a]$) נותן <strong>$E = 0$</strong> בכל שיטה סימטרית ($I_{\text{mid}}, I_1, I_2$), גם אם מעלתו גבוהה מ-$d$!</div>
+          </div>
+          <div class="var-card">
+            <strong style="color: var(--emerald); font-size: 1.05rem;">$\operatorname{sign}(f^{(k)})$ — סימן הנגזרת</strong>
+            <div class="var-desc">כשהנגזרת הקובעת שומרת על סימן קבוע, סימן השגיאה נקבע מיידית ללא חישוב האינטגרל.</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          $$ \operatorname{sign}(E_0) = +\operatorname{sign}(f'), \quad \operatorname{sign}(E_{0,R}) = -\operatorname{sign}(f'), \quad \operatorname{sign}(E_{\text{mid}}) = +\operatorname{sign}(f''), \quad \operatorname{sign}(E_1) = -\operatorname{sign}(f''), \quad \operatorname{sign}(E_2) = -\operatorname{sign}(f^{(4)}) $$
+        </div>
+
+        <div class="callout tip" style="margin: 14px 0; background: #fff;">
+          <div class="callout-title">🏆 חוק "הקפיצה החינמית" (למה מידפוינט וסימפסון מפתיעות?)</div>
+          <div>
+            מידפוינט משתמשת בפולינום ממעלה $i=0$ אך מדויקת למעלה $d=1$. סימפסון משתמשת בפולינום ממעלה $i=2$ אך מדויקת למעלה $d=3$. בשתי השיטות, דגימה סימטרית סביב האמצע מקזזת בחינם את האיבר האי-זוגי הבא!
+          </div>
+        </div>
+
+        <p style="font-size: 0.92rem; color: #92400e; margin: 12px 0 0;">
+          <strong>⚠️ סייג חשוב למבחן:</strong> נוסחאות הסימן והדיוק תקפות <strong>רק</strong> כשהפונקציה חלקה ($f \in C^{d+1}[a,b]$). בפונקציה מפוצלת, ובפונקציה <strong>זוגית</strong> (לא אי-זוגית!) על $[-a,a]$, השגיאה <em>לא</em> מתקזזת אלא מצטברת!
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: WORKED EXAMPLES (3 TABS)                          -->
+    <!-- ============================================================ -->
+    <section class="card" id="examples">
+      <span class="section-tag">חלק 4 • דוגמאות פתורות מלאות</span>
+      <h2>3 דוגמאות מפתח — מהתרגול ומסגנון המבחנים</h2>
+      <p>עברו בין הטאבים כדי לראות איך המתכון פותר בצורה שיטתית פונקציה מפוצלת, מלבן ימני מורכב, ושאלת מבחן על סימטריה וחסם $m$:</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" onclick="openTab(event, 'ex1')">דוגמה 1: פונקציה מפוצלת (תרגול 11, שאלה 1)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex2')">דוגמה 2: מלבן ימני וסימן שגיאה (תרגול 11, שאלה 2)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex3')">דוגמה 3: סימטריה וחסם $m$ (סגנון מבחן)</button>
+      </div>
+
+      <!-- EXAMPLE 1 -->
+      <div class="tab-pane active" id="ex1">
+        <div class="callout">
+          <div class="callout-title">📌 מתוך תרגול 11, שאלה 1 — הפתעת הפונקציה המפוצלת</div>
+          <div>
+            נתונה הפונקציה $f(x) = \begin{cases} 5 & 1 \le x < 2 \\ 2x + 1 & 2 \le x \le 3 \end{cases}$ בקטע $[1,3]$.
+            חשבו את האינטגרל האמיתי $I = \int_1^3 f(x)\,dx$, והשוו את השגיאות של:
+            (א) טרפז פשוט $I_1$ מול טרפז מורכב עם $m=2$;
+            (ב) טרפז מורכב עם $m=3$ — האם $m=3$ מדויק יותר מ-$m=2$?
+            (ג) סימפסון פשוט $I_2$;
+            (ד) מידפוינט פשוט $I_{\text{mid}}$ ומידפוינט מורכב עם $m=2$.
+          </div>
+        </div>
+
+        <h3>שלב 1: זיהוי נקודת הפיצול וחישוב $I$ המדויק</h3>
+        <p>
+          הפונקציה רציפה ב-$x=2$ (משמאל $5$, מימין $2\cdot 2 + 1 = 5$), אך <strong>אינה גזירה</strong> ב-$x=2$ (יש שם "פינה" שבה הנגזרת קופצת מ-$0$ ל-$2$). לכן מפצלים את האינטגרל ב-$x=2$:
+          $$ I = \int_1^2 5\,dx + \int_2^3 (2x+1)\,dx = 5 + \left[x^2 + x\right]_2^3 = 5 + (12 - 6) = 11 $$
+        </p>
+
+        <h3>סעיף א': טרפז פשוט ($m=1$) מול טרפז מורכב ($m=2$)</h3>
+        <p>
+          • <strong>טרפז פשוט ($m=1$):</strong> $I_1 = \frac{f(1)+f(3)}{2}\cdot(3-1) = \frac{5+7}{2}\cdot 2 = 12 \implies E_1 = 11 - 12 = -1 < 0$ (המיתר מעל ה"פינה" הקמורה ולכן מקרב מלמעלה).<br />
+          • <strong>טרפז מורכב ($m=2$):</strong> תתי-הקטעים הם $[1,2]$ ו-$[2,3]$ — החלוקה נופלת <strong>בדיוק על נקודת הפיצול</strong>! בכל תת-קטע $f$ היא ליניארית (מעלה $\le 1 = d_{\text{trap}}$), ולכן הקירוב מדויק:
+          $$ I_1^{\text{Total}}(m=2) = \frac{5+5}{2}\cdot 1 + \frac{5+7}{2}\cdot 1 = 5 + 6 = 11 \implies E_1^{\text{Total}}(m=2) = 0 $$
+        </p>
+
+        <h3>סעיף ב': טרפז מורכב עם $m=3$ — למה יותר קטעים דווקא מקלקלים?</h3>
+        <p>
+          מחלקים ל-$3$ תתי-קטעים ברוחב $h = \frac{2}{3}$: $\left[1, \frac{5}{3}\right], \left[\frac{5}{3}, \frac{7}{3}\right], \left[\frac{7}{3}, 3\right]$.
+          בקטע הראשון $f$ קבועה ($5$) ובשלישי ליניארית — לכן בהם השגיאה $0$. אבל <strong>הקטע האמצעי חוצה את נקודת הפיצול $x=2$</strong>!
+          ערכי הפונקציה: $f(1)=5$, $f\!\left(\frac{5}{3}\right)=5$, $f\!\left(\frac{7}{3}\right)=2\cdot\frac{7}{3}+1 = \frac{17}{3}$, $f(3)=7$:
+          $$ I_1^{\text{Total}}(m=3) = \frac{5+5}{2}\cdot\frac{2}{3} + \frac{5+\frac{17}{3}}{2}\cdot\frac{2}{3} + \frac{\frac{17}{3}+7}{2}\cdot\frac{2}{3} = \frac{10}{3} + \frac{32}{9} + \frac{38}{9} = \frac{100}{9} \approx 11.111 $$
+          ולכן $E_1^{\text{Total}}(m=3) = 11 - \frac{100}{9} = -\frac{1}{9} \approx -0.111$ (בתרגול עוגל ל-$-0.1$).
+          <strong>מסקנה קריטית למבחן:</strong> $m=2$ נתן שגיאה $0$, טוב יותר מ-$m=3$!
+        </p>
+
+        <h3>סעיפים ג'+ד': סימפסון פשוט ומידפוינט (פשוט ומורכב)</h3>
+        <p>
+          • <strong>סימפסון פשוט:</strong> $I_2 = \frac{3-1}{6}[f(1)+4f(2)+f(3)] = \frac{1}{3}(5 + 20 + 7) = \frac{32}{3} \approx 10.667 \implies E_2 = 11 - \frac{32}{3} = +\frac{1}{3} > 0$. (אפילו סימפסון פחות טוב מטרפז עם $m=2$ כי $f$ לא חלקה ב-$x=2$!)<br />
+          • <strong>מידפוינט פשוט:</strong> $I_{\text{mid}} = f(2)\cdot(3-1) = 5\cdot 2 = 10 \implies E_{\text{mid}} = 11 - 10 = +1 > 0$.<br />
+          • <strong>מידפוינט מורכב ($m=2$):</strong> $I_{\text{mid}}^{\text{Total}} = f(1.5)\cdot 1 + f(2.5)\cdot 1 = 5 + 6 = 11 \implies E_{\text{mid}}^{\text{Total}} = 0$! למרות שבקטע $[2,3]$ האינטרפולנט הקבוע $6$ אינו זהה ל-$2x+1$, השגיאה משמאל ומימין ל-$2.5$ מתקזזת בדיוק לאפס.
+        </p>
+
+        <div class="formula-box success">
+          $$ E_1^{\text{Total}}(m=2) = E_{\text{mid}}^{\text{Total}}(m=2) = 0 \quad \text{מנצחים את} \quad E_1^{\text{Total}}(m=3)=-\tfrac{1}{9}, \quad E_2 = +\tfrac{1}{3}, \quad E_1 = -1, \quad E_{\text{mid}} = +1 $$
+        </div>
+        <p class="muted-note"><strong>בדיקת שפיות:</strong> נבדוק את הזהות האלגברית $I_2 = \frac{2 I_{\text{mid}} + I_1}{3} = \frac{2(10) + 12}{3} = \frac{32}{3}$ — מדויק לחלוטין!</p>
+      </div>
+
+      <!-- EXAMPLE 2 -->
+      <div class="tab-pane" id="ex2">
+        <div class="callout">
+          <div class="callout-title">📌 מתוך תרגול 11, שאלה 2 — מלבן ימני מורכב וקביעת סימן השגיאה</div>
+          <div>
+            מקרבים את האינטגרל $I = \int_0^1 \ln\!\big(x(x+1)\big)\,dx$ ע"י חלוקת הקטע $[0,1]$ ל-$m=10$ תתי-קטעים שווי אורך והפעלת כלל <strong>המלבן הימני</strong> בכל תת-קטע.
+            מצאו ביטוי סגור לקירוב $I_{\text{num}}$, וקבעו האם השגיאה $E_{\text{num}} = I - I_{\text{num}}$ חיובית או שלילית.
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: רישום מפורש של הקירוב ופירוק הלוגריתם</h3>
+        <p>
+          רוחב כל תת-קטע הוא $h = \frac{1-0}{10} = \frac{1}{10}$, והקצוות הימניים הם $x_i = \frac{i}{10}$ עבור $i = 1, 2, \dots, 10$ (שימו לב מדוע נבחר קצה ימני: ב-$x=0$ הפונקציה $\ln(0)$ לא מוגדרת!).
+          נשתמש בחוקי הלוגריתמים $\ln(A\cdot B) = \ln A + \ln B$ ו-$\ln\!\left(\frac{A}{B}\right) = \ln A - \ln B$:
+          $$ I_{\text{num}} = \sum_{i=1}^{10} \frac{1}{10} \ln\!\left(\frac{i}{10}\cdot\left(\frac{i}{10}+1\right)\right) = \frac{1}{10}\sum_{i=1}^{10} \left[\ln(i) - \ln(10) + \ln(i+10) - \ln(10)\right] $$
+          האיבר $-2\ln(10)$ מופיע 10 פעמים (וחלקי 10 נשאר $-2\ln(10)$), ואילו הסכום הנותר הופך למכפלה בתוך $\ln$:
+          $$ \sum_{i=1}^{10} \ln(i) + \sum_{i=1}^{10} \ln(i+10) = \ln(1\cdot 2\cdots 10) + \ln(11\cdot 12\cdots 20) = \ln(20!) $$
+          לכן:
+          $$ I_{\text{num}} = \frac{1}{10}\ln(20!) - 2\ln(10) \approx 4.2336 - 4.6052 \approx -0.3716 $$
+        </p>
+
+        <h3>שלב 3: קביעת סימן השגיאה (בלי לחשב את $I$!)</h3>
+        <p>
+          נבדוק מונוטוניות של $f(x) = \ln(x) + \ln(x+1)$ בקטע $(0, 1]$:
+          $$ f'(x) = \frac{1}{x} + \frac{1}{x+1} > 0 \quad \forall x \in (0, 1] $$
+          הפונקציה <strong>מונוטונית עולה ממש</strong>. כיוון שאנחנו דוגמים בכל תת-קטע את <strong>הקצה הימני</strong> (שהוא הערך המקסימלי בתת-הקטע), הקירוב בהכרח גדול מהאינטגרל האמיתי: $I_{\text{num}} > I$.
+          לכן השגיאה $E_{\text{num}} = I - I_{\text{num}}$ היא <strong>שלילית</strong>!
+        </p>
+
+        <div class="formula-box success">
+          $$ I_{\text{num}} = \frac{1}{10}\ln(20!) - 2\ln(10) \approx -0.3716, \qquad E_{\text{num}} = I - I_{\text{num}} < 0 $$
+        </div>
+        <p class="muted-note"><strong>בדיקת שפיות:</strong> האינטגרל האנליטי המדויק הוא $I = [x\ln x - x + (x+1)\ln(x+1) - (x+1)]_0^1 = 2\ln 2 - 2 \approx -0.61371$. אכן $E_{\text{num}} = -0.61371 - (-0.37161) = -0.24210 < 0$!</p>
+      </div>
+
+      <!-- EXAMPLE 3 -->
+      <div class="tab-pane" id="ex3">
+        <div class="callout">
+          <div class="callout-title">📌 שאלה בסגנון מבחן — סימטריה אי-זוגית וחסם מינימום $m$</div>
+          <div>
+            <strong>חלק א':</strong> נתון $I = \int_{-1}^{1} (x^5 + 3x^3 - 2x + 4)\,dx$. עבור אילו מבין השיטות הפשוטות $I_0, I_{\text{mid}}, I_1, I_2$ מתקיים $E = 0$, ומהי השגיאה בשיטה שבה $E \neq 0$?<br />
+            <strong>חלק ב':</strong> עבור $g(x) = e^{2x}$ בקטע $[0, 1]$, מצאו את מספר המקטעים המינימלי $m$ הדרוש ב<strong>טרפז מורכב</strong> וב<strong>סימפסון מורכב</strong> כדי להבטיח $|E^{\text{Total}}| \le 10^{-4}$.
+          </div>
+        </div>
+
+        <h3>פתרון חלק א': פירוק לרכיב אי-זוגי וקבוע (שלב 2 במתכון)</h3>
+        <p>
+          הקטע $[-1, 1]$ סימטרי סביב $0$. נפריד את $f(x) = \underbrace{(x^5 + 3x^3 - 2x)}_{f_{\text{odd}}(x)} + \underbrace{4}_{\text{קבוע}}$.
+          האינטגרל המדויק הוא $I = 0 + 4\cdot(1 - (-1)) = 8$.
+          עבור כל <strong>שיטה סימטרית</strong> ($I_{\text{mid}}, I_1, I_2$), הרכיב האי-זוגי מתקזז בדיוק ל-$0$ (אפילו ש-$x^5$ ממעלה $5$!) והקבוע $4$ מחושב במדויק כ-$8$. לכן $E_{\text{mid}} = E_1 = E_2 = 0$!
+          לעומת זאת, <strong>מלבן שמאלי ($I_0$) אינו סימטרי</strong>: $f(-1) = -1 - 3 + 2 + 4 = 2$, ולכן:
+          $$ I_0 = f(-1)\cdot 2 = 4 \implies E_0 = I - I_0 = 8 - 4 = +4 \neq 0 $$
+        </p>
+
+        <h3>פתרון חלק ב': חסם $m$ מינימלי עבור $g(x) = e^{2x}$ על $[0,1]$ (שלב 4 במתכון)</h3>
+        <p>
+          הנגזרות של $g(x) = e^{2x}$ הן $g''(x) = 4e^{2x}$ ו-$g^{(4)}(x) = 16e^{2x}$. שתיהן עולות וחיוביות על $[0,1]$, לכן המקסימום מתקבל בקצה $x=1$:
+          $$ M_2 = 4e^2, \qquad M_4 = 16e^2 \qquad (e^2 \approx 7.38906) $$
+          • <strong>בטרפז מורכב</strong> ($h = \frac{1-0}{m} = \frac{1}{m}$):
+          $$ |E_1^{\text{Total}}| \le \frac{1-0}{12}\left(\frac{1}{m}\right)^2 \cdot 4e^2 = \frac{e^2}{3m^2} \le 10^{-4} \implies m^2 \ge \frac{10^4 e^2}{3} \approx 24630.19 \implies m \ge 156.94 \implies m_{\min} = 157 $$
+          • <strong>בסימפסון מורכב</strong> ($m$ מקטעי סימפסון, ולכן <strong>זהירות!</strong> $h = \frac{1-0}{2m} = \frac{1}{2m}$):
+          $$ |E_2^{\text{Total}}| \le \frac{1-0}{180}\left(\frac{1}{2m}\right)^4 \cdot 16e^2 = \frac{e^2}{180\,m^4} \le 10^{-4} \implies m^4 \ge \frac{10^4 e^2}{180} \approx 410.50 \implies m \ge 4.501 \implies m_{\min} = 5 $$
+          (כלומר $m=5$ מקטעי סימפסון = $2m = 10$ תתי-קטעים ברוחב $h=0.1$ — לעומת $157$ מקטעים בטרפז!)
+        </p>
+
+        <div class="formula-box success">
+          $$ \text{חלק א': } E_{\text{mid}}=E_1=E_2=0, \; E_0=+4 \qquad | \qquad \text{חלק ב': } m_{\text{trap}} = 157, \; m_{\text{Simp}} = 5 $$
+        </div>
+        <p class="muted-note"><strong>בדיקת שפיות:</strong> עבור $m=156$ בטרפז החסם הוא $1.012\times 10^{-4} > 10^{-4}$, ועבור $m=157$ הוא $9.992\times 10^{-5} \le 10^{-4}$. בסימפסון עבור $m=4$ החסם $1.604\times 10^{-4} > 10^{-4}$, ועבור $m=5$ הוא $6.568\times 10^{-5} \le 10^{-4}$.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: INTERACTIVE SOLVER LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="lab">
+      <span class="section-tag">חלק 5 • מעבדה אינטראקטיבית</span>
+      <h2>מחשבון השוואת שיטות, סימן שגיאה ומינימום מקטעים $m$</h2>
+      <p>
+        בחרו תרגיל מוכן או הקלידו כל פונקציה $f(x)$ (למשל <span class="mono">x^4 + 2*x^3</span>, <span class="mono">sin(x)</span>, <span class="mono">exp(2*x)</span>, <span class="mono">ln(x)</span>), קבעו קטע $[a,b]$, מספר מקטעים $m$ ודיוק רצוי $\varepsilon$. המחשבון יחשב את כל 5 השיטות, יזהה מונוטוניות, קמירות וסימטריה, וימצא את $m_{\min}$ הנדרש בכל שיטה!
+      </p>
+
+      <div class="lab-controls">
+        <div class="field wide">
+          <label for="labSelect">תבנית פונקציה (או "מותאמת אישית")</label>
+          <select id="labSelect">
+            <option value="exp2x" selected>דוגמה 3ב': e^(2x) על [0, 1]</option>
+            <option value="piecewise_t11">תרגול 11 שאלה 1: פונקציה מפוצלת על [1, 3]</option>
+            <option value="ln_t11">תרגול 11 שאלה 2: ln(x*(x+1)) על [0, 1]</option>
+            <option value="odd_poly">דוגמה 3א': x^5 + 3*x^3 - 2*x + 4 על [-1, 1]</option>
+            <option value="sqrt_concave">פונקציה קעורה: sqrt(x+1) על [0, 3]</option>
+            <option value="poly4_q4">אתגר (שאלה 4): (1/24)*x^4 + 5*x^3 - 7*x + 2 על [0, 2]</option>
+            <option value="custom">פונקציה מותאמת אישית f(x)</option>
+          </select>
+        </div>
+
+        <div class="field wide">
+          <label for="labInput">ביטוי $f(x)$ (תחביר: <span class="mono">^, sin, cos, exp, ln, sqrt, abs</span>)</label>
+          <input type="text" id="labInput" value="exp(2*x)" placeholder="למשל: x^3 - 2*x + 1" />
+        </div>
+
+        <div class="field">
+          <label for="labA">קצה שמאלי $a$</label>
+          <input type="number" id="labA" value="0" step="any" />
+        </div>
+
+        <div class="field">
+          <label for="labB">קצה ימני $b$</label>
+          <input type="number" id="labB" value="1" step="any" />
+        </div>
+
+        <div class="field">
+          <label for="labM">מקטעים $m$</label>
+          <input type="number" id="labM" value="2" min="1" max="5000" step="1" />
+        </div>
+
+        <div class="field">
+          <label for="labEps">יעד דיוק $\varepsilon$</label>
+          <input type="text" id="labEps" value="1e-4" placeholder="1e-4" />
+        </div>
+
+        <button class="btn" id="solveBtn">חשב והצג ניתוח מלא</button>
+      </div>
+
+      <div class="presets">
+        <span class="presets-label">תרגילים מוכנים לבדיקה:</span>
+        <button class="btn-outline" onclick="loadPreset('piecewise_t11', 1, 3, 2, '1e-2')">תרגול 11 ש'1 ($m=2$)</button>
+        <button class="btn-outline" onclick="loadPreset('piecewise_t11', 1, 3, 3, '1e-2')">תרגול 11 ש'1 ($m=3$)</button>
+        <button class="btn-outline" onclick="loadPreset('ln_t11', 0, 1, 10, '1e-2')">תרגול 11 ש'2 ($m=10$)</button>
+        <button class="btn-outline" onclick="loadPreset('odd_poly', -1, 1, 1, '1e-4')">סימטריה אי-זוגית ($m=1$)</button>
+        <button class="btn-outline" onclick="loadPreset('exp2x', 0, 1, 2, '1e-4')">$e^{2x}$ וחסם $10^{-4}$</button>
+        <button class="btn-outline" onclick="loadPreset('poly4_q4', 0, 2, 4, '1e-4')">שאלה 4 ($m=4$)</button>
+      </div>
+
+      <div class="lab-output" id="labOutput">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: PRACTICE QUIZ (4 GRADED QUESTIONS)                -->
+    <!-- ============================================================ -->
+    <section class="card" id="practice">
+      <span class="section-tag">חלק 6 • תרגול עצמי</span>
+      <h2>4 שאלות מדורגות — בדקו את עצמכם!</h2>
+      <p>נסו לפתור קודם על דף בעזרת המתכון מחלק 3, בחרו תשובה, ופתחו את הפתרון המלא להשוואה.</p>
+
+      <!-- Exercise 1: Basic -->
+      <div class="exercise-card" data-ex="q1">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 1: קביעת סימן השגיאה בטרפז ובמידפוינט</span>
+          <span class="badge badge-green">רמה: בסיסית</span>
+        </div>
+        <p>
+          מחשבים את האינטגרל $I = \int_1^5 \ln(x)\,dx$ באמצעות שיטת הטרפז הפשוטה ($I_1$) ושיטת המידפוינט הפשוטה ($I_{\text{mid}}$).
+          מהם סימני השגיאות $E_1 = I - I_1$ ו-$E_{\text{mid}} = I - I_{\text{mid}}$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$E_1 < 0$ וגם $E_{\text{mid}} > 0$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q1')">$E_1 > 0$ וגם $E_{\text{mid}} < 0$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$E_1 > 0$ וגם $E_{\text{mid}} > 0$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$E_1 < 0$ וגם $E_{\text{mid}} < 0$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q1"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p><strong>שלב 1 (חלקות):</strong> $f(x) = \ln(x)$ חלקה לחלוטין על $[1, 5]$.</p>
+            <p><strong>שלב 3 (נגזרת שנייה):</strong> $f'(x) = \frac{1}{x}$, ולכן $f''(x) = -\frac{1}{x^2} < 0$ לכל $x \in [1, 5]$ — הפונקציה <strong>קעורה ממש</strong>.</p>
+            <p>נציב בנוסחאות השגיאה:
+              $$ E_1 = -\frac{(5-1)^3}{12} f''(\mu_1) = -\frac{64}{12}\cdot(\text{שלילי}) > 0 $$
+              $$ E_{\text{mid}} = +\frac{(5-1)^3}{24} f''(\mu_2) = +\frac{64}{24}\cdot(\text{שלילי}) < 0 $$
+            </p>
+            <p class="muted-note"><strong>בדיקה מספרית:</strong> $I = 5\ln 5 - 4 \approx 4.0472$, $I_1 = 2\ln 5 \approx 3.2189$ ($E_1 \approx +0.8283 > 0$), $I_{\text{mid}} = 4\ln 3 \approx 4.3944$ ($E_{\text{mid}} \approx -0.3473 < 0$).</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 2: Medium / Trap -->
+      <div class="exercise-card" data-ex="q2">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 2: מתי השגיאה מתאפסת בדיוק ($E = 0$)?</span>
+          <span class="badge badge-amber">רמה: בינונית (זהירות ממלכודת!)</span>
+        </div>
+        <p>
+          נתון האינטגרל $I = \int_{-2}^{2} \left(\sin(x^3) + 2x^2\right)\,dx$.
+          עבור אילו מבין השיטות הפשוטות הבאות ($I_0, I_{\text{mid}}, I_1, I_2$) השגיאה היא <strong>אפס בדיוק</strong> ($E = 0$)?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">במידפוינט, בטרפז ובסימפסון (בזכות סימטריית הקטע $[-2,2]$)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q2')">בשיטת סימפסון בלבד ($I_2$)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">באף אחת מהשיטות, כי $\sin(x^3)$ אינה פולינום</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">בטרפז ובסימפסון בלבד</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q2"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט והסבר למלכודת</summary>
+          <div class="solution-body">
+            <p><strong>פירוק לפי ליניאריות האינטגרציה:</strong> $f(x) = \underbrace{\sin(x^3)}_{\text{אי-זוגית}} + \underbrace{2x^2}_{\text{זוגית, מעלה } 2}$ על הקטע הסימטרי $[-2, 2]$.</p>
+            <p>• האינטגרל האמיתי: $I = 0 + \int_{-2}^2 2x^2\,dx = 2\left[\frac{x^3}{3}\right]_{-2}^2 = \frac{32}{3}$.</p>
+            <p>• <strong>על $\sin(x^3)$:</strong> כיוון שהיא אי-זוגית, כל שיטה סימטרית ($I_{\text{mid}}, I_1, I_2$) מחזירה עליה בדיוק $0$ — <em>למרות</em> שהיא לא פולינום! (זו המלכודת הראשונה!)</p>
+            <p>• <strong>על $2x^2$:</strong> זו פונקציה <strong>זוגית</strong> ממעלה $2$ — הסימטריה לא מאפסת אותה! לכן רק שיטה שמעלת הדיוק שלה $d \ge 2$ תדייק עליה:
+              מידפוינט ($d=1$) נותנת $I_{\text{mid}} = 0 \neq \frac{32}{3}$; טרפז ($d=1$) נותן $I_1 = 32 \neq \frac{32}{3}$;
+              אבל <strong>סימפסון ($d=3 \ge 2$)</strong> נותנת:
+              $$ I_2 = \frac{4}{6}\Big[(\sin(-8)+8) + 4(0) + (\sin(8)+8)\Big] = \frac{2}{3}\cdot 16 = \frac{32}{3} = I \implies E_2 = 0 $$
+            </p>
+            <p>ובמלבן שמאלי ($I_0$) אפילו $\sin(x^3)$ לא מתקזזת. לכן התשובה הנכונה היא <strong>סימפסון בלבד</strong>.</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 3: Exam Level -->
+      <div class="exercise-card" data-ex="q3">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 3: דירוג כללי של קירובים לפונקציה עולה וקמורה</span>
+          <span class="badge badge-blue">רמה: מבחן</span>
+        </div>
+        <p>
+          תהי $f(x)$ פונקציה חלקה בקטע $[a, b]$ המקיימת לכל $x \in (a,b)$: $f'(x) > 0$ ו-$f''(x) > 0$.
+          נסמן ב-$I_0$ מלבן שמאלי פשוט, ב-$I_{\text{mid}}$ מידפוינט פשוט, ב-$I_1$ טרפז פשוט, וב-$I_1^{(m=2)}$ טרפז מורכב עם 2 תתי-קטעים.
+          איזו שרשרת אי-שוויונות מתקיימת <strong>תמיד</strong>?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$I_0 < I_1 < I_1^{(m=2)} < I < I_{\text{mid}}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q3')">$I_0 < I_{\text{mid}} < I < I_1^{(m=2)} < I_1$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$I_{\text{mid}} < I_0 < I < I_1 < I_1^{(m=2)}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$I_0 < I < I_{\text{mid}} < I_1^{(m=2)} < I_1$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q3"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>נבדוק כל חוליה בשרשרת בנפרד:</p>
+            <p>1. <strong>$I_0 < I_{\text{mid}}$:</strong> כיוון ש-$f$ עולה ממש ($f'>0$) ו-$a < \frac{a+b}{2}$, מתקיים $f(a) < f\!\left(\frac{a+b}{2}\right)$, וכפל ב-$(b-a)>0$ נותן $I_0 < I_{\text{mid}}$.</p>
+            <p>2. <strong>$I_{\text{mid}} < I$:</strong> כיוון ש-$f'' > 0$ (קמורה ממש), $E_{\text{mid}} = +\frac{(b-a)^3}{24}f''(\mu) > 0 \implies I - I_{\text{mid}} > 0 \implies I_{\text{mid}} < I$.</p>
+            <p>3. <strong>$I < I_1^{(m=2)}$:</strong> בכל אחד משני חצאי הקטע הפונקציה קמורה ממש, לכן המיתרים מעל הגרף: $E_1^{(m=2)} < 0 \implies I < I_1^{(m=2)}$.</p>
+            <p>4. <strong>$I_1^{(m=2)} < I_1$:</strong> לפי הזהות $I_1^{(m=2)} = \frac{I_{\text{mid}} + I_1}{2}$, וכיוון ש-$I_{\text{mid}} < I < I_1$, הממוצע קטן ממש מ-$I_1$!</p>
+            <p>לכן תמיד: $$ I_0 < I_{\text{mid}} < I < I_1^{(m=2)} < I_1 $$</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 4: Exam Challenge -->
+      <div class="exercise-card" data-ex="q4" id="ex-q4">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 4: מינימום מקטעים וסימן שגיאה בסימפסון מורכב</span>
+          <span class="badge badge-violet">רמה: אתגר מבחן</span>
+        </div>
+        <p>
+          מקרבים את $I = \int_0^2 \left(\tfrac{1}{24}x^4 + 5x^3 - 7x + 2\right)\,dx$ באמצעות שיטת <strong>סימפסון המורכבת</strong> עם $m$ מקטעי סימפסון ($2m$ תתי-קטעים ברוחב $h = \frac{2-0}{2m} = \frac{1}{m}$).
+          מהו הערך המינימלי של $m$ המבטיח $|E_2^{\text{Total}}| \le 10^{-4}$, ומהו סימן השגיאה $E_2^{\text{Total}}$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$m_{\min} = 4$ והשגיאה חיובית ($E_2^{\text{Total}} > 0$)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$m_{\min} = 7$ והשגיאה שלילית ($E_2^{\text{Total}} < 0$)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q4')">$m_{\min} = 4$ והשגיאה שלילית ($E_2^{\text{Total}} < 0$)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$m_{\min} = 3$ והשגיאה שלילית ($E_2^{\text{Total}} < 0$)</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q4"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט (כולל פתרון בזק עם כלל הזהב!)</summary>
+          <div class="solution-body">
+            <div class="callout tip" style="margin-top:0;">
+              <div class="callout-title">⚡ פתרון בזק בעזרת <a href="#golden-rule">כלל הזהב</a></div>
+              <div>
+                לסימפסון מעלת דיוק $d=3$, לכן האיברים $5x^3 - 7x + 2$ מתאפסים לגמרי בשגיאה! נשאר רק $\frac{1}{24}x^4$ שנגזרתו הרביעית קבועה ושווה $f^{(4)}(x) = +1 > 0$.
+                מכיוון ש-$\operatorname{sign}(E_2) = -\operatorname{sign}(f^{(4)})$, השגיאה מיד <strong>שלילית</strong>!
+              </div>
+            </div>
+            <p><strong>חישוב מדויק של השגיאה ומציאת $m_{\min}$:</strong></p>
+            <p>
+              מכיוון ש-$b-a = 2$, $h = \frac{b-a}{2m} = \frac{1}{m}$ ו-$f^{(4)}(\mu) \equiv 1$, נוסחת השגיאה המורכבת (שהיא כאן שוויון מדויק!) נותנת:
+              $$ E_2^{\text{Total}} = \sum_{k=1}^{m} \left(-\frac{h^5}{90} \cdot 1\right) = -m \cdot \frac{1}{90\,m^5} = -\frac{1}{90\,m^4} < 0 $$
+              (וגם מנוסחת החסם: $|E_2^{\text{Total}}| \le \frac{b-a}{180}\,h^4\,M_4 = \frac{2}{180}\left(\frac{1}{m}\right)^4 \cdot 1 = \frac{1}{90\,m^4}$.)
+            </p>
+            <p>
+              נדרוש $|E_2^{\text{Total}}| \le 10^{-4} = \frac{1}{10000}$:
+              $$ \frac{1}{90\,m^4} \le \frac{1}{10000} \iff 90\,m^4 \ge 10000 \iff m^4 \ge \frac{1000}{9} \approx 111.11 $$
+              נבדוק שלמים: $3^4 = 81 < 111.11$ (לא מספיק!), ואילו $4^4 = 256 \ge 111.11$ (מספיק!).
+              לכן $m_{\min} = 4$ (כלומר $2m = 8$ תתי-קטעים ברוחב $h=0.25$) והשגיאה <strong>שלילית</strong>.
+            </p>
+            <p class="muted-note"><strong>מה המלכודת במסיח $m=7$?</strong> מי שמציב בטעות $h = \frac{2}{m}$ במקום $h = \frac{2}{2m}$ מקבל $m^4 \ge 1777.8 \implies m=7$!</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: PITFALLS & EXAM CHECKLIST                         -->
+    <!-- ============================================================ -->
+    <section class="card" id="pitfalls">
+      <span class="section-tag">חלק 7 • לפני שנכנסים למבחן</span>
+      <h2>5 הטעויות הנפוצות ביותר וצ'ק-ליסט של 30 שניות</h2>
+
+      <div class="checklist">
+        <div class="check-card">
+          <h4>🚫 1. היפוך סימן השגיאה ($I - I_i$ מול $I_i - I$)</h4>
+          <p>בקורס השגיאה מוגדרת תמיד כ-$E = I - I_{\text{num}}$ (אמיתי פחות מקורב). אם הקירוב <strong>מלמעלה</strong> ($I_{\text{num}} > I$, למשל טרפז על פונקציה קמורה) — השגיאה היא <strong>שלילית</strong>, לא חיובית!</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 2. בלבול בין $m$ ל-$2m$ בסימפסון מורכב</h4>
+          <p>בשיטת סימפסון המורכבת עם $m$ מקטעי פרבולה, יש $2m$ תתי-קטעים ולכן $h = \frac{b-a}{2m}$. הצבה שגויה של $h = \frac{b-a}{m}$ בתוך $\frac{b-a}{180}h^4 M_4$ מגדילה את החסם פי $16$ ומעוותת את $m_{\min}$ פי $2$!</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 3. הפעלת נוסחאות שגיאה על פונקציה מפוצלת</h4>
+          <p>הנוסחאות עם $f', f'', f^{(4)}$ תקפות רק לפונקציה חלקה בכל $(a,b)$. כשיש נקודת שבר/פינה, הגדלת $m$ מ-$2$ ל-$3$ עלולה <em>להגדיל</em> את השגיאה אם החלוקה כבר לא יושבת על נקודת השבר!</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 4. הכללת יתר של סימטריה</h4>
+          <p>איפוס שגיאה מסימטריה קורה רק כשהרכיב <strong>אי-זוגי</strong> סביב אמצע הקטע ורק בשיטות <strong>סימטריות</strong> (מידפוינט, טרפז, סימפסון). בפונקציה <strong>זוגית</strong> (כמו $x^2$) השגיאה מוכפלת, ובמלבן שמאלי/ימני גם פונקציה אי-זוגית נותנת שגיאה!</p>
+        </div>
+        <div class="check-card">
+          <h4>✅ 5. בדיקת שפיות של 30 שניות לפני שמסמנים</h4>
+          <p>ציירו בראש קשת קמורה ($x^2$) או קו עולה ($x$): בדקו איפה יושב המיתר (טרפז), איפה המלבן (שמאלי/ימני/מידפוינט), וודאו שסימני $E_1$ ו-$E_{\text{mid}}$ הפוכים ושעיגלתם את $m_{\min}$ <strong>כלפי מעלה</strong>!</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    נוצר כמדריך לימוד אינטראקטיבי לקורס מבוא לאנליזה נומרית (תרגול 11, חלק 1) • ניתן להדפיס או לשמור כ-PDF ישירות מהדפדפן
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. Scroll progress & active nav highlight
+    // ============================================================
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+
+      const sections = document.querySelectorAll('section.card[id]');
+      const links = document.querySelectorAll('#navLinks a');
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 130) current = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // ============================================================
+    // 2. Tabs & Practice Quiz
+    // ============================================================
+    function openTab(evt, tabId) {
+      const card = evt.currentTarget.closest('section.card') || document;
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      card.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      evt.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function checkQuiz(btn, isCorrect, qid) {
+      const card = document.querySelector(`[data-ex="${qid}"]`);
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('fb-' + qid);
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.style.color = '#087f5b';
+        fb.textContent = '✅ מצוין! תשובה נכונה לגמרי.';
+      } else {
+        btn.classList.add('wrong');
+        fb.style.color = '#e03131';
+        fb.textContent = '❌ לא בדיוק — בדקו שוב או פתחו את הפתרון המפורט למטה.';
+      }
+    }
+
+    // ============================================================
+    // 3. KaTeX Helper
+    // ============================================================
+    function renderLatexInside(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ============================================================
+    // 4. Shared Numerical Integration Engine
+    // ============================================================
+    function compositeLeft(f, a, b, m) {
+      const h = (b - a) / m;
+      let s = 0;
+      for (let i = 0; i < m; i++) {
+        const v = f(a + i * h);
+        if (!Number.isFinite(v)) return NaN;
+        s += v;
+      }
+      return s * h;
+    }
+
+    function compositeRight(f, a, b, m) {
+      const h = (b - a) / m;
+      let s = 0;
+      for (let i = 1; i <= m; i++) {
+        const v = f(a + i * h);
+        if (!Number.isFinite(v)) return NaN;
+        s += v;
+      }
+      return s * h;
+    }
+
+    function compositeMid(f, a, b, m) {
+      const h = (b - a) / m;
+      let s = 0;
+      for (let i = 0; i < m; i++) {
+        const v = f(a + (i + 0.5) * h);
+        if (!Number.isFinite(v)) return NaN;
+        s += v;
+      }
+      return s * h;
+    }
+
+    function compositeTrap(f, a, b, m) {
+      const h = (b - a) / m;
+      const fa = f(a), fb = f(b);
+      if (!Number.isFinite(fa) || !Number.isFinite(fb)) return NaN;
+      let s = 0.5 * (fa + fb);
+      for (let i = 1; i < m; i++) {
+        const v = f(a + i * h);
+        if (!Number.isFinite(v)) return NaN;
+        s += v;
+      }
+      return s * h;
+    }
+
+    function compositeSimp(f, a, b, m) {
+      // m quadratic panels => 2m sub-steps of width h = (b - a) / (2m)
+      const n = 2 * m;
+      const h = (b - a) / n;
+      const fa = f(a), fb = f(b);
+      if (!Number.isFinite(fa) || !Number.isFinite(fb)) return NaN;
+      let s = fa + fb;
+      for (let i = 1; i < n; i++) {
+        const v = f(a + i * h);
+        if (!Number.isFinite(v)) return NaN;
+        s += (i % 2 === 1 ? 4 : 2) * v;
+      }
+      return (h / 3) * s;
+    }
+
+    // 8-point Gauss-Legendre on [-1, 1] for accurate custom-function integration
+    const GL8_X = [
+      -0.9602898564975363, -0.7966664774136267, -0.5255324099163290, -0.1834346424956498,
+       0.1834346424956498,  0.5255324099163290,  0.7966664774136267,  0.9602898564975363
+    ];
+    const GL8_W = [
+      0.1012285362903763, 0.2223810344533745, 0.3137066458778873, 0.3626837833783620,
+      0.3626837833783620, 0.3137066458778873, 0.2223810344533745, 0.1012285362903763
+    ];
+
+    function highPrecisionIntegral(f, a, b, panels = 64) {
+      const H = (b - a) / panels;
+      let total = 0;
+      for (let p = 0; p < panels; p++) {
+        const x0 = a + p * H;
+        const mid = x0 + 0.5 * H;
+        const half = 0.5 * H;
+        let sub = 0;
+        for (let k = 0; k < 8; k++) {
+          const val = f(mid + half * GL8_X[k]);
+          if (!Number.isFinite(val)) return NaN;
+          sub += GL8_W[k] * val;
+        }
+        total += sub * half;
+      }
+      return total;
+    }
+
+    function fmtNum(val, digits = 5) {
+      if (!Number.isFinite(val)) return 'לא מוגדר';
+      if (Math.abs(val) < 1e-12) return '0.00000';
+      return val.toFixed(digits);
+    }
+
+    function fmtSignedErr(err, digits = 5) {
+      if (!Number.isFinite(err)) return 'לא מוגדר';
+      if (Math.abs(err) < 1e-11) return '0 (מדויק!)';
+      return (err > 0 ? '+' : '') + err.toFixed(digits);
+    }
+
+    function errColor(err) {
+      if (!Number.isFinite(err)) return '#52607a';
+      if (Math.abs(err) < 1e-11) return '#087f5b';
+      return err > 0 ? '#2f54eb' : '#e03131';
+    }
+
+    // ============================================================
+    // 5. Interactive Visualization Canvas (Section 1)
+    // ============================================================
+    const VIZ_FUNCS = {
+      convex: {
+        name: 'f(x) = eˣ (עולה וקמורה)',
+        a: 0, b: 2,
+        yMin: -0.5, yMax: 8.2,
+        f: x => Math.exp(x),
+        exact: Math.exp(2) - 1
+      },
+      concave: {
+        name: 'f(x) = √(x+1) (עולה וקעורה)',
+        a: 0, b: 3,
+        yMin: -0.2, yMax: 2.4,
+        f: x => Math.sqrt(x + 1),
+        exact: (2 / 3) * (8 - 1)
+      },
+      odd: {
+        name: 'f(x) = x³ (אי-זוגית על [-2,2])',
+        a: -2, b: 2,
+        yMin: -9.2, yMax: 9.2,
+        f: x => x * x * x,
+        exact: 0
+      },
+      piecewise: {
+        name: 'תרגול 11 ש\'1 (מפוצלת ב-x=2)',
+        a: 1, b: 3,
+        yMin: -0.4, yMax: 8.2,
+        f: x => (x < 2 ? 5 : 2 * x + 1),
+        exact: 11
+      }
+    };
+
+    const canvas = document.getElementById('vizCanvas');
+    const ctx = canvas.getContext('2d');
+    const paramSlider = document.getElementById('paramSlider');
+    let currentVizFunc = 'convex';
+    let currentVizMethod = 'trap';
+
+    function setVizFunc(key) {
+      currentVizFunc = key;
+      document.querySelectorAll('#vizFuncBtns button').forEach(b => {
+        b.classList.toggle('active-choice', b.dataset.func === key);
+      });
+      drawViz(parseInt(paramSlider.value, 10));
+    }
+
+    function setVizMethod(method) {
+      currentVizMethod = method;
+      document.querySelectorAll('#vizMethodBtns button').forEach(b => {
+        b.classList.toggle('active-choice', b.dataset.method === method);
+      });
+      drawViz(parseInt(paramSlider.value, 10));
+    }
+
+    function setVizParam(val) {
+      paramSlider.value = val;
+      drawViz(parseInt(val, 10));
+    }
+
+    function evalSimpsonParabola(x, x0, xm, x1, y0, ym, y1) {
+      const L0 = ((x - xm) * (x - x1)) / ((x0 - xm) * (x0 - x1));
+      const Lm = ((x - x0) * (x - x1)) / ((xm - x0) * (xm - x1));
+      const L1 = ((x - x0) * (x - xm)) / ((x1 - x0) * (x1 - xm));
+      return y0 * L0 + ym * Lm + y1 * L1;
+    }
+
+    function drawViz(m) {
+      document.getElementById('paramValLabel').textContent = m;
+      const spec = VIZ_FUNCS[currentVizFunc];
+      const { a, b, yMin, yMax, f, exact } = spec;
+
+      // Compute all 4 approximations
+      const vLeft = compositeLeft(f, a, b, m);
+      const vMid = compositeMid(f, a, b, m);
+      const vTrap = compositeTrap(f, a, b, m);
+      const vSimp = compositeSimp(f, a, b, m);
+
+      const eLeft = exact - vLeft;
+      const eMid = exact - vMid;
+      const eTrap = exact - vTrap;
+      const eSimp = exact - vSimp;
+
+      document.getElementById('metricExact').textContent = fmtNum(exact, 4);
+      document.getElementById('metricLeft').textContent = fmtNum(vLeft, 4);
+      document.getElementById('metricMid').textContent = fmtNum(vMid, 4);
+      document.getElementById('metricTrap').textContent = fmtNum(vTrap, 4);
+      document.getElementById('metricSimp').textContent = fmtNum(vSimp, 4);
+
+      const setErrEl = (id, err) => {
+        const el = document.getElementById(id);
+        el.textContent = fmtSignedErr(err, 4);
+        el.style.color = errColor(err);
+      };
+      setErrEl('metricLeftErr', eLeft);
+      setErrEl('metricMidErr', eMid);
+      setErrEl('metricTrapErr', eTrap);
+      setErrEl('metricSimpErr', eSimp);
+
+      // Canvas drawing setup
+      const W = canvas.width;
+      const H = canvas.height;
+      const padL = 46, padR = 20, padT = 36, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xToPx = x => padL + ((x - a) / (b - a)) * plotW;
+      const yToPx = y => padT + ((yMax - y) / (yMax - yMin)) * plotH;
+      const y0Px = yToPx(0);
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Soft background grid
+      ctx.strokeStyle = '#edf2f7';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const gy = padT + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(W - padR, gy);
+        ctx.stroke();
+      }
+      for (let i = 0; i <= m; i++) {
+        const gx = xToPx(a + ((b - a) * i) / m);
+        ctx.beginPath();
+        ctx.moveTo(gx, padT);
+        ctx.lineTo(gx, H - padB);
+        ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.4;
+      if (yMin <= 0 && yMax >= 0) {
+        ctx.beginPath();
+        ctx.moveTo(padL, y0Px);
+        ctx.lineTo(W - padR, y0Px);
+        ctx.stroke();
+      }
+      const xAxisZero = (a <= 0 && b >= 0) ? xToPx(0) : padL;
+      ctx.beginPath();
+      ctx.moveTo(xAxisZero, padT);
+      ctx.lineTo(xAxisZero, H - padB);
+      ctx.stroke();
+
+      // Draw true area fill under f(x)
+      const samples = 240;
+      ctx.beginPath();
+      ctx.moveTo(xToPx(a), y0Px);
+      for (let i = 0; i <= samples; i++) {
+        const x = a + ((b - a) * i) / samples;
+        ctx.lineTo(xToPx(x), yToPx(f(x)));
+      }
+      ctx.lineTo(xToPx(b), y0Px);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(47, 84, 235, 0.10)';
+      ctx.fill();
+
+      // Method colors
+      const methodStyle = {
+        left: { stroke: '#d97706', fill: 'rgba(217, 119, 6, 0.20)', label: 'מלבן שמאלי', err: eLeft },
+        mid:  { stroke: '#0ca678', fill: 'rgba(12, 166, 120, 0.20)', label: 'מידפוינט', err: eMid },
+        trap: { stroke: '#e03131', fill: 'rgba(224, 49, 49, 0.17)', label: 'טרפז', err: eTrap },
+        simp: { stroke: '#7048e8', fill: 'rgba(112, 72, 232, 0.18)', label: 'סימפסון', err: eSimp }
+      }[currentVizMethod];
+
+      // Draw numerical approximation shapes for each panel
+      const panelW = (b - a) / m;
+      const sampleDots = [];
+
+      for (let k = 0; k < m; k++) {
+        const x0 = a + k * panelW;
+        const x1 = x0 + panelW;
+        const xm = 0.5 * (x0 + x1);
+
+        ctx.beginPath();
+        if (currentVizMethod === 'left') {
+          const yVal = f(x0);
+          ctx.moveTo(xToPx(x0), y0Px);
+          ctx.lineTo(xToPx(x0), yToPx(yVal));
+          ctx.lineTo(xToPx(x1), yToPx(yVal));
+          ctx.lineTo(xToPx(x1), y0Px);
+          sampleDots.push([x0, yVal]);
+        } else if (currentVizMethod === 'mid') {
+          const yVal = f(xm);
+          ctx.moveTo(xToPx(x0), y0Px);
+          ctx.lineTo(xToPx(x0), yToPx(yVal));
+          ctx.lineTo(xToPx(x1), yToPx(yVal));
+          ctx.lineTo(xToPx(x1), y0Px);
+          sampleDots.push([xm, yVal]);
+        } else if (currentVizMethod === 'trap') {
+          const y0 = f(x0), y1 = f(x1);
+          ctx.moveTo(xToPx(x0), y0Px);
+          ctx.lineTo(xToPx(x0), yToPx(y0));
+          ctx.lineTo(xToPx(x1), yToPx(y1));
+          ctx.lineTo(xToPx(x1), y0Px);
+          sampleDots.push([x0, y0], [x1, y1]);
+        } else if (currentVizMethod === 'simp') {
+          const y0 = f(x0), ym = f(xm), y1 = f(x1);
+          ctx.moveTo(xToPx(x0), y0Px);
+          const subSteps = 32;
+          for (let j = 0; j <= subSteps; j++) {
+            const x = x0 + (panelW * j) / subSteps;
+            const y = evalSimpsonParabola(x, x0, xm, x1, y0, ym, y1);
+            ctx.lineTo(xToPx(x), yToPx(y));
+          }
+          ctx.lineTo(xToPx(x1), y0Px);
+          sampleDots.push([x0, y0], [xm, ym], [x1, y1]);
+        }
+        ctx.closePath();
+        ctx.fillStyle = methodStyle.fill;
+        ctx.fill();
+        ctx.strokeStyle = methodStyle.stroke;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Draw true curve f(x) on top
+      ctx.beginPath();
+      for (let i = 0; i <= samples; i++) {
+        const x = a + ((b - a) * i) / samples;
+        const px = xToPx(x), py = yToPx(f(x));
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#172033';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      // Highlight corner point for piecewise function
+      if (currentVizFunc === 'piecewise') {
+        const cx = xToPx(2), cy = yToPx(5);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, padT);
+        ctx.lineTo(cx, H - padB);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw sample nodes
+      sampleDots.forEach(([sx, sy]) => {
+        ctx.beginPath();
+        ctx.arc(xToPx(sx), yToPx(sy), 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+        ctx.strokeStyle = methodStyle.stroke;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      // Axis labels
+      ctx.fillStyle = '#52607a';
+      ctx.font = '12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      for (let i = 0; i <= m; i++) {
+        const xv = a + ((b - a) * i) / m;
+        if (m <= 5 || i === 0 || i === m || i === Math.floor(m / 2)) {
+          ctx.fillText(Number(xv.toFixed(2)).toString(), xToPx(xv), H - 12);
+        }
+      }
+      ctx.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) {
+        const yv = yMax - ((yMax - yMin) * i) / 4;
+        ctx.fillText(Number(yv.toFixed(1)).toString(), padL - 7, padT + (plotH * i) / 4 + 4);
+      }
+
+      // Top status strip inside canvas
+      const errStatus = Math.abs(methodStyle.err) < 1e-11
+        ? 'E = 0 (מדויק!)'
+        : (methodStyle.err > 0 ? 'E > 0 (קירוב מלמטה)' : 'E < 0 (קירוב מלמעלה)');
+      ctx.fillStyle = '#172033';
+      ctx.font = '700 13px "Heebo", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${spec.name}  |  ${methodStyle.label} (m=${m})`, W - padR, 20);
+
+      ctx.fillStyle = errColor(methodStyle.err);
+      ctx.textAlign = 'left';
+      ctx.fillText(errStatus, padL, 20);
+    }
+
+    paramSlider.addEventListener('input', e => drawViz(parseInt(e.target.value, 10)));
+
+    // ============================================================
+    // 6. Interactive Solver Lab (Section 5)
+    // ============================================================
+    const LAB_PRESETS = {
+      exp2x: {
+        expr: 'exp(2*x)',
+        a: 0, b: 1, m: 2, eps: '1e-4',
+        smooth: true,
+        f: x => Math.exp(2 * x),
+        df1: x => 2 * Math.exp(2 * x),
+        df2: x => 4 * Math.exp(2 * x),
+        df4: x => 16 * Math.exp(2 * x),
+        exactFn: (a, b) => 0.5 * (Math.exp(2 * b) - Math.exp(2 * a)),
+        note: 'פונקציה חלקה, עולה ממש ($f\'>0$) וקמורה ממש ($f\'\'>0$), ונגזרתה הרביעית חיובית ($f^{(4)}>0$).'
+      },
+      piecewise_t11: {
+        expr: 'piecewise: 5 (x<2), 2*x+1 (x>=2)',
+        a: 1, b: 3, m: 2, eps: '1e-2',
+        smooth: false,
+        f: x => (x < 2 ? 5 : 2 * x + 1),
+        exactFn: (a, b) => {
+          const intConst = (lo, hi) => 5 * Math.max(0, hi - lo);
+          const intLin = (lo, hi) => {
+            if (hi <= lo) return 0;
+            return (hi * hi + hi) - (lo * lo + lo);
+          };
+          if (b <= 2) return intConst(a, b);
+          if (a >= 2) return intLin(a, b);
+          return intConst(a, 2) + intLin(2, b);
+        },
+        note: 'פונקציה מפוצלת (מתרגול 11, שאלה 1) עם נקודת "פינה" ב-$x=2$ שבה $f\'$ קופצת מ-$0$ ל-$2$. נוסחאות חסם השגיאה אינן תקפות כשהקטע מכיל את $x=2$ — בדקו איך $m=2$ נותן $E=0$ בעוד $m=3$ מחזיר שגיאה!'
+      },
+      ln_t11: {
+        expr: 'ln(x*(x+1))',
+        a: 0, b: 1, m: 10, eps: '1e-2',
+        smooth: true,
+        openLeft: true,
+        f: x => (x <= 0 || x + 1 <= 0 ? NaN : Math.log(x * (x + 1))),
+        df1: x => (x <= 0 ? Infinity : 1 / x + 1 / (x + 1)),
+        df2: x => (x <= 0 ? -Infinity : -1 / (x * x) - 1 / ((x + 1) * (x + 1))),
+        df4: x => (x <= 0 ? -Infinity : -6 / Math.pow(x, 4) - 6 / Math.pow(x + 1, 4)),
+        exactFn: (a, b) => {
+          const F = x => (x <= 0 ? 0 : x * Math.log(x) - x) + ((x + 1) * Math.log(x + 1) - (x + 1));
+          return F(b) - F(a);
+        },
+        note: 'פונקציה מתרגול 11, שאלה 2: מונוטונית עולה ממש ($f\'>0$) וקעורה ממש ($f\'\'<0$) על $(0,1]$, אך ב-$x=0$ היא מתבדרת ל-$-\\infty$ — לכן רק מלבן ימני ומידפוינט מוגדרים!'
+      },
+      odd_poly: {
+        expr: 'x^5 + 3*x^3 - 2*x + 4',
+        a: -1, b: 1, m: 1, eps: '1e-4',
+        smooth: true,
+        f: x => Math.pow(x, 5) + 3 * Math.pow(x, 3) - 2 * x + 4,
+        df1: x => 5 * Math.pow(x, 4) + 9 * x * x - 2,
+        df2: x => 20 * Math.pow(x, 3) + 18 * x,
+        df4: x => 120 * x,
+        exactFn: (a, b) => {
+          const F = x => Math.pow(x, 6) / 6 + 0.75 * Math.pow(x, 4) - x * x + 4 * x;
+          return F(b) - F(a);
+        },
+        note: 'סכום של פונקציה אי-זוגית $x^5+3x^3-2x$ וקבוע $4$. על $[-1,1]$ כל השיטות הסימטריות ($I_{\\text{mid}}, I_1, I_2$) נותנות $E=0$ בדיוק, אך מלבן שמאלי וימני נותנים שגיאה גדולה!'
+      },
+      sqrt_concave: {
+        expr: 'sqrt(x+1)',
+        a: 0, b: 3, m: 2, eps: '1e-4',
+        smooth: true,
+        f: x => (x + 1 < 0 ? NaN : Math.sqrt(x + 1)),
+        df1: x => 0.5 / Math.sqrt(x + 1),
+        df2: x => -0.25 / Math.pow(x + 1, 1.5),
+        df4: x => -(15 / 16) / Math.pow(x + 1, 3.5),
+        exactFn: (a, b) => (2 / 3) * (Math.pow(b + 1, 1.5) - Math.pow(a + 1, 1.5)),
+        note: 'פונקציה עולה ממש ($f\'>0$) אך <strong>קעורה ממש</strong> ($f\'\'<0$): כאן טרפז מקרב מלמטה ($E_1>0$) ומידפוינט מקרב מלמעלה ($E_{\\text{mid}}<0$)!'
+      },
+      poly4_q4: {
+        expr: '(1/24)*x^4 + 5*x^3 - 7*x + 2',
+        a: 0, b: 2, m: 4, eps: '1e-4',
+        smooth: true,
+        f: x => (1 / 24) * Math.pow(x, 4) + 5 * Math.pow(x, 3) - 7 * x + 2,
+        df1: x => (1 / 6) * Math.pow(x, 3) + 15 * x * x - 7,
+        df2: x => 0.5 * x * x + 30 * x,
+        df4: () => 1,
+        exactFn: (a, b) => {
+          const F = x => Math.pow(x, 5) / 120 + 1.25 * Math.pow(x, 4) - 3.5 * x * x + 2 * x;
+          return F(b) - F(a);
+        },
+        note: 'פולינום ממעלה 4 עם $f^{(4)}(x) \\equiv 1$: בסימפסון האיברים ממעלה $\\le 3$ מתאפסים לגמרי, ולכן $E_2^{\\text{Total}} = -\\frac{(b-a)^5}{2880\\,m^4}$ באופן מדויק!'
+      }
+    };
+
+    function compileCustomExpr(raw) {
+      let s = raw.trim();
+      if (!s) throw new Error('יש להזין ביטוי עבור f(x).');
+      // Normalize math syntax safely
+      s = s.replace(/\s+/g, '');
+      const allowed = /^[0-9xX+\-*/^().,a-zA-Z]+$/;
+      if (!allowed.test(s)) {
+        throw new Error('הביטוי מכיל תווים לא חוקיים. השתמשו רק ב-x, מספרים, סוגריים ופונקציות מתמטיות בסיסיות.');
+      }
+      // Replace identifiers with Math.*
+      const fnMap = {
+        sin: 'Math.sin',
+        cos: 'Math.cos',
+        tan: 'Math.tan',
+        exp: 'Math.exp',
+        ln: 'Math.log',
+        log: 'Math.log',
+        sqrt: 'Math.sqrt',
+        abs: 'Math.abs',
+        pi: 'Math.PI',
+        PI: 'Math.PI',
+        e: 'Math.E',
+        E: 'Math.E'
+      };
+      // Tokenize identifiers and verify every identifier is either x or in fnMap
+      const replaced = s.replace(/[a-zA-Z]+/g, tok => {
+        if (tok === 'x' || tok === 'X') return 'x';
+        if (Object.prototype.hasOwnProperty.call(fnMap, tok)) return fnMap[tok];
+        throw new Error(`המזהה "${tok}" אינו מוכר. נתמכים: x, sin, cos, tan, exp, ln, sqrt, abs, pi, e.`);
+      });
+      // Replace ^ with **
+      const jsExpr = replaced.replace(/\^/g, '**');
+      const fn = new Function('x', `"use strict"; return (${jsExpr});`);
+      // Smoke test
+      const testVal = fn(0.5);
+      if (typeof testVal !== 'number') throw new Error('הביטוי לא החזיר ערך מספרי תקין.');
+      return fn;
+    }
+
+    function analyzeDerivatives(f, a, b, presetObj) {
+      const N = 200;
+      const span = b - a;
+      const dx = Math.min(1e-3, span / 200);
+      const dx4 = Math.min(1e-2, span / 50);
+
+      let max1 = 0, max2 = 0, max4 = 0;
+      let pos1 = false, neg1 = false;
+      let pos2 = false, neg2 = false;
+      let pos4 = false, neg4 = false;
+      let unbounded = false;
+
+      const useAnalytical = presetObj && presetObj.df1 && presetObj.df2 && presetObj.df4;
+
+      for (let i = 1; i < N; i++) {
+        const x = a + (span * i) / N;
+        let d1, d2, d4;
+        if (useAnalytical) {
+          d1 = presetObj.df1(x);
+          d2 = presetObj.df2(x);
+          d4 = presetObj.df4(x);
+        } else {
+          const h1 = Math.min(dx, (x - a) * 0.4, (b - x) * 0.4);
+          const h4 = Math.min(dx4, (x - a) * 0.2, (b - x) * 0.2);
+          d1 = (f(x + h1) - f(x - h1)) / (2 * h1);
+          d2 = (f(x + h1) - 2 * f(x) + f(x - h1)) / (h1 * h1);
+          d4 = (f(x + 2 * h4) - 4 * f(x + h4) + 6 * f(x) - 4 * f(x - h4) + f(x - 2 * h4)) / Math.pow(h4, 4);
+        }
+
+        if (!Number.isFinite(d1) || !Number.isFinite(d2) || !Number.isFinite(d4)) {
+          unbounded = true;
+          continue;
+        }
+        max1 = Math.max(max1, Math.abs(d1));
+        max2 = Math.max(max2, Math.abs(d2));
+        max4 = Math.max(max4, Math.abs(d4));
+        if (d1 > 1e-7) pos1 = true; else if (d1 < -1e-7) neg1 = true;
+        if (d2 > 1e-7) pos2 = true; else if (d2 < -1e-7) neg2 = true;
+        if (d4 > 1e-6) pos4 = true; else if (d4 < -1e-6) neg4 = true;
+      }
+
+      // Also check endpoints for analytical derivatives
+      if (useAnalytical) {
+        [a, b].forEach(x => {
+          const d1 = presetObj.df1(x), d2 = presetObj.df2(x), d4 = presetObj.df4(x);
+          if (!Number.isFinite(d1) || !Number.isFinite(d2) || !Number.isFinite(d4)) {
+            unbounded = true;
+          } else {
+            max1 = Math.max(max1, Math.abs(d1));
+            max2 = Math.max(max2, Math.abs(d2));
+            max4 = Math.max(max4, Math.abs(d4));
+          }
+        });
+      }
+
+      // Check anti-symmetry around midpoint c = (a+b)/2
+      const c = 0.5 * (a + b);
+      const fc = f(c);
+      let isAntiSym = Number.isFinite(fc);
+      if (isAntiSym) {
+        for (let k = 1; k <= 12; k++) {
+          const t = (span * 0.45 * k) / 12;
+          const vL = f(c - t), vR = f(c + t);
+          if (!Number.isFinite(vL) || !Number.isFinite(vR) || Math.abs((vL + vR) - 2 * fc) > 1e-6) {
+            isAntiSym = false;
+            break;
+          }
+        }
+      }
+
+      return {
+        M1: unbounded ? Infinity : max1,
+        M2: unbounded ? Infinity : max2,
+        M4: unbounded ? Infinity : max4,
+        mono: pos1 && !neg1 ? 'עולה ממש (f\' > 0)' : (!pos1 && neg1 ? 'יורדת ממש (f\' < 0)' : (!pos1 && !neg1 ? 'קבועה' : 'לא מונוטונית')),
+        conc: pos2 && !neg2 ? 'קמורה ממש (f\'\' > 0)' : (!pos2 && neg2 ? 'קעורה ממש (f\'\' < 0)' : (!pos2 && !neg2 ? 'ליניארית (f\'\' = 0)' : 'משנה קמירות')),
+        isAntiSym,
+        unbounded
+      };
+    }
+
+    function runSolver() {
+      const out = document.getElementById('labOutput');
+      const mode = document.getElementById('labSelect').value;
+      const exprText = document.getElementById('labInput').value.trim();
+      const a = parseFloat(document.getElementById('labA').value);
+      const b = parseFloat(document.getElementById('labB').value);
+      const m = parseInt(document.getElementById('labM').value, 10);
+      const eps = parseFloat(document.getElementById('labEps').value);
+
+      // Input validation
+      if (!Number.isFinite(a) || !Number.isFinite(b) || a >= b) {
+        out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ קלט לא תקין בגבולות האינטגרל</div><div>חובה להזין מספרים ממשיים כך ש-$a < b$.</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+      if (!Number.isInteger(m) || m < 1 || m > 5000) {
+        out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ מספר מקטעים לא תקין</div><div>הזינו מספר שלם $m$ בין $1$ ל-$5000$.</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+      if (!Number.isFinite(eps) || eps <= 0) {
+        out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ יעד דיוק לא תקין</div><div>הזינו יעד דיוק חיובי $\\varepsilon > 0$ (למשל <span class="mono">1e-4</span> או <span class="mono">0.001</span>).</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+
+      let f, exact, presetObj = null, isSmooth = true;
+      try {
+        if (mode !== 'custom' && LAB_PRESETS[mode]) {
+          presetObj = LAB_PRESETS[mode];
+          f = presetObj.f;
+          exact = presetObj.exactFn(a, b);
+          isSmooth = presetObj.smooth;
+        } else {
+          f = compileCustomExpr(exprText);
+          exact = highPrecisionIntegral(f, a, b, 64);
+          if (!Number.isFinite(exact)) {
+            throw new Error('הפונקציה אינה מוגדרת או מתבדרת בתוך הקטע $[a, b]$.');
+          }
+        }
+      } catch (err) {
+        out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ שגיאה בפענוח הפונקציה</div><div>${err.message}</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+
+      const L = b - a;
+      const hRect = L / m;
+      const hSimp = L / (2 * m);
+
+      const vLeft = compositeLeft(f, a, b, m);
+      const vRight = compositeRight(f, a, b, m);
+      const vMid = compositeMid(f, a, b, m);
+      const vTrap = compositeTrap(f, a, b, m);
+      const vSimp = compositeSimp(f, a, b, m);
+
+      const analysis = isSmooth ? analyzeDerivatives(f, a, b, presetObj) : {
+        M1: NaN, M2: NaN, M4: NaN,
+        mono: 'מפוצלת (לא גזירה ב-x=2)',
+        conc: 'מפוצלת (פינה ב-x=2)',
+        isAntiSym: false,
+        unbounded: true
+      };
+
+      const boundText = (val) => {
+        if (!isSmooth) return 'לא תקף (לא חלקה)';
+        if (!Number.isFinite(val)) return 'נגזרת לא חסומה';
+        if (val < 1e-13) return '0 (מדויק!)';
+        return val < 1e-3 ? val.toExponential(2) : val.toFixed(5);
+      };
+
+      const minMText = (formulaM) => {
+        if (!isSmooth) return 'לא תקף';
+        if (!Number.isFinite(formulaM)) return 'לא חסום';
+        if (formulaM <= 0) return '1 (מדויק!)';
+        const ceilM = Math.max(1, Math.ceil(formulaM - 1e-12));
+        return `m ≥ ${ceilM}`;
+      };
+
+      const bLeft = isSmooth ? (L / 2) * hRect * analysis.M1 : NaN;
+      const bRight = bLeft;
+      const bMid = isSmooth ? (L / 24) * hRect * hRect * analysis.M2 : NaN;
+      const bTrap = isSmooth ? (L / 12) * hRect * hRect * analysis.M2 : NaN;
+      const bSimp = isSmooth ? (L / 180) * Math.pow(hSimp, 4) * analysis.M4 : NaN;
+
+      const mMinRect = (isSmooth && Number.isFinite(analysis.M1))
+        ? (analysis.M1 < 1e-12 ? 0 : (L * L * analysis.M1) / (2 * eps)) : NaN;
+      const mMinMid = (isSmooth && Number.isFinite(analysis.M2))
+        ? (analysis.M2 < 1e-12 ? 0 : Math.sqrt((Math.pow(L, 3) * analysis.M2) / (24 * eps))) : NaN;
+      const mMinTrap = (isSmooth && Number.isFinite(analysis.M2))
+        ? (analysis.M2 < 1e-12 ? 0 : Math.sqrt((Math.pow(L, 3) * analysis.M2) / (12 * eps))) : NaN;
+      const mMinSimp = (isSmooth && Number.isFinite(analysis.M4))
+        ? (analysis.M4 < 1e-12 ? 0 : Math.pow((Math.pow(L, 5) * analysis.M4) / (2880 * eps), 0.25)) : NaN;
+
+      const methods = [
+        { name: 'מלבן שמאלי ($I_0$)', h: hRect, val: vLeft, bound: bLeft, mMin: mMinRect },
+        { name: 'מלבן ימני ($I_{0,R}$)', h: hRect, val: vRight, bound: bRight, mMin: mMinRect },
+        { name: 'מידפוינט ($I_{\\text{mid}}$)', h: hRect, val: vMid, bound: bMid, mMin: mMinMid, hi: true },
+        { name: 'טרפז ($I_1$)', h: hRect, val: vTrap, bound: bTrap, mMin: mMinTrap },
+        { name: 'סימפסון ($I_2$)', h: hSimp, val: vSimp, bound: bSimp, mMin: mMinSimp, hi: true }
+      ];
+
+      // Build ordering chain of finite values + exact I
+      const orderItems = [{ label: 'I', val: exact }];
+      const symMap = ['I_0', 'I_{0,R}', 'I_{\\text{mid}}', 'I_1', 'I_2'];
+      methods.forEach((mt, idx) => {
+        if (Number.isFinite(mt.val)) orderItems.push({ label: symMap[idx], val: mt.val });
+      });
+      orderItems.sort((u, v) => u.val - v.val);
+      let chainLatex = '';
+      for (let i = 0; i < orderItems.length; i++) {
+        if (i > 0) {
+          const rel = Math.abs(orderItems[i].val - orderItems[i - 1].val) < 1e-9 ? ' = ' : ' < ';
+          chainLatex += rel;
+        }
+        chainLatex += orderItems[i].label;
+      }
+
+      // Find best method for current m
+      let bestErr = Infinity, bestNames = [];
+      methods.forEach(mt => {
+        if (Number.isFinite(mt.val)) {
+          const ae = Math.abs(exact - mt.val);
+          if (ae < bestErr - 1e-11) {
+            bestErr = ae;
+            bestNames = [mt.name];
+          } else if (Math.abs(ae - bestErr) <= 1e-11) {
+            bestNames.push(mt.name);
+          }
+        }
+      });
+
+      const rowsHtml = methods.map(mt => {
+        const err = exact - mt.val;
+        const signDesc = !Number.isFinite(err)
+          ? 'לא מוגדר בקצה'
+          : (Math.abs(err) < 1e-11 ? 'מדויק ($E=0$)' : (err > 0 ? 'חיובית — קירוב מלמטה' : 'שלילית — קירוב מלמעלה'));
+        return `
+          <tr class="${mt.hi ? 'row-highlight' : ''}">
+            <td><strong>${mt.name}</strong><br /><span class="mono" style="font-size:0.8rem; color:var(--muted);">h=${mt.h.toFixed(4)}</span></td>
+            <td class="mono">${fmtNum(mt.val, 6)}</td>
+            <td class="mono" style="color:${errColor(err)}; font-weight:700;">${fmtSignedErr(err, 6)}</td>
+            <td>${signDesc}</td>
+            <td class="mono">${boundText(mt.bound)}</td>
+            <td class="mono" style="font-weight:700; color:var(--primary);">${minMText(mt.mMin)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const symBadge = analysis.isAntiSym
+        ? `<span class="badge badge-violet">✨ אנטי-סימטרית סביב האמצע!</span>`
+        : (!isSmooth ? `<span class="badge badge-amber">⚠️ פונקציה מפוצלת / לא חלקה</span>` : '');
+
+      const noteHtml = presetObj && presetObj.note
+        ? `<div class="callout tip" style="margin-top:16px;"><div class="callout-title">🔍 תובנה למבחן על הפונקציה הזו</div><div>${presetObj.note}</div></div>`
+        : `<div class="callout" style="margin-top:16px;"><div class="callout-title">🔍 סיכום הניתוח הנומרי</div><div>הנגזרות הוערכו נומרית על $[${a}, ${b}]$: $M_1 \\approx ${boundText(analysis.M1)}$, $M_2 \\approx ${boundText(analysis.M2)}$, $M_4 \\approx ${boundText(analysis.M4)}$. המנצחת עבור $m=${m}$: ${bestNames.join(' , ')}.</div></div>`;
+
+      out.innerHTML = `
+        <div class="badge-row">
+          <span class="badge badge-green">אינטגרל מדויק: $I \\approx ${fmtNum(exact, 6)}$</span>
+          <span class="badge badge-blue">מונוטוניות: ${analysis.mono}</span>
+          <span class="badge badge-amber">קמירות: ${analysis.conc}</span>
+          ${symBadge}
+        </div>
+
+        <div class="formula-box success">
+          $$ ${chainLatex} $$
+          <div class="muted-note" style="margin-top:6px;">השיטה המדויקת ביותר עבור $m=${m}$: <strong>${bestNames.join(' / ')}</strong> (שגיאה מוחלטת $\\approx ${bestErr < 1e-11 ? '0' : bestErr.toExponential(2)}$)</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>שיטה וצעד $h$</th>
+                <th>ערך מקורב $I_{\\text{num}}$</th>
+                <th>שגיאה $E = I - I_{\\text{num}}$</th>
+                <th>משמעות הסימן</th>
+                <th>חסם תיאורטי ($m=${m}$)</th>
+                <th>מינימום $m$ עבור $\\varepsilon=${eps}$</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        ${noteHtml}
+      `;
+      renderLatexInside(out);
+    }
+
+    function loadPreset(key, a, b, m, eps) {
+      document.getElementById('labSelect').value = key;
+      document.getElementById('labInput').value = LAB_PRESETS[key].expr;
+      document.getElementById('labA').value = a;
+      document.getElementById('labB').value = b;
+      document.getElementById('labM').value = m;
+      document.getElementById('labEps').value = eps;
+      runSolver();
+    }
+
+    document.getElementById('labSelect').addEventListener('change', e => {
+      const k = e.target.value;
+      if (k !== 'custom' && LAB_PRESETS[k]) {
+        const p = LAB_PRESETS[k];
+        document.getElementById('labInput').value = p.expr;
+        document.getElementById('labA').value = p.a;
+        document.getElementById('labB').value = p.b;
+        document.getElementById('labM').value = p.m;
+        document.getElementById('labEps').value = p.eps;
+        runSolver();
+      }
+    });
+
+    document.getElementById('labInput').addEventListener('input', () => {
+      document.getElementById('labSelect').value = 'custom';
+    });
+
+    document.getElementById('solveBtn').addEventListener('click', runSolver);
+    ['labInput', 'labA', 'labB', 'labM', 'labEps'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') runSolver();
+      });
+    });
+
+    // ============================================================
+    // 7. Boot & KaTeX Initialization
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      drawViz(parseInt(paramSlider.value, 10));
+      runSolver();
+      let tries = 0;
+      const waitKatex = setInterval(() => {
+        tries++;
+        if (typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          renderLatexInside(document.body);
+        } else if (tries > 80) {
+          clearInterval(waitKatex);
+        }
+      }, 60);
+    });
+  </script>
+</body>
+</html>

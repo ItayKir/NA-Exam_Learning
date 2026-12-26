@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>המדריך המלא לחשבון שגיאות והתפשטות שגיאות | מבוא לאנליזה נומרית</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5fd;
+      --ink: #172033;
+      --muted: #52607a;
+      --border: #dfe6f2;
+      --primary: #2f54eb;
+      --primary-dark: #1d39c4;
+      --primary-light: #eef2ff;
+      --emerald: #0ca678;
+      --emerald-bg: #e6fcf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e03131;
+      --rose-bg: #fff5f5;
+      --violet: #7048e8;
+      --violet-bg: #f3f0ff;
+      --shadow: 0 8px 28px rgba(23, 32, 51, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16.5px;
+    }
+
+    /* Ensure math is always LTR so signs never flip in Hebrew */
+    .katex, .katex-display, .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 4px;
+      margin: 14px 0;
+    }
+
+    /* Progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--violet), var(--emerald));
+      z-index: 1001;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Nav */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 7px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    nav.nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    nav.nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    nav.nav-links a:hover,
+    nav.nav-links a.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 45%, #3730a3 100%);
+      color: #fff;
+      padding: 54px 20px 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(99, 102, 241, 0.35), transparent 40%),
+        radial-gradient(circle at 82% 75%, rgba(16, 185, 129, 0.22), transparent 45%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.9rem, 3.8vw, 2.8rem);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .hero p.lead {
+      margin: 0 0 26px;
+      max-width: 740px;
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .stat-chip strong {
+      color: #a5f3fc;
+      margin-left: 4px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1020px;
+      margin: -28px auto 64px;
+      padding: 0 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 34px;
+      margin-bottom: 28px;
+      scroll-margin-top: 78px;
+    }
+
+    @media (max-width: 680px) {
+      section.card {
+        padding: 22px 18px;
+      }
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .muted-note {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 18px 0;
+      border-right: 4px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .callout.tip {
+      border-right-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .callout.warn {
+      border-right-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .callout.danger {
+      border-right-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .callout.violet {
+      border-right-color: var(--violet);
+      background: var(--violet-bg);
+    }
+
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    /* Formula Highlight Box */
+    .formula-box {
+      background: linear-gradient(180deg, #f8faff 0%, #eff4ff 100%);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .formula-box.success {
+      background: linear-gradient(180deg, #f2fdf9 0%, #e6fcf5 100%);
+      border-color: #96f2d7;
+    }
+
+    /* Golden Rule Highlight Box */
+    .golden-rule {
+      margin-top: 26px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+      border-radius: 14px;
+      padding: 22px 24px;
+      scroll-margin-top: 86px;
+    }
+
+    .golden-rule h3 {
+      margin-top: 0;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .golden-rule .formula-box {
+      background: #fff;
+      border-color: #fcd34d;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .var-card {
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .var-card .var-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5fd;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-highlight td {
+      background: #eef2ff;
+      font-weight: 600;
+    }
+
+    /* Recipe Steps */
+    .steps-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 16px;
+      background: #fbfcff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .step-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Interactive Canvas Section */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #fcfdff;
+    }
+
+    .controls-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .slider-row {
+      margin-bottom: 16px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .metric-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .metric-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-left: 6px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(47, 84, 235, 0.25);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Solver Lab */
+    .lab-controls {
+      display: grid;
+      grid-template-columns: 220px 1fr auto;
+      gap: 14px;
+      align-items: end;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .lab-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .field select,
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"] {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .field select:focus,
+    .field input[type="text"]:focus,
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 84, 235, 0.14);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(47, 84, 235, 0.28);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover,
+    .btn-outline.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .btn-outline.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lab-output {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: #fff;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: var(--emerald-bg); color: #087f5b; }
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-amber { background: var(--amber-bg); color: #b45309; }
+    .badge-violet { background: var(--violet-bg); color: var(--violet); }
+
+    /* Practice Quiz Cards */
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      background: #fcfdff;
+      scroll-margin-top: 86px;
+    }
+
+    .exercise-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .exercise-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quiz-opt {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #087f5b;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
+    .quiz-feedback {
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin: 8px 0 10px;
+      min-height: 24px;
+    }
+
+    details.solution-toggle {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    details.solution-toggle summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f8faff;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.solution-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.solution-toggle summary::after {
+      content: "▼";
+      font-size: 0.78rem;
+      transition: transform 0.2s ease;
+    }
+
+    details.solution-toggle[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .solution-body {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Mistakes & Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .check-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .check-card h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 20px 40px;
+    }
+
+    @media print {
+      header.topbar, #scroll-progress, .presets, .btn, .btn-outline, input[type="range"] {
+        display: none !important;
+      }
+      body { background: #fff; }
+      section.card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">δx̃</span>
+        <span>חשבון שגיאות והתפשטות שגיאות</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#intuition">1. אינטואיציה</a>
+        <a href="#toolkit">2. ארגז הכלים</a>
+        <a href="#recipe">3. המתכון המלא</a>
+        <a href="#examples">4. דוגמאות פתורות</a>
+        <a href="#lab">5. מעבדה אינטראקטיבית</a>
+        <a href="#practice">6. תרגול עצמי</a>
+        <a href="#pitfalls">7. מלכודות למבחן</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-pill">מבוא לאנליזה נומרית • תרגול 1 • הכנה מלאה למבחן</div>
+      <h1>איך פותרים כל תרגיל בחשבון שגיאות והתפשטות שגיאות — מאפס עד מאה</h1>
+      <p class="lead">
+        בעולם החישובי לכל מספר יש ייצוג סופי, וכל אי-דיוק זעיר בקלט "מטייל" דרך הפונקציה ויכול להתכווץ או להתפוצץ פי מאות. כאן תלמדו לחשב שגיאה מוחלטת ויחסית, לקבוע ספרות משמעותיות, לפתור הן בביטוי מדויק והן בכלל הגרדיאנט הפסימי, ולזהות מערכת חולנית תוך שניות.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-chip"><strong>6 מתוך 12 מבחנים</strong> (6 שאלות, 5% מהמבחן — שאלת הפתיחה הקלאסית)</div>
+        <div class="stat-chip"><strong>הכלי המרכזי:</strong> שגיאה יחסית, ספרות משמעותיות וכלל הגרדיאנט</div>
+        <div class="stat-chip"><strong>כולל:</strong> הדמיית התפשטות שגיאה חיה, מחשבון גרדיאנט ו-4 שאלות מבחן</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================================================ -->
+    <!-- SECTION 1: INTUITION & VISUAL LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="intuition">
+      <span class="section-tag">חלק 1 • האינטואיציה</span>
+      <h2>למה שגיאה זעירה בקלט עלולה "להתפוצץ" בפלט?</h2>
+      <p>
+        במתמטיקה טהורה, מספר כמו $\sqrt{3}$ או $\pi$ מיוצג בדיוק אינסופי. במחשב, לעומת זאת, כל מספר מאוחסן בזיכרון סופי, ולכן במקום הערך האמיתי $x$ אנו מזינים למערכת החישובית $F$ ערך מקורב $\tilde{x}$, ומקבלים פלט מקורב $\tilde{y} = F(\tilde{x})$ במקום הפלט האמיתי $y = F(x)$. השאלה המרכזית היא לא רק "כמה טעינו", אלא <strong>כמה הטעות גדולה ביחס למספר עצמו</strong>, ו<strong>האם המערכת מגדילה או מקטינה אותה</strong>:
+      </p>
+
+      <div class="formula-box">
+        $$ \Delta\tilde{x} = |x - \tilde{x}|, \qquad \delta\tilde{x} = \frac{\Delta\tilde{x}}{|x|} = \frac{|x - \tilde{x}|}{|x|}, \qquad C(F) = \frac{\delta\tilde{y}}{\delta\tilde{x}} $$
+      </div>
+
+      <p>
+        מבחינה גאומטרית, כאשר מזיזים את הקלט מ-$x$ ל-$\tilde{x}$ בהפרש קטן $\Delta\tilde{x}$, עקומת הפונקציה $y = f(x)$ נראית מקומית כמו <strong>קו המשיק</strong> שלה ששיפועו $f'(x)$. לכן השגיאה המוחלטת בפלט מתנהגת בקירוב כמו $\Delta\tilde{y} \approx |f'(x)|\cdot \Delta\tilde{x}$. אם השיפוע $|f'(x)|$ תלול או אם ערך הפונקציה $|f(x)|$ קרוב לאפס, השגיאה היחסית בפלט מתנפחת פי הרבה לעומת השגיאה היחסית בקלט — ואז נאמר שהמערכת <strong>חולנית (ill-conditioned)</strong>.
+      </p>
+
+      <h3>מעבדה ויזואלית: קו המשיק מול העקומה — בריאה, רגישה וחולנית</h3>
+      <p class="muted-note">
+        בחרו אחת מ-3 פונקציות מפתח מהתרגול וגררו את הסליידר של השגיאה היחסית בקלט $\delta\tilde{x}$. שימו לב לשני דברים: (1) עד כמה קירוב קו המשיק (ירוק) קרוב לשגיאה המדויקת (אדום) כשהשגיאה קטנה, ו-(2) איך המרחק של $y = f(x)$ מציר ה-$x$ הופך את $\ln(x)$ ליד $x=1$ למערכת חולנית!
+      </p>
+
+      <div class="viz-grid">
+        <div class="canvas-box">
+          <canvas id="vizCanvas" class="viz-canvas" width="560" height="340"></canvas>
+        </div>
+        <div class="controls-panel">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>בחרו מערכת $F(x)$:</span>
+            </div>
+            <div class="btn-group" id="vizFuncGroup">
+              <button class="btn-outline active" data-fn="pow" onclick="setVizFunc('pow', this)">$x^{1/4}$ ב-$x=1$ (בריאה)</button>
+              <button class="btn-outline" data-fn="exp" onclick="setVizFunc('exp', this)">$e^x$ ב-$x=2$ (מגדילה)</button>
+              <button class="btn-outline" data-fn="ln" onclick="setVizFunc('ln', this)">$\ln(x)$ ב-$x=1.08$ (חולנית!)</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>שגיאה יחסית בקלט $\delta\tilde{x}$:</span>
+              <span class="mono" id="paramValLabel" style="color: var(--primary); font-size: 1.05rem;">10%</span>
+            </div>
+            <input type="range" id="paramSlider" min="0.01" max="0.35" step="0.01" value="0.10" />
+            <div class="btn-group">
+              <button class="btn-outline" onclick="setVizParam(0.01)">1%</button>
+              <button class="btn-outline" onclick="setVizParam(0.05)">5%</button>
+              <button class="btn-outline" onclick="setVizParam(0.15)">15%</button>
+              <button class="btn-outline" onclick="setVizParam(0.30)">30%</button>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#e03131"></span>שגיאה יחסית מדויקת $\delta\tilde{y}$</span>
+              <span class="mono" id="metricExact"></span>
+            </div>
+            <div class="metric-sub" id="metricExactSub"></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#0ca678"></span>קירוב טיילור / גרדיאנט (סדר 1)</span>
+              <span class="mono" id="metricA"></span>
+            </div>
+            <div class="metric-sub">פער מהמדויק: <span class="mono" id="metricAErr" style="color:#0ca678; font-weight:700;"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#2f54eb"></span>רגישות מערכת $C(F) = \delta\tilde{y}/\delta\tilde{x}$</span>
+              <span class="mono" id="metricB"></span>
+            </div>
+            <div class="metric-sub" id="metricBErr"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: CORE TOOLKIT & REFERENCE TABLE                    -->
+    <!-- ============================================================ -->
+    <section class="card" id="toolkit">
+      <span class="section-tag">חלק 2 • ארגז הכלים</span>
+      <h2>כל ההגדרות, חסמי האריתמטיקה וכלל הגרדיאנט במקום אחד</h2>
+      <p>
+        בתרגול 1 עוברים ממדדי שגיאה בסיסיים לפעפוע שגיאה בארבע פעולות החשבון, ומשם למקרה הכללי באמצעות פיתוח טור טיילור מסדר ראשון — נגזרת בחד-ממד וגרדיאנט ברב-ממד. מכיוון שבמכפלה הפנימית איברי שגיאה עלולים לבטל זה את זה באופן מקרי, נוקטים תמיד ב<strong>גישה הפסימית (Worst-Case)</strong> ולוקחים ערך מוחלט על כל נגזרת חלקית לפני הסכימה:
+      </p>
+
+      <div class="formula-box">
+        $$ \Delta\tilde{y} \approx \left|\nabla f\big|_{\mathbf{x}}\right| \cdot \Delta\tilde{\mathbf{x}} = \sum_{i=1}^{n} \left|\frac{\partial f}{\partial x_i}\Big|_{\mathbf{x}}\right| \Delta\tilde{x}_i \qquad \Longrightarrow \qquad \delta\tilde{y} \approx \sum_{i=1}^{n} \left|\frac{x_i}{f(\mathbf{x})}\frac{\partial f}{\partial x_i}\Big|_{\mathbf{x}}\right| \delta\tilde{x}_i $$
+      </div>
+
+      <h3>טבלת עזר מהירה למבחן — כל המושגים והחסמים</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>מושג / פעולה</th>
+              <th>נוסחה / חסם שגיאה</th>
+              <th>סוג השגיאה</th>
+              <th>דגש קריטי למבחן</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>שגיאה מוחלטת</strong></td>
+              <td>$\Delta\tilde{x} = |x - \tilde{x}|$</td>
+              <td>מוחלטת ($\Delta$)</td>
+              <td>אי-שלילית תמיד; נמדדת ביחידות של $x$.</td>
+            </tr>
+            <tr>
+              <td><strong>שגיאה יחסית</strong></td>
+              <td>$\delta\tilde{x} = \dfrac{\Delta\tilde{x}}{|x|} = \dfrac{|x - \tilde{x}|}{|x|}$</td>
+              <td>יחסית ($\delta$)</td>
+              <td><strong>במכנה תמיד $|x|$ האמיתי</strong> (ולא $|\tilde{x}|$!). באחוזים: $\delta\tilde{x}\cdot 100\%$.</td>
+            </tr>
+            <tr>
+              <td><strong>רגישות מערכת (מספר תנאי)</strong></td>
+              <td>$C(F) = \dfrac{\delta\tilde{y}}{\delta\tilde{x}} \approx \left|\dfrac{x f'(x)}{f(x)}\right|$</td>
+              <td>יחס יחסיות</td>
+              <td>$C(F) \gg 1 \implies$ <strong>חולנית</strong>; $\;C(F) \lesssim 1 \implies$ <strong>בריאה / יציבה</strong>.</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong>ספרות משמעותיות (עיגול)</strong></td>
+              <td>$\delta\tilde{x} \le \dfrac{\beta^{1-d}}{2}$</td>
+              <td>יחסית ($\delta$)</td>
+              <td><strong>ברירת המחדל בקורס!</strong> $d \ge 0$ שלם <em>הגדול ביותר</em>. בבסיס עשרוני $\beta=10$. (בחיתוך בלבד: $\delta\tilde{x} \le \beta^{1-d}$).</td>
+            </tr>
+            <tr>
+              <td><strong>חיבור וחיסור</strong> ($\tilde{x} \pm \tilde{y}$)</td>
+              <td>$\Delta(\tilde{x} \pm \tilde{y}) \lesssim \Delta\tilde{x} + \Delta\tilde{y}$</td>
+              <td>מוחלטת ($\Delta$)</td>
+              <td>גם בחיסור <strong>סוכמים</strong> שגיאות! בשגיאה יחסית, חיסור מספרים קרובים ($x \approx y$) חולני.</td>
+            </tr>
+            <tr>
+              <td><strong>כפל וחילוק</strong> ($\tilde{x}\cdot\tilde{y},\; \tilde{x}/\tilde{y}$)</td>
+              <td>$\delta(\tilde{x}\cdot\tilde{y}) \lesssim \delta\tilde{x} + \delta\tilde{y},\quad \delta\!\left(\dfrac{\tilde{x}}{\tilde{y}}\right) \lesssim \delta\tilde{x} + \delta\tilde{y}$</td>
+              <td>יחסית ($\delta$)</td>
+              <td>חסם מקורב תחת הזנחת איברים מסדר שני ($\delta\tilde{x}\delta\tilde{y}$ ו-$(\Delta\tilde{y})^2$).</td>
+            </tr>
+            <tr>
+              <td><strong>פונקציה חד-ממדית $f(x)$</strong></td>
+              <td>$\Delta\tilde{y} \approx |f'(x)|\Delta\tilde{x},\quad \delta\tilde{y} \approx \left|\dfrac{x f'(x)}{f(x)}\right|\delta\tilde{x}$</td>
+              <td>מוחלטת / יחסית</td>
+              <td>טיילור מסדר ראשון סביב $x$ האמיתי.</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong>פונקציה רב-ממדית $f(\mathbf{x})$</strong></td>
+              <td>$\Delta\tilde{y} \approx \sum_{i=1}^n \left|\dfrac{\partial f}{\partial x_i}\Big|_{\mathbf{x}}\right|\Delta\tilde{x}_i$</td>
+              <td>מוחלטת / יחסית</td>
+              <td><strong>גישה פסימית:</strong> ערך מוחלט על <em>כל</em> נגזרת חלקית בנפרד לפני הסכימה!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 כלל אצבע לשאלות מבחן: חסם השגיאה היחסית של חיבור $x + y$</div>
+        <div>
+          למרות שבחיבור/חיסור הכלל הטבעי הוא על שגיאה <strong>מוחלטת</strong> ($\Delta(\tilde{x}+\tilde{y}) \le \Delta\tilde{x}+\Delta\tilde{y}$), במבחנים שואלים לעיתים קרובות על השגיאה <strong>היחסית</strong> של חיבור! מחלוקה ב-$|x+y|$ מקבלים:
+          $$ \delta(\tilde{x} + \tilde{y}) \le \frac{|x|}{|x+y|}\,\delta\tilde{x} + \frac{|y|}{|x+y|}\,\delta\tilde{y} $$
+          <ul>
+            <li><strong>אם $x, y$ מאותו סימן</strong> (למשל $x, y > 0$): אז $|x+y| = |x| + |y|$, זהו ממוצע משוקלל שסכום משקליו $1$, ולכן תמיד $\delta(\tilde{x}+\tilde{y}) \le \max(\delta\tilde{x}, \delta\tilde{y})$ — <strong>מערכת בריאה!</strong> (שימו לב: החסם הוא $\max$, לא סכום $\delta\tilde{x}+\delta\tilde{y}$!).</li>
+            <li><strong>אם $x, y$ הפוכי סימן וקרובים בגודלם</strong> ($x \approx -y$, או חיסור $x-y$ כש-$x \approx y$): המכנה $|x+y| \to 0$, מקדמי ההגברה מתפוצצים, והמערכת <strong>חולנית</strong> (אובדן ספרות משמעותיות).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: STEP-BY-STEP RECIPE + GOLDEN RULE                 -->
+    <!-- ============================================================ -->
+    <section class="card" id="recipe">
+      <span class="section-tag">חלק 3 • המתכון המנצח</span>
+      <h2>אלגוריתם 5 השלבים לפתרון כל תרגיל (עובד ב-100% מהמקרים!)</h2>
+      <p>בין אם השאלה נותנת מספרים קונקרטיים, פונקציה חד-ממדית או פונקציה רב-ממדית, עקבו בדיוק אחר 5 השלבים הבאים:</p>
+
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>ממפים נתונים ומבדילים בין "ביטוי מדויק" ל"קירוב מסדר ראשון"</h4>
+            <p>
+              רושמים בבירור מי הערך האמיתי ($x$ או $\mathbf{x}$) ומי הקירוב ($\tilde{x}$ או $\tilde{\mathbf{x}}$), מהו הבסיס $\beta$ (ברירת מחדל $10$) והאם מדובר בעיגול או חיתוך. בודקים אם השאלה דורשת <strong>ביטוי מדויק</strong> (למשל "בטאו את הקשר בין $\delta\tilde{x}$ ל-$\delta\tilde{y}$" עם אי-שוויון כגון $\tilde{x} \ge x$) או <strong>קירוב מסדר ראשון</strong> ("בעזרת טיילור / נגזרת / כלל הגרדיאנט").
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>בוחרים נתיב חישוב: הגדרה ישירה מול גזירה</h4>
+            <p>
+              <strong>לביטוי מדויק:</strong> כותבים $\delta\tilde{y} = \frac{|f(x) - f(\tilde{x})|}{|f(x)|}$, מחליפים את $\tilde{x}$ ב-$x(1 + \delta\tilde{x})$ אם $\tilde{x} \ge x > 0$ (או ב-$x(1 - \delta\tilde{x})$ אם $\tilde{x} \le x$ ו-$x > 0$), ומפשטים את הערך המוחלט תוך שמירה על תוצאה אי-שלילית.<br />
+              <strong>לקירוב מסדר ראשון:</strong> מחשבים את $f'(x)$ (בחד-ממד) או את כל הנגזרות החלקיות $\nabla f|_{\mathbf{x}} = \left(\frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n}\right)^T$ ומציבים את הנקודה <strong>האמיתית</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>מיישמים את הגישה הפסימית (ערך מוחלט לפני הסכימה!)</h4>
+            <p>
+              מציבים $\Delta\tilde{y} \approx \sum_{i=1}^{n} \left|\frac{\partial f}{\partial x_i}\big|_{\mathbf{x}}\right| \cdot \Delta\tilde{x}_i$. גם אם אחת הנגזרות החלקיות שלילית — <strong>לוקחים קודם ערך מוחלט על כל איבר בנפרד ורק אז סוכמים</strong>, כי איננו יודעים מהם סימני השגיאות בקלט ועלינו להגן מפני המקרה הגרוע ביותר.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>עוברים למבוקש: שגיאה יחסית, מספר תנאי או ספרות משמעותיות</h4>
+            <p>
+              • למעבר לשגיאה יחסית: מחלקים ב-$|y| = |f(\mathbf{x})|$ וממירים כל $\Delta\tilde{x}_i = |x_i|\,\delta\tilde{x}_i$.<br />
+              • לסיווג המערכת: מחשבים $C(F) = \frac{\delta\tilde{y}}{\delta\tilde{x}}$ — אם $C(F) \gg 1$ המערכת <strong>חולנית</strong>, אם $C(F) \lesssim 1$ היא <strong>בריאה</strong>.<br />
+              • לספרות משמעותיות: בודקים $d = 0, 1, 2, \dots$ בתנאי $\delta\tilde{y} \le \frac{\beta^{1-d}}{2}$ (או מוצאים $d = \lfloor 1 - \log_\beta(2\delta\tilde{y})\rfloor$) ובוחרים את $d$ השלם האי-שלילי <strong>הגדול ביותר</strong> שמקיים את התנאי.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>בדיקת שפיות (30 שניות שמונעות איבוד נקודות)</h4>
+            <p>
+              • ודאו ש-$\Delta\tilde{y} \ge 0$, $\delta\tilde{y} \ge 0$ ו-$C(F) \ge 0$ (אם פתחתם ערך מוחלט בביטוי מדויק, הציבו $\delta\tilde{x}=0.1$ ובדקו שהביטוי חיובי!).<br />
+              • בדקו את $d$ הספרות המשמעותיות: ודאו שהתנאי <strong>מתקיים</strong> עבור $d$ ו<strong>נכשל</strong> עבור $d+1$.<br />
+              • בדקו התאמה בין הביטוי המדויק לקירוב: הטור מסדר ראשון של הביטוי המדויק סביב $\delta\tilde{x}=0$ חייב להזדהות עם תוצאת כלל הגרדיאנט!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout violet">
+        <div class="callout-title">🔄 השאלה ההפוכה: "מהי השגיאה המקסימלית המותרת בקלט כדי להבטיח $d$ ספרות משמעותיות בפלט?"</div>
+        <div>
+          לפעמים השאלה שואלת הפוך: נתונה דרישת דיוק בפלט ($\delta\tilde{y} \le \varepsilon$, למשל $\varepsilon = \frac{10^{1-d}}{2}$ עבור $d$ ספרות משמעותיות בעיגול), ומבקשים לחסום את $\delta\tilde{x}$ (או $\Delta\tilde{x}$) בקלט.
+          <strong>הפתרון בשתי שורות:</strong> מציבים את קשר ההתפשטות $\delta\tilde{y} \approx C(F)\cdot\delta\tilde{x} \le \varepsilon$ ומבודדים:
+          $$ \delta\tilde{x} \le \frac{\varepsilon}{C(F)} = \frac{1}{C(F)} \cdot \frac{\beta^{1-d}}{2}, \qquad \Delta\tilde{x} \le \frac{\Delta_{\max}}{|f'(x)|} $$
+          (ובמקרה רב-ממדי שבו כל הקלטים חסומים באותה שגיאה מוחלטת $\Delta\tilde{x}_i \le \Delta$: מבודדים $\Delta \le \frac{\Delta_{\max}}{\sum_i |\partial f/\partial x_i|}$).
+        </div>
+      </div>
+
+      <!-- Golden Rule Box -->
+      <div class="golden-rule" id="golden-rule">
+        <h3>✨ כלל הזהב למבחן: מקדם הרגישות המקומי $C(F)$ (נוסחת האלסטיות)</h3>
+        <p>
+          רוצים לדעת תוך 5 שניות מהו קשר השגיאה היחסית של כל פונקציה והאם היא בריאה או חולנית בנקודה מסוימת? כל הפיתוח של טיילור מסדר ראשון מתכנס למקדם יחיד (או סכום מקדמים ברב-ממד):
+        </p>
+
+        <div class="var-grid">
+          <div class="var-card">
+            <strong style="color: var(--primary); font-size: 1.05rem;">$C(F) \approx \left|\dfrac{x \cdot f'(x)}{f(x)}\right|$</strong>
+            <div class="var-desc">מקדם ההגברה המקומי בחד-ממד: בכמה מוכפלת השגיאה היחסית בקלט בדרכה לפלט.</div>
+          </div>
+          <div class="var-card">
+            <strong style="color: var(--violet); font-size: 1.05rem;">$K_i = \left|\dfrac{x_i}{f(\mathbf{x})} \cdot \dfrac{\partial f}{\partial x_i}\right|$</strong>
+            <div class="var-desc">מקדם הרגישות החלקי ברב-ממד: משקל התרומה של $\delta\tilde{x}_i$ לשגיאה היחסית בפלט.</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          $$ \delta\tilde{y} \approx \left|\frac{x \cdot f'(x)}{f(x)}\right|\,\delta\tilde{x} \qquad \text{(חד-ממד)} \qquad\qquad \delta\tilde{y} \approx \sum_{i=1}^{n} K_i\,\delta\tilde{x}_i \qquad \text{(רב-ממד)} $$
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>פונקציה $f$</th>
+                <th>מקדם רגישות $C(F)$ / קשר $\delta\tilde{y}$</th>
+                <th>מתי המערכת בריאה?</th>
+                <th>מתי המערכת חולנית ($C \gg 1$)?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>$f(x) = c \cdot x^p$</td>
+                <td>$C(F) = |p|$</td>
+                <td>$|p| \le 1$ (למשל שורש $x^{1/4}$: $C = \frac{1}{4}$)</td>
+                <td>$|p| \gg 1$ (חזקה גבוהה מאוד)</td>
+              </tr>
+              <tr>
+                <td>$f(x) = e^{ax}$</td>
+                <td>$C(F) = |ax|$</td>
+                <td>$|ax| \lesssim 1$</td>
+                <td>$|ax| \gg 1$ (ערכי קלט גדולים)</td>
+              </tr>
+              <tr class="row-highlight">
+                <td>$f(x) = \ln(x)$</td>
+                <td>$C(F) = \dfrac{1}{|\ln x|}$</td>
+                <td>רחוק מ-$x = 1$</td>
+                <td><strong>ליד $x \to 1$</strong> (שם $\ln(x) \to 0$!)</td>
+              </tr>
+              <tr>
+                <td>$f(x) = \cos(x)$</td>
+                <td>$C(F) = |x \tan x|$</td>
+                <td>ליד $x \approx 0$</td>
+                <td>ליד $x \to \frac{\pi}{2} + k\pi$ (שם $\cos(x) \to 0$)</td>
+              </tr>
+              <tr class="row-highlight">
+                <td>$f(x_1, x_2) = c \cdot x_1^\alpha x_2^\beta$</td>
+                <td>$\delta\tilde{y} \approx |\alpha|\delta\tilde{x}_1 + |\beta|\delta\tilde{x}_2$</td>
+                <td>$|\alpha|, |\beta|$ קטנים (כפל/חילוק: $|\alpha|=|\beta|=1$)</td>
+                <td>$|\alpha|$ או $|\beta|$ גדולים מאוד</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip" style="margin: 14px 0; background: #fff;">
+          <div class="callout-title">🏆 זיהוי חולניות במבט ראשון</div>
+          <div>
+            חפשו שני "דגלים אדומים" בנוסחה של $C(F) = \left|\frac{x f'(x)}{f(x)}\right|$:
+            <strong>(1) התאפסות המכנה</strong> — נקודה שבה $f(x) \to 0$ בעוד $x f'(x) \neq 0$ (כמו $\ln(x)$ ליד $1$, $\cos(x)$ ליד $\frac{\pi}{2}$, או חיסור $x_1 - x_2$ כש-$x_1 \approx x_2$);
+            <strong>(2) גדילה חדה של המונה</strong> — נקודה שבה $|x f'(x)|$ גדול מאוד ביחס ל-$|f(x)|$ (כמו $e^x$ ב-$x$ גדול או $x^{50}$).
+          </div>
+        </div>
+
+        <p style="font-size: 0.92rem; color: #92400e; margin: 12px 0 0;">
+          <strong>⚠️ סייג חשוב למבחן:</strong> כלל הזהב הוא <strong>קירוב מסדר ראשון</strong> התקף עבור שגיאות קלט קטנות ($\delta\tilde{x} \ll 1$) וכאשר $f(\mathbf{x}) \neq 0$. אם השאלה מבקשת במפורש <em>ביטוי מדויק</em> — עובדים ישירות מההגדרה $\frac{|f(x)-f(\tilde{x})|}{|f(x)|}$ ולא מהנגזרת!
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: WORKED EXAMPLES (3 TABS)                          -->
+    <!-- ============================================================ -->
+    <section class="card" id="examples">
+      <span class="section-tag">חלק 4 • דוגמאות פתורות מלאות</span>
+      <h2>3 דוגמאות מפתח — מהתרגול ומסגנון המבחנים</h2>
+      <p>עברו בין הטאבים כדי לראות איך המתכון פותר בצורה מסודרת שאלת מערכת קלט/פלט, השוואה בין ביטוי מדויק לכלל הגרדיאנט, ופונקציה רב-ממדית בסגנון מבחן:</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" onclick="openTab(event, 'ex1')">דוגמה 1: מערכת חישובית (תרגול 1 שאלה 1)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex2')">דוגמה 2: מדויק מול גרדיאנט (תרגול 1 שאלות 2–3)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex3')">דוגמה 3: רב-ממד וחולניות (סגנון מבחן)</button>
+      </div>
+
+      <!-- EXAMPLE 1 -->
+      <div class="tab-pane active" id="ex1">
+        <div class="callout">
+          <div class="callout-title">📌 תרגול 1, שאלה 1 — שגיאה יחסית, רגישות וספרות משמעותיות</div>
+          <div>
+            בהזנת הערך האמיתי $x = 4$ מפיקה מערכת החישוב $F$ את הפלט $y = 12$.<br />
+            בהזנת הקירוב $\tilde{x} = 4.00016$ מפיקה המערכת את הפלט $\tilde{y} = 12.072$.<br />
+            (א) חשבו את השגיאות היחסיות בקלט ובפלט. (ב) קבעו האם המערכת יציבה או חולנית. (ג) לכמה ספרות משמעותיות מקרב $\tilde{y}$ את $y$?
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: חישוב השגיאות היחסיות לפי ההגדרה</h3>
+        <p>שימו לב ש<strong>במכנה מציבים תמיד את הערכים האמיתיים</strong> $|x| = 4$ ו-$|y| = 12$:</p>
+        $$ \delta\tilde{x} = \frac{|x - \tilde{x}|}{|x|} = \frac{|4 - 4.00016|}{|4|} = \frac{1.6 \cdot 10^{-4}}{4} = 4 \cdot 10^{-5} $$
+        $$ \delta\tilde{y} = \frac{|y - \tilde{y}|}{|y|} = \frac{|12 - 12.072|}{|12|} = \frac{0.072}{12} = 6 \cdot 10^{-3} $$
+
+        <h3>שלב 3 + 4 (סעיף ב'): מספר התנאי וסיווג המערכת</h3>
+        $$ C(F) = \frac{\delta\tilde{y}}{\delta\tilde{x}} = \frac{6 \cdot 10^{-3}}{4 \cdot 10^{-5}} = 1.5 \cdot 10^{2} = 150 $$
+        <p>מכיוון ש-$C(F) = 150 \gg 1$ (הפרש של יותר משני סדרי גודל), השגיאה היחסית בפלט "מתפוצצת" פי $150$, ולכן המערכת <strong>חולנית</strong> עבור הקלט הנתון.</p>
+
+        <h3>שלב 4 (סעיף ג'): מציאת מספר הספרות המשמעותיות $d$</h3>
+        <p>לא צוין "חיתוך", ולכן עובדים לפי ברירת המחדל בקורס — <strong>עיגול</strong> בבסיס עשרוני $\beta = 10$. מחפשים את $d \in \mathbb{N}_0$ הגדול ביותר המקיים $\delta\tilde{y} \le \frac{10^{1-d}}{2}$:</p>
+        <ul>
+          <li>עבור $d = 0$: $6 \cdot 10^{-3} \le \frac{10^1}{2} = 5$ — מתקיים ✔</li>
+          <li>עבור $d = 1$: $6 \cdot 10^{-3} \le \frac{10^0}{2} = 0.5$ — מתקיים ✔</li>
+          <li>עבור $d = 2$: $6 \cdot 10^{-3} \le \frac{10^{-1}}{2} = 0.05$ — מתקיים ✔</li>
+          <li>עבור $d = 3$: $6 \cdot 10^{-3} \le \frac{10^{-2}}{2} = 0.005$ — <strong>נכשל!</strong> ($0.006 > 0.005$) ✘</li>
+        </ul>
+
+        <div class="formula-box success">
+          $$ \delta\tilde{x} = 4 \cdot 10^{-5}, \qquad \delta\tilde{y} = 6 \cdot 10^{-3}, \qquad C(F) = 150 \text{ (חולנית)}, \qquad d = 2 \text{ ספרות משמעותיות} $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות:</strong> נבדוק כמה ספרות משמעותיות היו לקלט $\tilde{x}$: עבור $d=5$ מקבלים $4\cdot 10^{-5} \le \frac{10^{-4}}{2} = 5\cdot 10^{-5}$ (מתקיים!) ועבור $d=6$ נכשל. כלומר הקלט היה מדויק ל-5 ספרות משמעותיות, וההגברה פי $150$ במערכת החולנית "אכלה" 3 ספרות משמעותיות והשאירה רק $d = 2$!
+        </p>
+      </div>
+
+      <!-- EXAMPLE 2 -->
+      <div class="tab-pane" id="ex2">
+        <div class="callout">
+          <div class="callout-title">📌 תרגול 1, שאלות 2 ו-3 — ביטוי מדויק מול כלל הגרדיאנט</div>
+          <div>
+            יהא $0 < x \in \mathbb{R}$ מספר ממשי חיובי ויהא $\tilde{x}$ קירוב המקיים $\tilde{x} \ge x$. נתונה המערכת $F(x) = x^{1/4}$.<br />
+            (א) בטאו באופן <strong>מדויק</strong> את הקשר בין $\delta\tilde{x}$ ל-$\delta\tilde{y}$.<br />
+            (ב) בטאו את הקשר באמצעות <strong>כלל הגרדיאנט</strong> (קירוב מסדר ראשון) והשוו.
+          </div>
+        </div>
+
+        <h3>סעיף א' — ביטוי מדויק (לפי ההגדרה הישירה)</h3>
+        <p>
+          <strong>שלב 1:</strong> מכיוון ש-$x > 0$ ונתון $\tilde{x} \ge x$, מתקיים $\Delta\tilde{x} = \tilde{x} - x$, ולכן $\tilde{x} = x + \Delta\tilde{x}$. מכאן:
+          $$ \frac{\tilde{x}}{x} = \frac{x + \Delta\tilde{x}}{x} = 1 + \frac{\Delta\tilde{x}}{x} = 1 + \delta\tilde{x} $$
+          <strong>שלב 2:</strong> מציבים בהגדרת השגיאה היחסית בפלט ($y = x^{1/4} > 0$, $\tilde{y} = \tilde{x}^{1/4}$):
+          $$ \delta\tilde{y} = \frac{|y - \tilde{y}|}{|y|} = \frac{\left|x^{1/4} - \tilde{x}^{1/4}\right|}{x^{1/4}} = \left|1 - \left(\frac{\tilde{x}}{x}\right)^{1/4}\right| = \left|1 - (1 + \delta\tilde{x})^{1/4}\right| $$
+          <strong>שלב 3 (פתיחת הערך המוחלט בזהירות!):</strong> מכיוון ש-$\delta\tilde{x} \ge 0$, מתקיים $(1 + \delta\tilde{x})^{1/4} \ge 1$, ולכן הביטוי $1 - (1 + \delta\tilde{x})^{1/4}$ הוא <strong>אי-חיובי</strong>. כדי שהשגיאה תישאר אי-שלילית הופכים סימנים:
+          $$ \delta\tilde{y} = (1 + \delta\tilde{x})^{1/4} - 1 $$
+        </p>
+
+        <h3>סעיף ב' — קירוב מסדר ראשון באמצעות כלל הגרדיאנט</h3>
+        <p>
+          גוזרים את $F(x) = x^{1/4}$ ומקבלים $F'(x) = \frac{1}{4} x^{-3/4} > 0$. לפי כלל הגרדיאנט החד-ממדי:
+          $$ \Delta\tilde{y} \approx |F'(x)|\cdot \Delta\tilde{x} = \frac{1}{4} x^{-3/4} \Delta\tilde{x} $$
+          מחלקים ב-$|y| = x^{1/4}$ כדי לעבור לשגיאה יחסית:
+          $$ \delta\tilde{y} = \frac{\Delta\tilde{y}}{|y|} \approx \frac{\frac{1}{4} x^{-3/4}\Delta\tilde{x}}{x^{1/4}} = \frac{1}{4}\frac{\Delta\tilde{x}}{x} = \frac{1}{4}\delta\tilde{x} $$
+        </p>
+
+        <div class="formula-box success">
+          $$ \text{מדויק:}\quad \delta\tilde{y} = (1 + \delta\tilde{x})^{1/4} - 1 \qquad\qquad \text{כלל הגרדיאנט:}\quad \delta\tilde{y} \approx \frac{1}{4}\delta\tilde{x} $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות והשוואה:</strong> פיתוח טור טיילור (בינום ניוטון) לביטוי המדויק נותן $(1 + \delta\tilde{x})^{1/4} - 1 = \frac{1}{4}\delta\tilde{x} - \frac{3}{32}(\delta\tilde{x})^2 + \dots$ — האיבר הראשון זהה במדויק לכלל הגרדיאנט! בנוסף $C(F) \approx \frac{1}{4} < 1$, כלומר הוצאת שורש רביעי היא מערכת <strong>בריאה</strong> המקטינה שגיאות יחסיות פי $4$.
+        </p>
+      </div>
+
+      <!-- EXAMPLE 3 -->
+      <div class="tab-pane" id="ex3">
+        <div class="callout">
+          <div class="callout-title">📌 סגנון מבחן — פונקציה רב-ממדית, גרדיאנט פסימי וזיהוי חולניות</div>
+          <div>
+            נתונה המערכת החישובית $f(x, z) = \dfrac{x^2}{x - z}$ סביב הנקודה האמיתית $(x, z) = (5,\, 4.8)$, כאשר שגיאות המדידה המוחלטות הן $\Delta\tilde{x} = 0.01$ ו-$\Delta\tilde{z} = 0.01$.<br />
+            (א) חשבו באמצעות כלל הגרדיאנט הפסימי קירוב לשגיאה המוחלטת $\Delta\tilde{y}$ ולשגיאה היחסית $\delta\tilde{y}$.<br />
+            (ב) האם המערכת בריאה או חולנית בנקודה זו, ולכמה ספרות משמעותיות (בעיגול, בסיס 10) מובטח הפלט?
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: הערכת הפונקציה והגרדיאנט בנקודה האמיתית $(5, 4.8)$</h3>
+        <p>ראשית מחשבים את ערך הפלט האמיתי ($x - z = 5 - 4.8 = 0.2$):</p>
+        $$ y = f(5,\, 4.8) = \frac{5^2}{5 - 4.8} = \frac{25}{0.2} = 125 $$
+        <p>גוזרים לפי כל משתנה (נגזרת מנה) ומציבים את הנקודה האמיתית $(5, 4.8)$:</p>
+        $$ \frac{\partial f}{\partial x} = \frac{2x(x-z) - x^2}{(x-z)^2} = \frac{x^2 - 2xz}{(x-z)^2} \;\Longrightarrow\; \left.\frac{\partial f}{\partial x}\right|_{(5,4.8)} = \frac{25 - 48}{(0.2)^2} = \frac{-23}{0.04} = -575 $$
+        $$ \frac{\partial f}{\partial z} = \frac{-x^2(-1)}{(x-z)^2} = \frac{x^2}{(x-z)^2} \;\Longrightarrow\; \left.\frac{\partial f}{\partial z}\right|_{(5,4.8)} = \frac{25}{(0.2)^2} = \frac{25}{0.04} = 625 $$
+
+        <h3>שלב 3: הגישה הפסימית (ערך מוחלט על כל נגזרת לפני הסכימה!)</h3>
+        <p>
+          <strong>זהירות מהמלכודת:</strong> אם היינו סוכמים בלי ערך מוחלט היינו מקבלים $|-575(0.01) + 625(0.01)| = 0.5$ — טעות חמורה! לפי כלל הגרדיאנט הפסימי לוקחים ערך מוחלט בכל כניסה בנפרד:
+        </p>
+        $$ \Delta\tilde{y} \approx \left|\frac{\partial f}{\partial x}\right|\Delta\tilde{x} + \left|\frac{\partial f}{\partial z}\right|\Delta\tilde{z} = |-575|\cdot 0.01 + |625|\cdot 0.01 = 5.75 + 6.25 = 12 $$
+
+        <h3>שלב 4: שגיאה יחסית, סיווג יציבות וספרות משמעותיות</h3>
+        $$ \delta\tilde{y} = \frac{\Delta\tilde{y}}{|y|} \approx \frac{12}{125} = 0.096 = 9.6\% $$
+        <p>
+          נשווה לשגיאות היחסיות בקלט: $\delta\tilde{x} = \frac{0.01}{5} = 0.002 = 0.2\%$ ו-$\delta\tilde{z} = \frac{0.01}{4.8} \approx 0.208\%$. שגיאות של $0.2\%$ בלבד בקלט התנפחו ל-$9.6\%$ בפלט — הגברה של כמעט פי $50$! לכן המערכת <strong>חולנית</strong> בנקודה זו (בגלל החיסור $x - z = 0.2$ במכנה בין שני מספרים קרובים).<br />
+          לגבי ספרות משמעותיות (עיגול, $\beta=10$): עבור $d=1$ מתקיים $0.096 \le 0.5$ ✔, אך עבור $d=2$ מתקיים $0.096 > 0.05$ ✘ — ולכן מובטחת <strong>ספרה משמעותית אחת בלבד ($d = 1$)</strong>.
+        </p>
+
+        <div class="formula-box success">
+          $$ \Delta\tilde{y} \approx 12, \qquad \delta\tilde{y} \approx 0.096 \; (9.6\%), \qquad \text{מערכת חולנית}, \qquad d = 1 $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות באמצעות כלל הזהב:</strong> מקדמי הרגישות החלקיים הם $K_x = \left|\frac{5}{125}(-575)\right| = 23$ ו-$K_z = \left|\frac{4.8}{125}(625)\right| = 24$. נקבל $\delta\tilde{y} \approx 23(0.002) + 24\left(\frac{0.01}{4.8}\right) = 0.046 + 0.050 = 0.096$ — התאמה מושלמת!
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: INTERACTIVE SOLVER LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="lab">
+      <span class="section-tag">חלק 5 • מעבדה אינטראקטיבית</span>
+      <h2>מחשבון אוטומטי לחשבון שגיאות, ספרות משמעותיות וכלל הגרדיאנט</h2>
+      <p>
+        בחרו מצב חישוב (מערכת קלט/פלט, פונקציה חד-ממדית $f(x)$, או פונקציה רב-ממדית $f(x,y,z)$), הזינו את הנתונים או בחרו באחד התרגילים המוכנים, וקבלו פירוק מלא של השגיאות, מקדמי הרגישות, סיווג היציבות ומספר הספרות המשמעותיות.
+      </p>
+
+      <div class="lab-controls">
+        <div class="field">
+          <label for="labSelect">מצב חישוב</label>
+          <select id="labSelect">
+            <option value="nd" selected>רב-ממד: כלל הגרדיאנט f(x,y,z)</option>
+            <option value="1d">חד-ממד: מדויק מול טיילור f(x)</option>
+            <option value="system">מערכת קלט/פלט: x, x̃, y, ỹ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="labInput" id="labInputLabel">נוסחה ונקודה (תומך ב-^, exp, ln, sqrt, sin, cos, pi)</label>
+          <input type="text" id="labInput" value="f=x^2/(x-y); x=5, dx=0.01; y=4.8, dy=0.01" placeholder="f=x^2/(x-y); x=5, dx=0.01; y=4.8, dy=0.01" />
+        </div>
+        <button class="btn" id="solveBtn">חשב והצג שלבים</button>
+      </div>
+
+      <div class="presets">
+        <span class="presets-label">תרגילים מוכנים לבדיקה:</span>
+        <button class="btn-outline" onclick="loadPreset('system', 'x=4, xt=4.00016, y=12, yt=12.072, beta=10')">תרגול 1 שאלה 1 (חולנית)</button>
+        <button class="btn-outline" onclick="loadPreset('1d', 'f=x^(1/4); x=16, dx=0.32')">תרגול 1 שאלות 2–3: $x^{1/4}$</button>
+        <button class="btn-outline" onclick="loadPreset('1d', 'f=exp(x); x=5, dx=0.01')">תרגול 1: $e^x$ ב-$x=5$</button>
+        <button class="btn-outline" onclick="loadPreset('1d', 'f=ln(x); x=1.02, dx=0.001')">חולניות $\ln(x)$ ליד $1$</button>
+        <button class="btn-outline" onclick="loadPreset('nd', 'f=x^2/(x-y); x=5, dx=0.01; y=4.8, dy=0.01')">דוגמה 3: $x^2/(x-y)$</button>
+        <button class="btn-outline" onclick="loadPreset('nd', 'f=pi*x^2*y; x=3, dx=0.03; y=10, dy=0.05')">נפח גליל: $\pi x^2 y$</button>
+      </div>
+
+      <div class="lab-output" id="labOutput">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: PRACTICE QUIZ (4 GRADED QUESTIONS)                -->
+    <!-- ============================================================ -->
+    <section class="card" id="practice">
+      <span class="section-tag">חלק 6 • תרגול עצמי</span>
+      <h2>4 שאלות מדורגות — בדקו את עצמכם!</h2>
+      <p>נסו לפתור קודם על דף בעזרת המתכון מחלק 3, בחרו תשובה, ופתחו את הפתרון המלא להשוואה.</p>
+
+      <!-- Exercise 1: Basic -->
+      <div class="exercise-card" data-ex="q1">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 1: רגישות מערכת וספרות משמעותיות</span>
+          <span class="badge badge-green">רמה: בסיסית</span>
+        </div>
+        <p>
+          במערכת חישובית $F$, הקלט האמיתי הוא $x = 5$ והפלט האמיתי הוא $y = 20$. בהזנת הקירוב $\tilde{x} = 5.002$ מתקבל הפלט המקורב $\tilde{y} = 20.16$. מהו מספר התנאי $C(F)$, ולכמה ספרות משמעותיות (בעיגול, בסיס $10$) מקרב $\tilde{y}$ את $y$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$C(F) = 80,\quad d = 2$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q1')">$C(F) = 20,\quad d = 2$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$C(F) = 20,\quad d = 3$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$C(F) = 80,\quad d = 3$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q1"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p><strong>שלב 1 — שגיאות יחסיות:</strong></p>
+            $$ \delta\tilde{x} = \frac{|5 - 5.002|}{|5|} = \frac{0.002}{5} = 4 \cdot 10^{-4}, \qquad \delta\tilde{y} = \frac{|20 - 20.16|}{|20|} = \frac{0.16}{20} = 8 \cdot 10^{-3} $$
+            <p><strong>שלב 2 — מספר התנאי:</strong> (שימו לב: יחס <em>יחסיות</em>, לא מוחלטות! $\frac{0.16}{0.002}=80$ היא המלכודת).</p>
+            $$ C(F) = \frac{\delta\tilde{y}}{\delta\tilde{x}} = \frac{8 \cdot 10^{-3}}{4 \cdot 10^{-4}} = 20 $$
+            <p><strong>שלב 3 — ספרות משמעותיות בעיגול ($\beta = 10$):</strong> בודקים $\delta\tilde{y} \le \frac{10^{1-d}}{2}$:</p>
+            <ul>
+              <li>עבור $d = 2$: $8 \cdot 10^{-3} = 0.008 \le \frac{10^{-1}}{2} = 0.05$ ✔</li>
+              <li>עבור $d = 3$: $0.008 \le \frac{10^{-2}}{2} = 0.005$ ✘ (מי ששכח לחלק ב-$2$ קיבל בטעות $d=3$!).</li>
+            </ul>
+            <p>לכן התשובה הנכונה היא <strong>$C(F) = 20,\; d = 2$</strong>.</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 2: Medium / Trap -->
+      <div class="exercise-card" data-ex="q2">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 2: חסם שגיאה יחסית של חיבור מספרים חיוביים</span>
+          <span class="badge badge-amber">רמה: בינונית (זהירות ממלכודת!)</span>
+        </div>
+        <p>
+          נתונים שני מספרים <strong>חיוביים</strong> $x, y > 0$ והקירובים שלהם $\tilde{x}, \tilde{y}$ המקיימים $\delta\tilde{x} \le 0.01$ ו-$\delta\tilde{y} \le 0.03$. מהו החסם העליון <strong>ההדוק ביותר</strong> המובטח תמיד לשגיאה היחסית של הסכום $\delta(\tilde{x} + \tilde{y})$ (ללא מידע נוסף על $x$ ו-$y$)?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$0.04$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q2')">$0.03$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$0.02$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">אין חסם סופי — חיבור עלול להיות חולני</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q2"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט והסבר למלכודת</summary>
+          <div class="solution-body">
+            <p>
+              <strong>המלכודת:</strong> סטודנטים רבים מתבלבלים עם כלל הכפל ($\delta(\tilde{x}\tilde{y}) \lesssim \delta\tilde{x} + \delta\tilde{y} = 0.04$) או עושים ממוצע רגיל ($0.02$). בחיבור של מספרים <em>חיוביים</em>, מקבלים ממוצע <strong>משוקלל</strong>:
+            </p>
+            $$ \delta(\tilde{x} + \tilde{y}) = \frac{|(x + y) - (\tilde{x} + \tilde{y})|}{x + y} \le \frac{\Delta\tilde{x} + \Delta\tilde{y}}{x + y} = \frac{x}{x+y}\,\delta\tilde{x} + \frac{y}{x+y}\,\delta\tilde{y} $$
+            <p>
+              מכיוון ש-$x, y > 0$, המשקלים $\alpha = \frac{x}{x+y}$ ו-$1-\alpha = \frac{y}{x+y}$ הם חיוביים וסכומם $1$. לכן הצירוף הקמור תמיד חסום על ידי המקסימום:
+            </p>
+            $$ \delta(\tilde{x} + \tilde{y}) \le \alpha \cdot 0.01 + (1-\alpha) \cdot 0.03 \le \max(0.01,\, 0.03) = 0.03 $$
+            <p>
+              <strong>מדוע $0.03$ הדוק?</strong> אם $y \gg x$ (למשל $x=1, y=10^6$) עם $\delta\tilde{y}=0.03$, השגיאה היחסית של הסכום שואפת ל-$0.03$, ולכן $0.02$ אינו חסם תקף. לכן התשובה הנכונה היא <strong>$0.03$</strong>.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 3: Exam Level -->
+      <div class="exercise-card" data-ex="q3">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 3: ביטוי מדויק מול קירוב גרדיאנט כש-$\tilde{x} \le x$</span>
+          <span class="badge badge-blue">רמה: מבחן</span>
+        </div>
+        <p>
+          יהא $x > 0$ ויהא $\tilde{x}$ קירוב המקיים $\tilde{x} \le x$ עם שגיאה יחסית $\delta\tilde{x} \in (0, 1)$. נתונה המערכת $F(x) = x^3$. מהו <strong>הביטוי המדויק</strong> לשגיאה היחסית בפלט $\delta\tilde{y}$, ומהו <strong>הקירוב מסדר ראשון</strong> לפי כלל הגרדיאנט?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">מדויק: $(1+\delta\tilde{x})^3 - 1$, קירוב: $3\delta\tilde{x}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q3')">מדויק: $1 - (1-\delta\tilde{x})^3$, קירוב: $3\delta\tilde{x}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">מדויק: $(1-\delta\tilde{x})^3 - 1$, קירוב: $3\delta\tilde{x}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">מדויק: $1 - (1-\delta\tilde{x})^3$, קירוב: $(\delta\tilde{x})^3$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q3"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p><strong>1. ביטוי מדויק:</strong> מכיוון שנתון $\tilde{x} \le x$ ו-$x > 0$, מתקיים $\Delta\tilde{x} = x - \tilde{x}$, ולכן $\tilde{x} = x - \Delta\tilde{x} = x(1 - \delta\tilde{x})$.</p>
+            $$ \delta\tilde{y} = \frac{|x^3 - \tilde{x}^3|}{|x^3|} = \left|1 - \left(\frac{\tilde{x}}{x}\right)^3\right| = \left|1 - (1 - \delta\tilde{x})^3\right| $$
+            <p>מכיוון ש-$\delta\tilde{x} \in (0,1)$, מתקיים $0 < 1 - \delta\tilde{x} < 1 \implies (1-\delta\tilde{x})^3 < 1$, ולכן הביטוי בתוך הערך המוחלט <strong>חיובי</strong> ונשאר כפי שהוא: $\delta\tilde{y} = 1 - (1-\delta\tilde{x})^3$.</p>
+            <p><strong>2. קירוב מסדר ראשון (גרדיאנט):</strong> $F'(x) = 3x^2$, ולכן:</p>
+            $$ \delta\tilde{y} \approx \left|\frac{x \cdot F'(x)}{F(x)}\right|\delta\tilde{x} = \left|\frac{x \cdot 3x^2}{x^3}\right|\delta\tilde{x} = 3\delta\tilde{x} $$
+            <p><strong>בדיקת שפיות:</strong> פתיחת הסוגריים בביטוי המדויק נותנת $1 - (1 - 3\delta\tilde{x} + 3(\delta\tilde{x})^2 - (\delta\tilde{x})^3) = 3\delta\tilde{x} - 3(\delta\tilde{x})^2 + (\delta\tilde{x})^3 \approx 3\delta\tilde{x}$! בנוסף, באופציה ג' הביטוי $(1-\delta\tilde{x})^3 - 1$ שלילי — וזה בלתי אפשרי לשגיאה.</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 4: Exam Challenge -->
+      <div class="exercise-card" data-ex="q4" id="ex-q4">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 4: התפשטות שגיאה רב-ממדית (אקספוננט ומנה)</span>
+          <span class="badge badge-violet">רמה: אתגר מבחן</span>
+        </div>
+        <p>
+          נתונה הפונקציה $f(x, y) = \dfrac{e^{2x}}{y^3}$ (עבור $y > 0$). נמדדים ערכים סביב הנקודה האמיתית $(x, y) = (2, 1)$ עם שגיאות יחסיות $\delta\tilde{x} = 0.01$ ו-$\delta\tilde{y} = 0.02$. מהו הקירוב מסדר ראשון (בגישה הפסימית) לשגיאה היחסית בפלט $\delta\tilde{f}$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$0.02$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$0.08$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q4')">$0.10$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$0.14$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q4"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט (כולל פתרון בזק עם כלל הזהב!)</summary>
+          <div class="solution-body">
+            <div class="callout tip" style="margin-top:0;">
+              <div class="callout-title">⚡ פתרון בזק ב-10 שניות (<a href="#golden-rule">כלל הזהב למבחן</a>)</div>
+              <div>
+                הפונקציה היא מנה של $e^{2x}$ (שמקדם הרגישות שלה הוא $|2x|$) ושל $y^3$ (שמקדם הרגישות שלה הוא $|3|$). לכן מיד מקבלים:
+                $$ \delta\tilde{f} \approx |2x|\,\delta\tilde{x} + 3\,\delta\tilde{y} $$
+                בנקודה $(x, y) = (2, 1)$: $|2x| = 4$, ולכן $\delta\tilde{f} \approx 4(0.01) + 3(0.02) = 0.04 + 0.06 = \mathbf{0.10}$!
+              </div>
+            </div>
+            <p><strong>אימות מלא בעזרת כלל הגרדיאנט הפסימי:</strong></p>
+            <p>ערך הפונקציה: $f(2,1) = \frac{e^4}{1^3} = e^4$. השגיאות המוחלטות בקלט הן $\Delta\tilde{x} = |x|\delta\tilde{x} = 2\cdot 0.01 = 0.02$ ו-$\Delta\tilde{y} = |y|\delta\tilde{y} = 1\cdot 0.02 = 0.02$.</p>
+            $$ \nabla f\big|_{(2,1)} = \begin{bmatrix} \frac{2e^{2x}}{y^3} \\ \frac{-3e^{2x}}{y^4} \end{bmatrix}_{(2,1)} = \begin{bmatrix} 2e^4 \\ -3e^4 \end{bmatrix} $$
+            <p>לוקחים ערך מוחלט בכל כניסה לפני הסכימה (שכחת הערך המוחלט הייתה נותנת את המסיח $|0.04 - 0.06| = 0.02$!):</p>
+            $$ \Delta\tilde{f} \approx |2e^4|\cdot 0.02 + |-3e^4|\cdot 0.02 = (0.04 + 0.06)e^4 = 0.10\,e^4 \;\Longrightarrow\; \delta\tilde{f} = \frac{\Delta\tilde{f}}{e^4} = \mathbf{0.10} $$
+            <p class="muted-note"><strong>למה $0.08$ הוא מסיח נפוץ?</strong> מי שמשתמש ב-$\left|\frac{f_x}{f}\right| = 2$ ושוכח להכפיל ב-$|x| = 2$ כשממיר מ-$\Delta\tilde{x}$ ל-$\delta\tilde{x}$ מקבל $2(0.01) + 3(0.02) = 0.08$.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: PITFALLS & EXAM CHECKLIST                         -->
+    <!-- ============================================================ -->
+    <section class="card" id="pitfalls">
+      <span class="section-tag">חלק 7 • לפני שנכנסים למבחן</span>
+      <h2>5 הטעויות הנפוצות ביותר וצ'ק-ליסט של 30 שניות</h2>
+
+      <div class="checklist">
+        <div class="check-card">
+          <h4>🚫 1. חלוקה ב-$|\tilde{x}|$ במקום ב-$|x|$ האמיתי</h4>
+          <p>בהגדרה $\delta\tilde{x} = \frac{|x-\tilde{x}|}{|x|}$, המכנה הוא תמיד הערך האמיתי. במקרי קצה (כמו גבול בין $d=2$ ל-$d=3$) חלוקה ב-$|\tilde{x}|$ תשנה את התשובה הסופית.</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 2. שכחת ערך מוחלט בגרדיאנט או חיסור שגיאות</h4>
+          <p>גם בחיסור $\tilde{x}-\tilde{y}$ וגם כשהנגזרת החלקית $\frac{\partial f}{\partial x_i}$ שלילית, תמיד לוקחים ערך מוחלט <strong>לפני</strong> הסכימה. בגישה הפסימית שגיאות לעולם לא מבטלות זו את זו.</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 3. בלבול בין עיגול לחיתוך בספרות משמעותיות</h4>
+          <p>בקורס זה "ספרות משמעותיות" מתייחס ל<strong>עיגול</strong> ($\delta\tilde{x} \le \frac{\beta^{1-d}}{2}$) אלא אם נאמר אחרת. רק אם כתוב במפורש "חיתוך" משמיטים את החלוקה ב-$2$.</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 4. בלבול בין $\Delta$ ל-$\delta$ (או בין מדויק לקירוב)</h4>
+          <p>בחיבור/חיסור סוכמים <strong>מוחלטות</strong> ($\Delta$), בכפל/חילוק סוכמים <strong>יחסיות</strong> ($\delta$), וב-$C(F)=\frac{\delta\tilde{y}}{\delta\tilde{x}}$ מציבים <strong>יחסיות</strong>! ובמעבר מ-$\Delta\tilde{x}_i$ ל-$\delta\tilde{x}_i$ לא שוכחים להכפיל ב-$|x_i|$.</p>
+        </div>
+        <div class="check-card">
+          <h4>✅ 5. בדיקת שפיות ב-30 שניות לפני סימון</h4>
+          <p>(א) כל $\Delta, \delta, C(F)$ חייבים להיות $\ge 0$ (בדקו זאת במיוחד לאחר פתיחת $|\cdot|$!). (ב) ודאו ש-$d$ עובר וש-$d+1$ נכשל. (ג) השוו ביטוי מדויק לקירוב $\left|\frac{x f'(x)}{f(x)}\right|\delta\tilde{x}$ עבור $\delta\tilde{x}$ קטן.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    נוצר כמדריך לימוד אינטראקטיבי לקורס מבוא לאנליזה נומרית (תרגול 1 – חשבון שגיאות) • ניתן להדפיס או לשמור כ-PDF ישירות מהדפדפן
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. Scroll progress & active nav highlight
+    // ============================================================
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+
+      const sections = document.querySelectorAll('section.card[id]');
+      const links = document.querySelectorAll('#navLinks a');
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 130) current = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // ============================================================
+    // 2. Tabs & Practice Quiz
+    // ============================================================
+    function openTab(evt, tabId) {
+      const card = evt.currentTarget.closest('section.card') || document;
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      card.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      evt.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function checkQuiz(btn, isCorrect, qid) {
+      const card = document.querySelector(`[data-ex="${qid}"]`);
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('fb-' + qid);
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.style.color = '#087f5b';
+        fb.textContent = '✅ מצוין! תשובה נכונה לגמרי.';
+      } else {
+        btn.classList.add('wrong');
+        fb.style.color = '#e03131';
+        fb.textContent = '❌ לא בדיוק — בדקו שוב או פתחו את הפתרון המפורט למטה.';
+      }
+    }
+
+    // ============================================================
+    // 3. KaTeX Helper & Math Utilities
+    // ============================================================
+    function renderLatexInside(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function sigDigits(relErr, beta = 10, chopping = false) {
+      if (relErr === 0) return Infinity;
+      const mult = chopping ? 1 : 2;
+      const bound0 = beta / mult;
+      if (relErr > bound0) return -1;
+      let d = 0;
+      while (d < 20) {
+        const nextBound = Math.pow(beta, 1 - (d + 1)) / mult;
+        if (relErr <= nextBound + 1e-15 * nextBound) {
+          d++;
+        } else {
+          break;
+        }
+      }
+      return d;
+    }
+
+    function fmtNum(v, digits = 6) {
+      if (!Number.isFinite(v)) return '∞';
+      if (v === 0) return '0';
+      const abs = Math.abs(v);
+      if (abs >= 1e5 || abs < 1e-4) {
+        return v.toExponential(Math.min(4, digits - 1));
+      }
+      return parseFloat(v.toPrecision(digits)).toString();
+    }
+
+    function fmtPct(v) {
+      if (!Number.isFinite(v)) return '∞';
+      const pct = v * 100;
+      if (pct >= 1000 || (pct > 0 && pct < 0.001)) return pct.toExponential(2) + '%';
+      return parseFloat(pct.toPrecision(4)) + '%';
+    }
+
+    function classifyCond(c) {
+      if (!Number.isFinite(c)) return { label: 'חולנית קיצונית (f=0)', badge: 'badge-amber', color: '#e03131' };
+      if (c >= 10) return { label: 'חולנית (Ill-conditioned)', badge: 'badge-amber', color: '#e03131' };
+      if (c > 1.5) return { label: 'מגדילה שגיאה (רגישה)', badge: 'badge-blue', color: '#d97706' };
+      return { label: 'בריאה / יציבה (Well-conditioned)', badge: 'badge-green', color: '#087f5b' };
+    }
+
+    // ============================================================
+    // 4. Interactive Visualization Canvas (Section 1)
+    // ============================================================
+    const canvas = document.getElementById('vizCanvas');
+    const ctx = canvas.getContext('2d');
+    const paramSlider = document.getElementById('paramSlider');
+
+    const VIZ_FUNCS = {
+      pow: {
+        name: 'f(x) = x^(1/4)',
+        x0: 1.0,
+        f: x => Math.pow(x, 0.25),
+        df: x => 0.25 * Math.pow(x, -0.75),
+        xMin: 0.55, xMax: 1.50,
+        yMin: 0.84, yMax: 1.15
+      },
+      exp: {
+        name: 'f(x) = e^x',
+        x0: 2.0,
+        f: x => Math.exp(x),
+        df: x => Math.exp(x),
+        xMin: 1.55, xMax: 2.90,
+        yMin: 4.0, yMax: 17.5
+      },
+      ln: {
+        name: 'f(x) = ln(x)',
+        x0: 1.08,
+        f: x => Math.log(x),
+        df: x => 1 / x,
+        xMin: 0.92, xMax: 1.58,
+        yMin: -0.09, yMax: 0.49
+      }
+    };
+
+    let activeVizKey = 'pow';
+
+    function setVizFunc(key, btnEl) {
+      activeVizKey = key;
+      document.querySelectorAll('#vizFuncGroup .btn-outline').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      drawViz(parseFloat(paramSlider.value));
+    }
+
+    function drawViz(relDx) {
+      const cfg = VIZ_FUNCS[activeVizKey];
+      document.getElementById('paramValLabel').textContent = Math.round(relDx * 100) + '%';
+
+      const x0 = cfg.x0;
+      const dx = x0 * relDx;
+      const xt = x0 + dx;
+      const y0 = cfg.f(x0);
+      const yt = cfg.f(xt);
+      const slope = cfg.df(x0);
+      const ytLin = y0 + slope * dx;
+
+      const absDyExact = Math.abs(yt - y0);
+      const absDyLin = Math.abs(slope) * dx;
+      const relDyExact = absDyExact / Math.abs(y0);
+      const relDyLin = absDyLin / Math.abs(y0);
+      const condExact = relDyExact / relDx;
+      const condLin = Math.abs((x0 * slope) / y0);
+      const dOut = sigDigits(relDyExact, 10, false);
+
+      // Update Metrics
+      document.getElementById('metricExact').textContent = fmtPct(relDyExact);
+      document.getElementById('metricExactSub').textContent =
+        `y = ${fmtNum(y0, 4)}, ỹ = ${fmtNum(yt, 4)} (Δỹ = ${fmtNum(absDyExact, 4)})`;
+
+      document.getElementById('metricA').textContent = fmtPct(relDyLin);
+      const gap = Math.abs(relDyExact - relDyLin);
+      document.getElementById('metricAErr').textContent =
+        `${fmtPct(gap)} (Δỹ ≈ ${fmtNum(absDyLin, 4)})`;
+
+      const status = classifyCond(condExact);
+      document.getElementById('metricB').textContent = fmtNum(condExact, 3);
+      document.getElementById('metricB').style.color = status.color;
+      document.getElementById('metricBErr').textContent =
+        `${status.label} • קירוב סדר 1: ${fmtNum(condLin, 3)} • d = ${dOut >= 0 ? dOut : 0}`;
+
+      // Draw Canvas
+      const W = canvas.width;
+      const H = canvas.height;
+      const pad = { l: 54, r: 24, t: 28, b: 42 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const toX = x => pad.l + ((x - cfg.xMin) / (cfg.xMax - cfg.xMin)) * plotW;
+      const toY = y => pad.t + plotH - ((y - cfg.yMin) / (cfg.yMax - cfg.yMin)) * plotH;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#fcfdff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = '#e8eef7';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const gx = pad.l + (plotW * i) / 5;
+        ctx.beginPath();
+        ctx.moveTo(gx, pad.t);
+        ctx.lineTo(gx, H - pad.b);
+        ctx.stroke();
+
+        const gy = pad.t + (plotH * i) / 5;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, gy);
+        ctx.lineTo(W - pad.r, gy);
+        ctx.stroke();
+      }
+
+      // Highlight y = 0 axis if inside viewport (crucial for ln(x)!)
+      if (cfg.yMin < 0 && cfg.yMax > 0) {
+        const yZeroPx = toY(0);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, yZeroPx);
+        ctx.lineTo(W - pad.r, yZeroPx);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 11px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText('y = 0', W - pad.r - 4, yZeroPx - 5);
+      }
+
+      // Axes frame
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t);
+      ctx.lineTo(pad.l, H - pad.b);
+      ctx.lineTo(W - pad.r, H - pad.b);
+      ctx.stroke();
+
+      // Shaded input band [x0, xt]
+      const px0 = toX(x0);
+      const pxt = toX(xt);
+      const py0 = toY(y0);
+      const pyt = toY(yt);
+      const pytLin = toY(ytLin);
+
+      ctx.fillStyle = 'rgba(47, 84, 235, 0.08)';
+      ctx.fillRect(px0, pad.t, pxt - px0, plotH);
+
+      // Curve y = f(x)
+      ctx.strokeStyle = '#172033';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      const steps = 160;
+      for (let i = 0; i <= steps; i++) {
+        const xv = cfg.xMin + ((cfg.xMax - cfg.xMin) * i) / steps;
+        const yv = cfg.f(xv);
+        const cx = toX(xv);
+        const cy = toY(yv);
+        if (i === 0) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+
+      // Tangent line at x0
+      ctx.save();
+      ctx.strokeStyle = '#0ca678';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      const tX1 = cfg.xMin;
+      const tX2 = cfg.xMax;
+      ctx.moveTo(toX(tX1), toY(y0 + slope * (tX1 - x0)));
+      ctx.lineTo(toX(tX2), toY(y0 + slope * (tX2 - x0)));
+      ctx.stroke();
+      ctx.restore();
+
+      // Guide dashed lines for x0, y0
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(px0, H - pad.b);
+      ctx.lineTo(px0, py0);
+      ctx.lineTo(pxt + 18, py0);
+      ctx.stroke();
+      ctx.restore();
+
+      // Horizontal Δx̃ bar at bottom
+      const dxBarY = H - pad.b - 10;
+      ctx.strokeStyle = '#2f54eb';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(px0, dxBarY);
+      ctx.lineTo(pxt, dxBarY);
+      ctx.stroke();
+
+      // Exact output error vertical bar (Red) at x = xt
+      ctx.strokeStyle = '#e03131';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(pxt, py0);
+      ctx.lineTo(pxt, pyt);
+      ctx.stroke();
+
+      // Linear approx output error vertical bar (Green) slightly to the right
+      const linBarX = Math.min(W - pad.r - 6, pxt + 10);
+      ctx.strokeStyle = '#0ca678';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(linBarX, py0);
+      ctx.lineTo(linBarX, pytLin);
+      ctx.stroke();
+
+      // Points
+      function drawPt(cx, cy, color, r = 5) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      drawPt(px0, py0, '#172033', 5.5);
+      drawPt(pxt, pyt, '#e03131', 5.5);
+      drawPt(pxt, pytLin, '#0ca678', 4.5);
+
+      // Axis ticks & labels
+      ctx.fillStyle = '#52607a';
+      ctx.font = '600 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`x=${fmtNum(x0, 3)}`, px0, H - pad.b + 16);
+      if (pxt - px0 > 38) {
+        ctx.fillStyle = '#2f54eb';
+        ctx.fillText(`x̃=${fmtNum(xt, 3)}`, pxt, H - pad.b + 16);
+        ctx.fillText('Δx̃', (px0 + pxt) / 2, dxBarY - 6);
+      }
+
+      ctx.fillStyle = '#52607a';
+      ctx.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) {
+        const yVal = cfg.yMin + ((cfg.yMax - cfg.yMin) * i) / 4;
+        ctx.fillText(fmtNum(yVal, 3), pad.l - 7, toY(yVal) + 4);
+      }
+
+      // Legend pill at top-left
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.strokeStyle = '#dfe6f2';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(pad.l + 10, pad.t + 8, 215, 64, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.font = '700 12px JetBrains Mono, monospace';
+      ctx.fillStyle = '#172033';
+      ctx.fillText(`— ${cfg.name}`, pad.l + 20, pad.t + 26);
+      ctx.fillStyle = '#e03131';
+      ctx.fillText(`■ Exact Δỹ = ${fmtNum(absDyExact, 4)}`, pad.l + 20, pad.t + 44);
+      ctx.fillStyle = '#0ca678';
+      ctx.fillText(`■ Taylor Δỹ ≈ ${fmtNum(absDyLin, 4)}`, pad.l + 20, pad.t + 62);
+    }
+
+    function setVizParam(val) {
+      paramSlider.value = val;
+      drawViz(parseFloat(val));
+    }
+
+    paramSlider.addEventListener('input', e => drawViz(parseFloat(e.target.value)));
+
+    // ============================================================
+    // 5. Safe Mathematical Expression Parser (Recursive Descent)
+    // ============================================================
+    function compileExpr(exprStr) {
+      const s = exprStr.replace(/\s+/g, '');
+      if (!s) throw new Error('הביטוי המתמטי ריק.');
+      const tokens = [];
+      let i = 0;
+      while (i < s.length) {
+        const ch = s[i];
+        if (/[0-9.]/.test(ch)) {
+          let num = '';
+          while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
+          if (i < s.length && (s[i] === 'e' || s[i] === 'E')) {
+            num += s[i++];
+            if (i < s.length && (s[i] === '+' || s[i] === '-')) num += s[i++];
+            while (i < s.length && /[0-9]/.test(s[i])) num += s[i++];
+          }
+          const val = Number(num);
+          if (!Number.isFinite(val)) throw new Error(`מספר לא תקין: ${num}`);
+          tokens.push({ type: 'num', value: val });
+        } else if (/[a-zA-Z]/.test(ch)) {
+          let id = '';
+          while (i < s.length && /[a-zA-Z0-9_]/.test(s[i])) id += s[i++];
+          tokens.push({ type: 'id', value: id.toLowerCase() });
+        } else if ('+-*/^()'.includes(ch)) {
+          tokens.push({ type: 'op', value: ch });
+          i++;
+        } else {
+          throw new Error(`תו לא מזוהה בביטוי: "${ch}"`);
+        }
+      }
+
+      // Insert implicit multiplication (e.g., 2x, 3(x+1), x(y+1), (x)(y))
+      const expanded = [];
+      const funcs = new Set(['sin', 'cos', 'tan', 'exp', 'ln', 'log', 'log10', 'sqrt', 'cbrt', 'abs']);
+      for (let j = 0; j < tokens.length; j++) {
+        const cur = tokens[j];
+        if (j > 0) {
+          const prev = tokens[j - 1];
+          const prevEndsVal =
+            prev.type === 'num' ||
+            (prev.type === 'id' && !funcs.has(prev.value)) ||
+            (prev.type === 'op' && prev.value === ')');
+          const curStartsVal =
+            cur.type === 'num' ||
+            cur.type === 'id' ||
+            (cur.type === 'op' && cur.value === '(');
+          if (prevEndsVal && curStartsVal) {
+            expanded.push({ type: 'op', value: '*' });
+          }
+        }
+        expanded.push(cur);
+      }
+
+      let pos = 0;
+      const peek = () => expanded[pos];
+      const next = () => expanded[pos++];
+
+      function parseAddSub() {
+        let node = parseMulDiv();
+        while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+          const op = next().value;
+          const right = parseMulDiv();
+          const left = node;
+          node = op === '+' ? (env => left(env) + right(env)) : (env => left(env) - right(env));
+        }
+        return node;
+      }
+
+      function parseMulDiv() {
+        let node = parseUnary();
+        while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+          const op = next().value;
+          const right = parseUnary();
+          const left = node;
+          node = op === '*' ? (env => left(env) * right(env)) : (env => left(env) / right(env));
+        }
+        return node;
+      }
+
+      function parseUnary() {
+        if (peek() && peek().type === 'op' && peek().value === '+') {
+          next();
+          return parseUnary();
+        }
+        if (peek() && peek().type === 'op' && peek().value === '-') {
+          next();
+          const operand = parseUnary();
+          return env => -operand(env);
+        }
+        return parsePow();
+      }
+
+      function parsePow() {
+        let base = parsePrimary();
+        if (peek() && peek().type === 'op' && peek().value === '^') {
+          next();
+          const exp = parseUnary(); // right-associative and allows x^-2
+          const b = base;
+          return env => Math.pow(b(env), exp(env));
+        }
+        return base;
+      }
+
+      function parsePrimary() {
+        const tok = peek();
+        if (!tok) throw new Error('סיום מפתיע של הביטוי המתמטי.');
+        if (tok.type === 'num') {
+          next();
+          return () => tok.value;
+        }
+        if (tok.type === 'op' && tok.value === '(') {
+          next();
+          const inner = parseAddSub();
+          if (!peek() || peek().value !== ')') throw new Error('חסרים סוגריים סוגרים ")".');
+          next();
+          return inner;
+        }
+        if (tok.type === 'id') {
+          next();
+          if (tok.value === 'pi') return () => Math.PI;
+          if (tok.value === 'e') return () => Math.E;
+          if (funcs.has(tok.value)) {
+            if (!peek() || peek().value !== '(') throw new Error(`יש לשים סוגריים אחרי הפונקציה ${tok.value}(...)`);
+            next();
+            const arg = parseAddSub();
+            if (!peek() || peek().value !== ')') throw new Error(`חסרים סוגריים סוגרים עבור ${tok.value}(...).`);
+            next();
+            const fnMap = {
+              sin: Math.sin,
+              cos: Math.cos,
+              tan: Math.tan,
+              exp: Math.exp,
+              ln: Math.log,
+              log: Math.log,
+              log10: Math.log10,
+              sqrt: Math.sqrt,
+              cbrt: Math.cbrt,
+              abs: Math.abs
+            };
+            const f = fnMap[tok.value];
+            return env => f(arg(env));
+          }
+          if (tok.value === 'x' || tok.value === 'y' || tok.value === 'z') {
+            const vName = tok.value;
+            return env => {
+              if (env[vName] === undefined) throw new Error(`המשתנה "${vName}" מופיע בנוסחה אך ערכו לא הוזן.`);
+              return env[vName];
+            };
+          }
+          throw new Error(`מזהה לא מוכר: "${tok.value}". השתמשו במשתנים x, y, z ובפונקציות sin, cos, tan, exp, ln, sqrt, abs.`);
+        }
+        throw new Error(`ביטוי לא תקין ליד "${tok.value}".`);
+      }
+
+      const fn = parseAddSub();
+      if (pos < expanded.length) {
+        throw new Error(`תווים עודפים בביטוי ליד "${expanded[pos].value}".`);
+      }
+      return fn;
+    }
+
+    // High-accuracy 4-point central difference derivative (O(h^4))
+    function numPartialDeriv(fn, env, varName) {
+      const v0 = env[varName];
+      const h = 1e-4 * Math.max(1, Math.abs(v0));
+      const evalAt = delta => fn({ ...env, [varName]: v0 + delta });
+      const fp1 = evalAt(h);
+      const fm1 = evalAt(-h);
+      const fp2 = evalAt(2 * h);
+      const fm2 = evalAt(-2 * h);
+      if ([fp1, fm1, fp2, fm2].every(Number.isFinite)) {
+        return (-fp2 + 8 * fp1 - 8 * fm1 + fm2) / (12 * h);
+      }
+      // Fallback for domain boundary (e.g. near x=0 for sqrt/ln)
+      const hSmall = 1e-6 * Math.max(1, Math.abs(v0));
+      return (evalAt(hSmall) - evalAt(-hSmall)) / (2 * hSmall);
+    }
+
+    function parseKeyVals(str) {
+      const pairs = {};
+      const parts = str.split(/[;,]+/).map(p => p.trim()).filter(Boolean);
+      for (const p of parts) {
+        const idx = p.indexOf('=');
+        if (idx === -1) continue;
+        const key = p.slice(0, idx).trim().toLowerCase();
+        const rawVal = p.slice(idx + 1).trim();
+        pairs[key] = rawVal;
+      }
+      return pairs;
+    }
+
+    // ============================================================
+    // 6. Interactive Solver Lab (Section 5)
+    // ============================================================
+    const labSelect = document.getElementById('labSelect');
+    const labInput = document.getElementById('labInput');
+    const labInputLabel = document.getElementById('labInputLabel');
+
+    const MODE_HINTS = {
+      system: {
+        label: 'הזינו ערכים: x, xt (הקירוב x̃), y, yt (הקירוב ỹ), beta (ברירת מחדל 10)',
+        placeholder: 'x=4, xt=4.00016, y=12, yt=12.072, beta=10'
+      },
+      '1d': {
+        label: 'הזינו פונקציה f(x), נקודה x ושגיאה מוחלטת dx (או xt)',
+        placeholder: 'f=x^(1/4); x=16, dx=0.32'
+      },
+      nd: {
+        label: 'הזינו פונקציה f(x,y,z) וערכי המשתנים והשגיאות (dx, dy, dz)',
+        placeholder: 'f=x^2/(x-y); x=5, dx=0.01; y=4.8, dy=0.01'
+      }
+    };
+
+    function updateLabHints() {
+      const m = labSelect.value;
+      labInputLabel.textContent = MODE_HINTS[m].label;
+      labInput.placeholder = MODE_HINTS[m].placeholder;
+    }
+
+    labSelect.addEventListener('change', () => {
+      updateLabHints();
+      const defaults = {
+        system: 'x=4, xt=4.00016, y=12, yt=12.072, beta=10',
+        '1d': 'f=x^(1/4); x=16, dx=0.32',
+        nd: 'f=x^2/(x-y); x=5, dx=0.01; y=4.8, dy=0.01'
+      };
+      labInput.value = defaults[labSelect.value];
+      runSolver();
+    });
+
+    function showLabError(msg, hint = '') {
+      const out = document.getElementById('labOutput');
+      out.innerHTML = `
+        <div class="callout danger" style="margin:0;">
+          <div class="callout-title">⚠️ שגיאה בקלט</div>
+          <div>${msg}${hint ? '<br><span class="muted-note">' + hint + '</span>' : ''}</div>
+        </div>
+      `;
+    }
+
+    function buildSigTable(relErr, beta, labelTex) {
+      const dRound = sigDigits(relErr, beta, false);
+      const dChop = sigDigits(relErr, beta, true);
+      const maxCheck = Math.max(2, Math.min(8, (dRound >= 0 ? dRound : 0) + 1));
+      const startD = Math.max(0, maxCheck - 3);
+      let rows = '';
+      for (let d = startD; d <= maxCheck; d++) {
+        const boundR = Math.pow(beta, 1 - d) / 2;
+        const okR = relErr <= boundR + 1e-15 * boundR;
+        const boundC = Math.pow(beta, 1 - d);
+        const okC = relErr <= boundC + 1e-15 * boundC;
+        rows += `
+          <tr class="${d === dRound ? 'row-highlight' : ''}">
+            <td>$${d}$</td>
+            <td>$${fmtNum(boundR, 4)}$</td>
+            <td>${okR ? '✅ מתקיים' : '❌ נכשל'}</td>
+            <td>$${fmtNum(boundC, 4)}$</td>
+            <td>${okC ? '✅ מתקיים' : '❌ נכשל'}</td>
+          </tr>
+        `;
+      }
+      return `
+        <h3>בדיקת ספרות משמעותיות עבור ${labelTex} (בסיס $\\beta = ${beta}$)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>$d$</th>
+                <th>חסם עיגול $\\frac{\\beta^{1-d}}{2}$</th>
+                <th>עיגול (ברירת מחדל)</th>
+                <th>חסם חיתוך $\\beta^{1-d}$</th>
+                <th>חיתוך</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <p class="muted-note">
+          תוצאה: בעיגול מתקבל <strong>$d = ${dRound >= 0 ? dRound : 'אין (0 נכשל)'}$</strong> ספרות משמעותיות; בחיתוך מתקבל <strong>$d = ${dChop >= 0 ? dChop : 'אין'}$</strong>.
+        </p>
+      `;
+    }
+
+    function runSolver() {
+      const out = document.getElementById('labOutput');
+      const mode = labSelect.value;
+      const raw = labInput.value.trim();
+      if (!raw) {
+        showLabError('אנא הזינו נתונים לחישוב או בחרו תרגיל מוכן למעלה.');
+        return;
+      }
+
+      try {
+        const kv = parseKeyVals(raw);
+
+        if (mode === 'system') {
+          const x = Number(kv.x);
+          const xt = Number(kv.xt);
+          const y = Number(kv.y);
+          const yt = Number(kv.yt);
+          const beta = kv.beta !== undefined ? Number(kv.beta) : 10;
+
+          if (![x, xt, y, yt, beta].every(Number.isFinite)) {
+            showLabError('יש להזין ערכים מספריים תקינים עבור x, xt, y, yt (ואופציונלית beta).',
+              'דוגמה: x=4, xt=4.00016, y=12, yt=12.072, beta=10');
+            return;
+          }
+          if (x === 0 || y === 0) {
+            showLabError('לא ניתן לחשב שגיאה יחסית כאשר הערך האמיתי x = 0 או y = 0.');
+            return;
+          }
+          if (beta <= 1 || !Number.isInteger(beta)) {
+            showLabError('הבסיס beta חייב להיות מספר שלם גדול מ-1 (למשל 10 או 2).');
+            return;
+          }
+
+          const absX = Math.abs(x - xt);
+          const relX = absX / Math.abs(x);
+          const absY = Math.abs(y - yt);
+          const relY = absY / Math.abs(y);
+          const cond = relX === 0 ? (relY === 0 ? 1 : Infinity) : relY / relX;
+          const status = classifyCond(cond);
+          const dX = sigDigits(relX, beta, false);
+          const dY = sigDigits(relY, beta, false);
+
+          out.innerHTML = `
+            <div class="badge-row">
+              <span class="badge ${status.badge}">${status.label}</span>
+              <span class="badge badge-blue">C(F) = ${fmtNum(cond, 4)}</span>
+              <span class="badge badge-violet">ספרות משמעותיות בפלט: d = ${dY >= 0 ? dY : '0 (נכשל)'}</span>
+            </div>
+            <div class="formula-box success">
+              $$ \\delta\\tilde{x} = ${fmtNum(relX, 5)}, \\qquad \\delta\\tilde{y} = ${fmtNum(relY, 5)}, \\qquad C(F) = \\frac{\\delta\\tilde{y}}{\\delta\\tilde{x}} = ${fmtNum(cond, 4)} $$
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>גודל</th>
+                    <th>ערך אמיתי</th>
+                    <th>קירוב</th>
+                    <th>שגיאה מוחלטת $\\Delta$</th>
+                    <th>שגיאה יחסית $\\delta$</th>
+                    <th>ספרות משמעותיות (עיגול)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>קלט ($x$)</strong></td>
+                    <td>$${fmtNum(x, 6)}$</td>
+                    <td>$${fmtNum(xt, 6)}$</td>
+                    <td>$${fmtNum(absX, 5)}$</td>
+                    <td>$${fmtNum(relX, 5)}$ (${fmtPct(relX)})</td>
+                    <td>$${dX >= 0 ? dX : 0}$</td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td><strong>פלט ($y$)</strong></td>
+                    <td>$${fmtNum(y, 6)}$</td>
+                    <td>$${fmtNum(yt, 6)}$</td>
+                    <td>$${fmtNum(absY, 5)}$</td>
+                    <td>$${fmtNum(relY, 5)}$ (${fmtPct(relY)})</td>
+                    <td>$${dY >= 0 ? dY : 0}$</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            ${buildSigTable(relY, beta, '$\\tilde{y}$')}
+          `;
+          renderLatexInside(out);
+          return;
+        }
+
+        if (mode === '1d') {
+          if (!kv.f) {
+            showLabError('חסרה הגדרת הפונקציה f=...', 'דוגמה: f=x^(1/4); x=16, dx=0.32');
+            return;
+          }
+          const fn = compileExpr(kv.f);
+          const x = Number(kv.x);
+          let dx;
+          let dirSign = 1;
+          if (kv.dx !== undefined) {
+            dx = Number(kv.dx);
+          } else if (kv.xt !== undefined) {
+            const xtNum = Number(kv.xt);
+            dx = Math.abs(xtNum - x);
+            dirSign = xtNum >= x ? 1 : -1;
+          } else {
+            showLabError('יש להזין שגיאה מוחלטת dx=... או קירוב xt=...');
+            return;
+          }
+          const beta = kv.beta !== undefined ? Number(kv.beta) : 10;
+
+          if (!Number.isFinite(x) || !Number.isFinite(dx) || dx < 0) {
+            showLabError('הערכים x ו-dx חייבים להיות מספרים תקינים עם dx אי-שלילי.');
+            return;
+          }
+
+          const y = fn({ x });
+          if (!Number.isFinite(y)) {
+            showLabError('הפונקציה אינה מוגדרת בנקודה x שהוזנה (למשל חלוקה באפס או לוגריתם של מספר אי-חיובי).');
+            return;
+          }
+
+          const dfx = numPartialDeriv(fn, { x }, 'x');
+          const absDyLin = Math.abs(dfx) * dx;
+          const yPlus = fn({ x: x + dx });
+          const yMinus = fn({ x: x - dx });
+          const absDyPlus = Number.isFinite(yPlus) ? Math.abs(yPlus - y) : NaN;
+          const absDyMinus = Number.isFinite(yMinus) ? Math.abs(yMinus - y) : NaN;
+
+          const relX = x !== 0 ? dx / Math.abs(x) : NaN;
+          const relDyLin = y !== 0 ? absDyLin / Math.abs(y) : NaN;
+          const relDyPlus = (y !== 0 && Number.isFinite(absDyPlus)) ? absDyPlus / Math.abs(y) : NaN;
+          const relDyMinus = (y !== 0 && Number.isFinite(absDyMinus)) ? absDyMinus / Math.abs(y) : NaN;
+          const condLin = (y !== 0) ? Math.abs((x * dfx) / y) : Infinity;
+          const status = classifyCond(condLin);
+
+          let warnZero = '';
+          if (y === 0) {
+            warnZero = `
+              <div class="callout warn">
+                <div class="callout-title">⚠️ הערך האמיתי $y = f(x) = 0$</div>
+                <div>בנקודה שבה $f(x)=0$, השגיאה היחסית $\\delta\\tilde{y} = \\Delta\\tilde{y}/|y|$ אינה מוגדרת (אינסופית), ולכן מוצגת השגיאה המוחלטת בלבד.</div>
+              </div>
+            `;
+          }
+
+          out.innerHTML = `
+            <div class="badge-row">
+              <span class="badge ${status.badge}">${status.label}</span>
+              <span class="badge badge-blue">C(F) ≈ ${fmtNum(condLin, 4)}</span>
+              <span class="badge badge-violet">f'(x) ≈ ${fmtNum(dfx, 5)}</span>
+            </div>
+            ${warnZero}
+            <div class="formula-box success">
+              $$ f(${fmtNum(x, 5)}) = ${fmtNum(y, 6)}, \\qquad \\Delta\\tilde{y}_{\\text{Taylor}} \\approx |f'(x)|\\Delta\\tilde{x} = ${fmtNum(absDyLin, 5)}${y !== 0 ? `, \\qquad \\delta\\tilde{y}_{\\text{Taylor}} \\approx ${fmtNum(relDyLin, 5)}\\;(${fmtPct(relDyLin)})` : ''} $$
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>שיטת הערכה</th>
+                    <th>ערך $\\tilde{y}$</th>
+                    <th>שגיאה מוחלטת $\\Delta\\tilde{y}$</th>
+                    <th>שגיאה יחסית $\\delta\\tilde{y}$</th>
+                    <th>רגישות $C(F)$</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-highlight">
+                    <td><strong>כלל הגרדיאנט (סדר ראשון)</strong></td>
+                    <td>—</td>
+                    <td>$${fmtNum(absDyLin, 5)}$</td>
+                    <td>${y !== 0 ? `$${fmtNum(relDyLin, 5)}$ (${fmtPct(relDyLin)})` : 'לא מוגדר'}</td>
+                    <td>$${fmtNum(condLin, 4)}$</td>
+                  </tr>
+                  <tr>
+                    <td>מדויק עבור $\\tilde{x} = x + \\Delta\\tilde{x} = ${fmtNum(x + dx, 5)}$</td>
+                    <td>${Number.isFinite(yPlus) ? `$${fmtNum(yPlus, 6)}$` : 'מחוץ לתחום'}</td>
+                    <td>${Number.isFinite(absDyPlus) ? `$${fmtNum(absDyPlus, 5)}$` : '—'}</td>
+                    <td>${Number.isFinite(relDyPlus) ? `$${fmtNum(relDyPlus, 5)}$ (${fmtPct(relDyPlus)})` : '—'}</td>
+                    <td>${(Number.isFinite(relDyPlus) && relX > 0) ? `$${fmtNum(relDyPlus / relX, 4)}$` : '—'}</td>
+                  </tr>
+                  <tr>
+                    <td>מדויק עבור $\\tilde{x} = x - \\Delta\\tilde{x} = ${fmtNum(x - dx, 5)}$</td>
+                    <td>${Number.isFinite(yMinus) ? `$${fmtNum(yMinus, 6)}$` : 'מחוץ לתחום'}</td>
+                    <td>${Number.isFinite(absDyMinus) ? `$${fmtNum(absDyMinus, 5)}$` : '—'}</td>
+                    <td>${Number.isFinite(relDyMinus) ? `$${fmtNum(relDyMinus, 5)}$ (${fmtPct(relDyMinus)})` : '—'}</td>
+                    <td>${(Number.isFinite(relDyMinus) && relX > 0) ? `$${fmtNum(relDyMinus / relX, 4)}$` : '—'}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            ${y !== 0 && Number.isFinite(relDyLin) ? buildSigTable(relDyLin, beta, '$\\tilde{y}$ (לפי קירוב סדר 1)') : ''}
+          `;
+          renderLatexInside(out);
+          return;
+        }
+
+        if (mode === 'nd') {
+          if (!kv.f) {
+            showLabError('חסרה הגדרת הפונקציה f=...', 'דוגמה: f=x^2/(x-y); x=5, dx=0.01; y=4.8, dy=0.01');
+            return;
+          }
+          const fn = compileExpr(kv.f);
+          const vars = [];
+          const env = {};
+          const errs = {};
+          for (const v of ['x', 'y', 'z']) {
+            if (kv[v] !== undefined) {
+              const val = Number(kv[v]);
+              const dv = kv['d' + v] !== undefined ? Number(kv['d' + v]) : 0;
+              if (!Number.isFinite(val) || !Number.isFinite(dv) || dv < 0) {
+                showLabError(`ערכים לא תקינים עבור המשתנה ${v} או השגיאה d${v}.`);
+                return;
+              }
+              vars.push(v);
+              env[v] = val;
+              errs[v] = dv;
+            }
+          }
+          if (vars.length === 0) {
+            showLabError('יש להזין לפחות משתנה אחד (x, y או z) עם ערך ושגיאה.');
+            return;
+          }
+          const beta = kv.beta !== undefined ? Number(kv.beta) : 10;
+          const fVal = fn(env);
+          if (!Number.isFinite(fVal)) {
+            showLabError('הפונקציה אינה מוגדרת בנקודה שהוזנה (למשל חלוקה באפס).');
+            return;
+          }
+
+          let totalAbs = 0;
+          let maxContrib = -1;
+          let domVar = vars[0];
+          const rowsData = vars.map(v => {
+            const pd = numPartialDeriv(fn, env, v);
+            const absContrib = Math.abs(pd) * errs[v];
+            totalAbs += absContrib;
+            if (absContrib > maxContrib) {
+              maxContrib = absContrib;
+              domVar = v;
+            }
+            const relInput = env[v] !== 0 ? errs[v] / Math.abs(env[v]) : NaN;
+            const kPart = fVal !== 0 ? Math.abs((env[v] * pd) / fVal) : Infinity;
+            const relContrib = fVal !== 0 ? absContrib / Math.abs(fVal) : Infinity;
+            return { v, val: env[v], dv: errs[v], pd, absContrib, relInput, kPart, relContrib };
+          });
+
+          const totalRel = fVal !== 0 ? totalAbs / Math.abs(fVal) : Infinity;
+
+          // Worst-case exact over all 2^n sign combinations
+          let worstExactAbs = 0;
+          const combos = 1 << vars.length;
+          for (let mask = 0; mask < combos; mask++) {
+            const pEnv = { ...env };
+            for (let b = 0; b < vars.length; b++) {
+              const v = vars[b];
+              pEnv[v] = env[v] + ((mask & (1 << b)) ? errs[v] : -errs[v]);
+            }
+            const pv = fn(pEnv);
+            if (Number.isFinite(pv)) {
+              worstExactAbs = Math.max(worstExactAbs, Math.abs(pv - fVal));
+            }
+          }
+          const worstExactRel = fVal !== 0 ? worstExactAbs / Math.abs(fVal) : Infinity;
+
+          const maxK = Math.max(...rowsData.map(r => r.kPart));
+          const status = classifyCond(maxK);
+
+          let rowsHtml = '';
+          for (const r of rowsData) {
+            const share = totalAbs > 0 ? (r.absContrib / totalAbs) * 100 : 0;
+            rowsHtml += `
+              <tr class="${r.v === domVar && vars.length > 1 ? 'row-highlight' : ''}">
+                <td><strong>$${r.v} = ${fmtNum(r.val, 5)}$</strong></td>
+                <td>$${fmtNum(r.dv, 4)}$</td>
+                <td>$${fmtNum(r.pd, 5)}$</td>
+                <td>$${fmtNum(r.absContrib, 5)}$ (${fmtNum(share, 3)}%)</td>
+                <td>${Number.isFinite(r.kPart) ? `$${fmtNum(r.kPart, 4)}$` : '∞'}</td>
+                <td>${Number.isFinite(r.relContrib) ? `${fmtPct(r.relContrib)}` : '—'}</td>
+              </tr>
+            `;
+          }
+
+          out.innerHTML = `
+            <div class="badge-row">
+              <span class="badge ${status.badge}">${status.label}</span>
+              <span class="badge badge-blue">מקדם רגישות מרבי: K = ${fmtNum(maxK, 4)}</span>
+              ${vars.length > 1 ? `<span class="badge badge-violet">תורם שגיאה עיקרי: ${domVar}</span>` : ''}
+            </div>
+            <div class="formula-box success">
+              $$ f(\\mathbf{x}) = ${fmtNum(fVal, 6)}, \\qquad \\Delta\\tilde{f}_{\\text{pessimistic}} \\approx ${fmtNum(totalAbs, 5)}${fVal !== 0 ? `, \\qquad \\delta\\tilde{f} \\approx ${fmtNum(totalRel, 5)}\\;(${fmtPct(totalRel)})` : ''} $$
+            </div>
+            <h3>פירוק כלל הגרדיאנט הפסימי לפי משתנים</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>משתנה</th>
+                    <th>$\\Delta\\tilde{x}_i$</th>
+                    <th>נגזרת חלקית $\\frac{\\partial f}{\\partial x_i}$</th>
+                    <th>תרומה מוחלטת $\\left|\\frac{\\partial f}{\\partial x_i}\\right|\\Delta\\tilde{x}_i$</th>
+                    <th>רגישות חלקית $K_i$</th>
+                    <th>תרומה יחסית</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+            <div class="callout">
+              <div class="callout-title">🔍 השוואה למקרה הקיצון המדויק (בדיקת כל $2^{${vars.length}} = ${combos}$ קודקודי השגיאה)</div>
+              <div>
+                בחינה ישירה של $f(\\mathbf{x} \\pm \\Delta\\tilde{\\mathbf{x}})$ בכל צירופי הסימנים נותנת שגיאה מוחלטת מרבית מדויקת של <strong>$\\Delta\\tilde{f}_{\\max} = ${fmtNum(worstExactAbs, 5)}$</strong>${fVal !== 0 ? ` (יחסית: <strong>${fmtPct(worstExactRel)}</strong>)` : ''} — בהשוואה לקירוב הגרדיאנט <strong>$${fmtNum(totalAbs, 5)}$</strong>.
+              </div>
+            </div>
+            ${fVal !== 0 && Number.isFinite(totalRel) ? buildSigTable(totalRel, beta, '$\\tilde{f}$ (לפי כלל הגרדיאנט)') : ''}
+          `;
+          renderLatexInside(out);
+        }
+      } catch (err) {
+        showLabError(err.message || 'אירעה שגיאה בפענוח הביטוי.',
+          'בדקו שכל הסוגריים סגורים ושמות המשתנים הם x, y, z בלבד.');
+      }
+    }
+
+    function loadPreset(optVal, inputVal) {
+      labSelect.value = optVal;
+      updateLabHints();
+      labInput.value = inputVal;
+      runSolver();
+    }
+
+    document.getElementById('solveBtn').addEventListener('click', runSolver);
+    labInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') runSolver();
+    });
+
+    // ============================================================
+    // 7. Boot & KaTeX Initialization
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateLabHints();
+      drawViz(parseFloat(paramSlider.value));
+      runSolver();
+      let tries = 0;
+      const waitKatex = setInterval(() => {
+        tries++;
+        if (typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          renderLatexInside(document.body);
+        } else if (tries > 80) {
+          clearInterval(waitKatex);
+        }
+      }, 60);
+    });
+  </script>
+</body>
+</html>

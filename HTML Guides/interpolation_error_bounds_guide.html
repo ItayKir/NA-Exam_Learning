@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>המדריך המלא לחסמי שגיאה באינטרפולציה פולינומית | מבוא לאנליזה נומרית</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5fd;
+      --ink: #172033;
+      --muted: #52607a;
+      --border: #dfe6f2;
+      --primary: #2f54eb;
+      --primary-dark: #1d39c4;
+      --primary-light: #eef2ff;
+      --emerald: #0ca678;
+      --emerald-bg: #e6fcf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e03131;
+      --rose-bg: #fff5f5;
+      --violet: #7048e8;
+      --violet-bg: #f3f0ff;
+      --shadow: 0 8px 28px rgba(23, 32, 51, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16.5px;
+    }
+
+    /* Ensure math is always LTR so signs never flip in Hebrew */
+    .katex, .katex-display, .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 4px;
+      margin: 14px 0;
+    }
+
+    /* Progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--violet), var(--emerald));
+      z-index: 1001;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Nav */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 7px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    nav.nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    nav.nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    nav.nav-links a:hover,
+    nav.nav-links a.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 45%, #3730a3 100%);
+      color: #fff;
+      padding: 54px 20px 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(99, 102, 241, 0.35), transparent 40%),
+        radial-gradient(circle at 82% 75%, rgba(16, 185, 129, 0.22), transparent 45%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.9rem, 3.8vw, 2.75rem);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .hero p.lead {
+      margin: 0 0 26px;
+      max-width: 750px;
+      font-size: 1.08rem;
+      color: rgba(255, 255, 255, 0.89);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .stat-chip strong {
+      color: #a5f3fc;
+      margin-left: 4px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1020px;
+      margin: -28px auto 64px;
+      padding: 0 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 34px;
+      margin-bottom: 28px;
+      scroll-margin-top: 78px;
+    }
+
+    @media (max-width: 680px) {
+      section.card {
+        padding: 22px 18px;
+      }
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .muted-note {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 18px 0;
+      border-right: 4px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .callout.tip {
+      border-right-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .callout.warn {
+      border-right-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .callout.danger {
+      border-right-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .callout.violet {
+      border-right-color: var(--violet);
+      background: var(--violet-bg);
+    }
+
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    /* Formula Highlight Box */
+    .formula-box {
+      background: linear-gradient(180deg, #f8faff 0%, #eff4ff 100%);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .formula-box.success {
+      background: linear-gradient(180deg, #f2fdf9 0%, #e6fcf5 100%);
+      border-color: #96f2d7;
+    }
+
+    /* Golden Rule Highlight Box */
+    .golden-rule {
+      margin-top: 26px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+      border-radius: 14px;
+      padding: 22px 24px;
+      scroll-margin-top: 86px;
+    }
+
+    .golden-rule h3 {
+      margin-top: 0;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .golden-rule .formula-box {
+      background: #fff;
+      border-color: #fcd34d;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .var-card {
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .var-card .var-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5fd;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-highlight td {
+      background: #eef2ff;
+      font-weight: 600;
+    }
+
+    /* Recipe Steps */
+    .steps-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 16px;
+      background: #fbfcff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .step-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Interactive Canvas Section */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #fcfdff;
+    }
+
+    .controls-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .slider-row {
+      margin-bottom: 14px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .metric-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 3px;
+      gap: 8px;
+    }
+
+    .metric-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-left: 6px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(47, 84, 235, 0.25);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Solver Lab */
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      align-items: end;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .field select,
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"] {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .field select:focus,
+    .field input[type="text"]:focus,
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 84, 235, 0.14);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(47, 84, 235, 0.28);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover,
+    .btn-outline.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lab-output {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: #fff;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: var(--emerald-bg); color: #087f5b; }
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-amber { background: var(--amber-bg); color: #b45309; }
+    .badge-violet { background: var(--violet-bg); color: var(--violet); }
+
+    /* Practice Quiz Cards */
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      background: #fcfdff;
+      scroll-margin-top: 86px;
+    }
+
+    .exercise-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .exercise-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quiz-opt {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #087f5b;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
+    .quiz-feedback {
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin: 8px 0 10px;
+      min-height: 24px;
+    }
+
+    details.solution-toggle {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    details.solution-toggle summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f8faff;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.solution-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.solution-toggle summary::after {
+      content: "▼";
+      font-size: 0.78rem;
+      transition: transform 0.2s ease;
+    }
+
+    details.solution-toggle[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .solution-body {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Mistakes & Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .check-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .check-card h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 20px 40px;
+    }
+
+    @media print {
+      header.topbar, #scroll-progress, .presets, .btn, .btn-outline, input[type="range"] {
+        display: none !important;
+      }
+      body { background: #fff; }
+      section.card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">|Eₙ|</span>
+        <span>חסמי שגיאה באינטרפולציה</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#intuition">1. אינטואיציה</a>
+        <a href="#toolkit">2. נוסחאות וטבלה</a>
+        <a href="#recipe">3. המתכון המלא</a>
+        <a href="#examples">4. דוגמאות פתורות</a>
+        <a href="#lab">5. מעבדה אינטראקטיבית</a>
+        <a href="#practice">6. תרגול עצמי</a>
+        <a href="#pitfalls">7. מלכודות למבחן</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-pill">מבוא לאנליזה נומרית • תרגול 6 (אינטרפולציה) • הכנה מלאה למבחן</div>
+      <h1>איך פותרים כל תרגיל בחסמי שגיאה באינטרפולציה פולינומית — מאפס עד מאה</h1>
+      <p class="lead">
+        יודעים לבנות פולינום לגראנז' או ניוטון, אבל רוצים להבטיח כמה הוא באמת מדויק בלי לדעת את הפונקציה בכל נקודה?
+        כאן תלמדו לפרק את שגיאת האינטרפולציה לנגזרת ולגאומטריית הצמתים, לשלוף חסמים הדוקים בריווח שווה ובצמתי צ'בישב, ולמצוא במדויק מספר צמתים או רוחב צעד מינימלי.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-chip"><strong>5 מתוך 5</strong> במבחנים הרשמיים של 2024–2025 (6 הופעות סה"כ)</div>
+        <div class="stat-chip"><strong>הכלי המרכזי:</strong> משפט השגיאה $|f(x)-P_n(x)| = \frac{|f^{(n+1)}(c)\,w(x)|}{(n+1)!}$</div>
+        <div class="stat-chip"><strong>כולל:</strong> הדמיית רונגה מול צ'בישב + מחשבון חסמים וצמתים מינימלי</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================================================ -->
+    <!-- SECTION 1: INTUITION & VISUAL LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="intuition">
+      <span class="section-tag">חלק 1 • האינטואיציה</span>
+      <h2>למה פולינום שעובר בדיוק בכל הדגימות עדיין יכול לפספס בענק?</h2>
+      <p>
+        כשדוגמים פונקציה $f(x)$ ב-$n+1$ צמתים שונים $x_0, x_1, \dots, x_n \in [a,b]$ ובונים את פולינום האינטרפולציה היחיד $P_n(x)$ ממעלה לכל היותר $n$,
+        השגיאה בכל אחד מהצמתים היא בדיוק אפס: $P_n(x_i) = f(x_i)$.
+        אבל <strong>בין הצמתים</strong> הפולינום עלול להתנדנד בחדות — בעיקר קרוב לקצות הקטע.
+      </p>
+
+      <div class="formula-box">
+        $$ E_n(x) = |f(x) - P_n(x)| = \frac{\left| f^{(n+1)}(c) \cdot \prod_{i=0}^{n} (x - x_i) \right|}{(n+1)!} $$
+      </div>
+
+      <p>
+        הקסם של הנוסחה הזו הוא שהיא <strong>מפרידה את השגיאה לשני גורמים עצמאיים לחלוטין</strong>:
+        <br />
+        1. <strong>גורם הפונקציה $\dfrac{|f^{(n+1)}(c)|}{(n+1)!}$:</strong> תלוי רק בפונקציה $f$ ובעקמומיות הגבוהה שלה (אין לנו שליטה עליו ברגע שהפונקציה והקטע נתונים).
+        <br />
+        2. <strong>פולינום הצמתים $|w(x)| = \left|\prod_{i=0}^{n}(x - x_i)\right|$:</strong> תלוי <strong>אך ורק במיקומי הצמתים</strong>! בריווח שווה, נקודה ליד מרכז הקטע מוקפת בהרבה צמתים קרובים, ואילו נקודה ליד הקצה רחוקה מרוב הצמתים — לכן $|w(x)|$ מזנק בקצוות (<strong>תופעת רונגה</strong>).
+        <strong>צמתי צ'בישב</strong> מצופפים את הדגימות ליד הקצוות (הטלת נקודות שוות-מרחק ממעגל על ציר $x$), וכך משטחים את כל פסגות $|w(x)|$ לגובה מינימלי אחיד!
+      </p>
+
+      <h3>מעבדה ויזואלית: ריווח שווה מול צמתי צ'בישב (תופעת רונגה ו-$|w(x)|$)</h3>
+      <p class="muted-note">
+        הזיזו את הסליידר של מעלת הפולינום $n$, החליפו פונקציה (כולל פונקציית רונגה ו-$\cos(x)$ מתרגול 6), ועברו בין תצוגת האינטרפולנטים לתצוגת $|w(x)|$ כדי לראות מאיפה מגיעה השגיאה.
+      </p>
+
+      <div class="viz-grid">
+        <div class="canvas-box">
+          <canvas id="vizCanvas" class="viz-canvas" width="580" height="360"></canvas>
+        </div>
+        <div class="controls-panel">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>מעלת הפולינום $n$ (צמתים $N=n+1$):</span>
+              <span class="mono" id="paramValLabel" style="color: var(--primary); font-size: 1.05rem;">n=8 (N=9)</span>
+            </div>
+            <input type="range" id="paramSlider" min="1" max="14" step="1" value="8" />
+            <div class="btn-group">
+              <button class="btn-outline" onclick="setVizParam(2)">n = 2</button>
+              <button class="btn-outline" onclick="setVizParam(4)">n = 4</button>
+              <button class="btn-outline" onclick="setVizParam(8)">n = 8</button>
+              <button class="btn-outline" onclick="setVizParam(12)">n = 12</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label" style="margin-bottom:4px;"><span>בחירת פונקציה ותחום:</span></div>
+            <div class="btn-group" id="vizFuncBtns">
+              <button class="btn-outline active" data-fn="runge" onclick="setVizFunc('runge', this)">רונגה ב-[-1,1]</button>
+              <button class="btn-outline" data-fn="cos04" onclick="setVizFunc('cos04', this)">cos(x) ב-[0,4]</button>
+              <button class="btn-outline" data-fn="exp" onclick="setVizFunc('exp', this)">eˣ ב-[-1,1]</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label" style="margin-bottom:4px;"><span>מה מוצג בגרף:</span></div>
+            <div class="btn-group" id="vizViewBtns">
+              <button class="btn-outline active" data-view="interp" onclick="setVizView('interp', this)">f(x) מול Pₙ(x)</button>
+              <button class="btn-outline" data-view="omega" onclick="setVizView('omega', this)">פולינום הצמתים |w(x)|</button>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#172033"></span>מקסימום $|w(x)|$ (יחס שיפור)</span>
+              <span class="mono" id="metricExact"></span>
+            </div>
+            <div class="metric-sub" id="metricExactSub"></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#e03131"></span>ריווח שווה (Equidistant)</span>
+              <span class="mono" id="metricA"></span>
+            </div>
+            <div class="metric-sub">שגיאה מירבית בפועל: <span class="mono" id="metricAErr" style="color:#e03131; font-weight:700;"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#0ca678"></span>צמתי צ'בישב (Chebyshev)</span>
+              <span class="mono" id="metricB"></span>
+            </div>
+            <div class="metric-sub">שגיאה מירבית בפועל: <span class="mono" id="metricBErr" style="color:#0ca678; font-weight:700;"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: CORE TOOLKIT & REFERENCE TABLE                    -->
+    <!-- ============================================================ -->
+    <section class="card" id="toolkit">
+      <span class="section-tag">חלק 2 • ארגז הכלים</span>
+      <h2>משפט השגיאה וטבלת החסמים המלאה (ריווח שווה מול צ'בישב)</h2>
+      <p>
+        אם $f \in C^{n+1}[a,b]$ ו-$P_n(x)$ הוא פולינום האינטרפולציה על $N = n+1$ נקודות שונות $x_0, \dots, x_n \in [a,b]$,
+        אזי לכל $x \in [a,b]$ קיימת נקודה $c$ בקטע הפתוח הקטן ביותר המכיל את $x, x_0, \dots, x_n$ כך שמתקיים חסם השגיאה האחיד והנקודתי:
+      </p>
+
+      <div class="formula-box">
+        $$ |E_n(x)| \le \frac{M_{n+1}}{(n+1)!} \left|w(x)\right| \le \frac{M_{n+1}}{(n+1)!} \max_{t \in [a,b]} \left|\prod_{i=0}^{n}(t - x_i)\right|, \qquad M_{n+1} = \sup_{t \in [a,b]} \left|f^{(n+1)}(t)\right| $$
+      </div>
+
+      <h3>טבלת השוואה מהירה: כל נוסחאות החסם שתצטרכו למבחן</h3>
+      <p class="muted-note">
+        בריווח שווה עם $N = n+1$ צמתים הכוללים את קצות הקטע $[a,b]$, גודל הצעד הוא תמיד $h = \dfrac{b-a}{n} = \dfrac{b-a}{N-1}$.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>סוג פיזור הצמתים</th>
+              <th>מעלה $n$ / צמתים $N$</th>
+              <th>מקסימום $|w(x)|$ ב-$[a,b]$</th>
+              <th>חסם השגיאה $|E_n(x)|$</th>
+              <th>מתי משתמשים?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ריווח שווה (ליניארי)</td>
+              <td>$n=1$ ($N=2$)</td>
+              <td>$\dfrac{h^2}{4}$</td>
+              <td>$\dfrac{1}{8}\,h^2 M_2$</td>
+              <td><strong>הדוק!</strong> אינטרפולציה ליניארית / למקוטעין</td>
+            </tr>
+            <tr>
+              <td>ריווח שווה (ריבועי)</td>
+              <td>$n=2$ ($N=3$)</td>
+              <td>$\dfrac{2}{3\sqrt{3}}\,h^3$</td>
+              <td>$\dfrac{1}{9\sqrt{3}}\,h^3 M_3$</td>
+              <td><strong>הדוק!</strong> 3 צמתים שווי-מרחק (תרגול 6)</td>
+            </tr>
+            <tr>
+              <td>ריווח שווה (קובי)</td>
+              <td>$n=3$ ($N=4$)</td>
+              <td>$h^4$</td>
+              <td>$\dfrac{1}{24}\,h^4 M_4$</td>
+              <td><strong>הדוק!</strong> 4 צמתים שווי-מרחק (תרגול 6 שאלה 3)</td>
+            </tr>
+            <tr>
+              <td>ריווח שווה (כללי)</td>
+              <td>כל $n \ge 1$ ($N=n+1$)</td>
+              <td>$\le \dfrac{n!}{4}\,h^{n+1}$</td>
+              <td>$\le \dfrac{M_{n+1}}{4(n+1)}\,h^{n+1}$</td>
+              <td>חסם סטנדרטי מהיר לכל $n$ (מציאת $n$ או $h$)</td>
+            </tr>
+            <tr>
+              <td>ריווח שווה / כללי (גס)</td>
+              <td>כל $n \ge 1$ ($N=n+1$)</td>
+              <td>$\le (b-a)^{n+1}$</td>
+              <td>$\le \dfrac{M_{n+1}(b-a)^{n+1}}{(n+1)!}$</td>
+              <td>הוכחת שאיפה $E_n(x) \to 0$ כש-$n \to \infty$ (שאלה 2ב')</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong>צמתי צ'בישב (אופטימלי!)</strong></td>
+              <td><strong>כל $n \ge 1$ ($N=n+1$)</strong></td>
+              <td>$\dfrac{2(b-a)^{n+1}}{4^{n+1}} = \dfrac{(b-a)^{n+1}}{2^{2n+1}}$</td>
+              <td>$\dfrac{2(b-a)^{n+1}}{4^{n+1}(n+1)!}\,M_{n+1}$</td>
+              <td><strong>ממזער $\max|w(x)|$!</strong> תמיד קטן מריווח שווה</td>
+            </tr>
+            <tr>
+              <td>נקודה ספציפית $x^*$</td>
+              <td>$N=n+1$ צמתים נתונים</td>
+              <td>$|w(x^*)| = \prod_{i=0}^{n}|x^* - x_i|$</td>
+              <td>$\dfrac{M_{n+1}}{(n+1)!}\prod_{i=0}^{n}|x^* - x_i|$</td>
+              <td>הערכה בנקודה נתונה / בחירת קבוצת צמתים עדיפה</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>איך מוצאים את צמתי צ'בישב בקטע כללי $[a,b]$? (תרגול 6, עמ' 8–9)</h3>
+      <p>
+        עבור $N = n+1$ נקודות דגימה (פולינום ממעלה $n$), מחשבים תחילה את שורשי פולינום צ'בישב ב-$[-1,1]$ ואז מבצעים העתקה ליניארית לקטע $[a,b]$:
+      </p>
+      <div class="formula-box">
+        $$ c_i = -\cos\!\left(\frac{2i+1}{2N}\pi\right), \quad i = 0, 1, \dots, n \qquad \Longrightarrow \qquad x_i = \frac{1}{2}\Big[(b-a)c_i + (a+b)\Big] $$
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 כלל אצבע: איך יודעים איזו שורה בטבלה לשלוף במבחן?</div>
+        <div>
+          • מבקשים <strong>"החסם ההדוק ביותר"</strong> ב-$2$, $3$ או $4$ צמתים שווי-מרחק? השתמשו אך ורק בקבועים ההדוקים $\frac{1}{8}$, $\frac{1}{9\sqrt{3}}$, $\frac{1}{24}$ (ולא ב-$\frac{1}{4(n+1)}$ שהוא גס יותר ל-$n=2,3$!).<br />
+          • מבקשים חסם <strong>בצמתי צ'בישב</strong>? שלפו ישר את $\frac{2(b-a)^{n+1}}{4^{n+1}(n+1)!} M_{n+1} = \frac{(b-a)^{n+1}}{2^{2n+1}(n+1)!} M_{n+1}$ — אין צורך לחשב את $x_i$ עצמם כדי למצוא את החסם!<br />
+          • נתונה <strong>נקודה מסוימת $x^*$</strong> או משווים שתי קבוצות צמתים? חשבו את המכפלה $|w(x^*)| = \prod |x^* - x_i|$ ישירות, ובדקו אם גם הקטע המינימלי של הצמתים מקטין את $M_{n+1}$.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: STEP-BY-STEP RECIPE + GOLDEN RULE                 -->
+    <!-- ============================================================ -->
+    <section class="card" id="recipe">
+      <span class="section-tag">חלק 3 • המתכון המנצח</span>
+      <h2>אלגוריתם 5 השלבים לפתרון כל תרגיל (עובד ב-100% מהמקרים!)</h2>
+      <p>
+        לא משנה אם השאלה מבקשת חסם שגיאה ישיר, השוואה בין צמתים, או מציאת מספר צמתים מינימלי — עבדו בדיוק לפי הסדר הזה:
+      </p>
+
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>חלצו את הפרמטרים: $N$, $n$, הקטע $[a,b]$ והצעד $h$</h4>
+            <p>
+              כתבו מפורשות בצד: כמה נקודות דגימה יש ($N$), מהי <strong>מעלת הפולינום</strong> ($n = N - 1$), ולכן מהו <strong>סדר הנגזרת</strong> ($n + 1 = N$).
+              בריווח שווה שכולל את קצות הקטע, הצעד הוא $h = \dfrac{b-a}{n} = \dfrac{b-a}{N-1}$ (למשל ל-4 צמתים יש 3 רווחים, לא 4!).
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>מצאו את $M_{n+1} = \sup_{t \in [a,b]} |f^{(n+1)}(t)|$ — הדוק וללא קיצורי דרך!</h4>
+            <p>
+              גזרו את $f$ בדיוק $n+1$ פעמים. אם $f^{(n+1)}$ אינה מונוטונית בעין (כמו $\sin x + \cos x$), <strong>גזרו פעם נוספת</strong>, השוו $f^{(n+2)}(t) = 0$ למציאת נקודות קיצון פנימיות בתוך $(a,b)$, והשוו את $|f^{(n+1)}(t)|$ בכל נקודות הקיצון הפנימיות <strong>וגם בשני הקצוות $a$ ו-$b$</strong>. הערך הגדול ביותר הוא $M_{n+1}$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>חשבו או חסמו את גורם הצמתים $|w(x)|$</h4>
+            <p>
+              • <strong>לנקודה נתונה $x^*$</strong>: הציבו ישירות $|w(x^*)| = \prod_{i=0}^{n}|x^* - x_i|$.<br />
+              • <strong>לחסם אחיד על $[a,b]$</strong>: בחרו את השורה המדויקת מטבלת חלק 2 (הדוק ל-$n=1,2,3$ שווי-מרחק, או נוסחת צ'בישב $\frac{2(b-a)^{n+1}}{4^{n+1}}$). אם הצמתים שרירותיים ולא שווי-מרחק — חקרו $w'(x)=0$ למציאת מקסימום $|w(x)|$ על $[a,b]$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>הרכיבו את החסם (שימו לב לעצרת $(n+1)!$) ובודדו את הנעלם</h4>
+            <p>
+              הציבו ב-$\frac{M_{n+1}}{(n+1)!} \cdot \max|w(x)|$.
+              <strong>אזהרה קריטית:</strong> אם השתמשתם בקבועים המקוצרים $\frac{1}{8}, \frac{1}{9\sqrt{3}}, \frac{1}{24}$ או $\frac{1}{4(n+1)}$ — הם <strong>כבר כוללים</strong> את החלוקה ב-$(n+1)!$. לעומת זאת בנוסחת צ'בישב ובחסם נקודתי <strong>חייבים</strong> לחלק ב-$(n+1)!$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>בדיקת שפיות של 30 שניות (כולל בדיקת שפיות)</h4>
+            <p>
+              1. אם $f$ היא פולינום ממעלה $\le n$, האם $M_{n+1} = 0$ והחסם אכן $0$?<br />
+              2. האם חזקת $h$ (או $b-a$) שווה בדיוק לסדר הנגזרת $n+1$?<br />
+              3. בהשוואה על אותו קטע: האם חסם צ'בישב יצא <strong>קטן ממש</strong> מחסם ריווח שווה?<br />
+              4. בשאלות "מספר צמתים/תתי-קטעים מינימלי": האם עיגלתם <strong>כלפי מעלה</strong> והבחנתם בין $n$ ל-$N=n+1$?
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout violet">
+        <div class="callout-title">🔄 איך פותרים את "השאלה ההפוכה" (מציאת $h$ מקסימלי או $N$ מינימלי לדיוק $\varepsilon$)?</div>
+        <div>
+          • <strong>מציאת צעד $h$ או רוחב קטע $L = b-a$ לדרגה קבועה $n$</strong> (למשל אינטרפולציה ליניארית למקוטעין):
+          רושמים $C_n h^{n+1} M_{n+1} \le \varepsilon$, מחלצים
+          $$ h \le \left(\frac{\varepsilon}{C_n M_{n+1}}\right)^{\frac{1}{n+1}} $$
+          ומכאן מספר תתי-הקטעים המינימלי הוא $m = \left\lceil \dfrac{b-a}{h} \right\rceil$, ומספר הצמתים הוא $m+1$.<br />
+          • <strong>מציאת מעלה מינימלית $n$ בקטע קבוע $[a,b]$</strong> (למשל בצמתי צ'בישב):
+          רושמים את נוסחת החסם כתלות ב-$n$ (ומצמצמים עצרות אם אפשר, למשל ב-$\ln(x)$!), ואז בודקים ידנית $n = 1, 2, 3, \dots$ עד ה-$n$ הראשון שמקיים $\text{Bound}(n) \le \varepsilon$. לבסוף זוכרים: <strong>מספר הצמתים הוא $N = n + 1$!</strong>
+        </div>
+      </div>
+
+      <!-- Golden Rule Box -->
+      <div class="golden-rule" id="golden-rule">
+        <h3>✨ כלל הזהב למבחן: מאזן הכוחות בין $N$, $h$ וגאומטריית הצמתים</h3>
+        <p>
+          במבחן אמריקאי אין זמן להוכיח מקסימום של פולינומים ממעלה 4 מאפס. המפתח למהירות ודיוק הוא לזכור איך שני הגורמים שולטים בחסם:
+        </p>
+
+        <div class="var-grid">
+          <div class="var-card">
+            <strong style="color: var(--primary); font-size: 1.05rem;">$N = n + 1$ (מספר הצמתים)</strong>
+            <div class="var-desc">קובע <strong>בבת אחת</strong> שלושה דברים: סדר הנגזרת $f^{(N)}$, העצרת $N!$ במכנה, וחזקת הרוחב $(b-a)^N$ (או $h^N$).</div>
+          </div>
+          <div class="var-card">
+            <strong style="color: var(--violet); font-size: 1.05rem;">$C_n$ (הקבוע הגאומטרי)</strong>
+            <div class="var-desc">תלוי <strong>רק במיקומי הצמתים</strong> — לא בפונקציה ולא בקטע! לכן היחס בין חסם ריווח שווה לחסם צ'בישב תלוי רק ב-$n$.</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          $$ \text{Equi }(n=1,2,3):\;\; \frac{1}{8}h^2 M_2,\;\; \frac{1}{9\sqrt{3}}h^3 M_3,\;\; \frac{1}{24}h^4 M_4 \qquad \Big| \qquad \text{Chebyshev (all } n\text{)}:\;\; \frac{2(b-a)^{n+1}}{4^{n+1}(n+1)!} M_{n+1} $$
+        </div>
+
+        <div class="callout tip" style="margin: 14px 0; background: #fff;">
+          <div class="callout-title">🏆 3 קיצורי דרך מנצחים לפתרון בזק במבחן</div>
+          <div>
+            1. <strong>יחסי צ'בישב מול ריווח שווה (לכל $f$ ולכל $[a,b]$!):</strong>
+            ל-$n=1$ צ'בישב קטן פי <strong>$2$</strong>; ל-$n=2$ קטן פי $\frac{8}{3\sqrt{3}} \approx \mathbf{1.54}$; ל-$n=3$ קטן פי $\frac{128}{81} \approx \mathbf{1.58}$.<br />
+            2. <strong>קיצוץ צעד $h$ בחצי:</strong> במעלה קבועה $n$, הקטנת $h$ פי $2$ מקטינה את חסם השגיאה פי $2^{n+1}$ (פי $4$ בליניארי, פי $8$ בריבועי, פי $16$ בקובי!).<br />
+            3. <strong>בחירת תת-קבוצת צמתים לנקודה $x^*$:</strong> העדיפו צמתים <strong>שעוטפים את $x^*$ מקרוב</strong> (ממזערים $\prod|x^*-x_i|$), ואם לפונקציה יש נקודה בעייתית (כמו $\ln x$ ליד $0$), התרחקות ממנה יכולה להקטין דרמטית את $M_{n+1}$ על תת-הקטע!
+          </div>
+        </div>
+
+        <p style="font-size: 0.92rem; color: #92400e; margin: 12px 0 0;">
+          <strong>⚠️ סייג חשוב למבחן:</strong> חסם השגיאה הוא <strong>חסם עליון</strong> (Worst-Case), לא השגיאה המדויקת! הגדלת $n$ ב-1 לא תמיד מקטינה את החסם (ראו $e^{9x}$ בתרגול 6 שאלה 2: מ-$n=1$ ל-$n=2$ החסם גדל, ורק בהמשך העצרת $(n+1)!$ מנצחת). ובפונקציית רונגה בריווח שווה, $M_{n+1}$ גדל מהר מ-$(n+1)!$ ולכן השגיאה מתבדרת!
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: WORKED EXAMPLES (3 TABS)                          -->
+    <!-- ============================================================ -->
+    <section class="card" id="examples">
+      <span class="section-tag">חלק 4 • דוגמאות פתורות מלאות</span>
+      <h2>3 דוגמאות מפתח — מהתרגול ומסגנון המבחנים</h2>
+      <p>עברו בין הטאבים כדי לראות איך אלגוריתם 5 השלבים פותר בצורה שיטתית כל סגנון של שאלה:</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" onclick="openTab(event, 'ex1')">דוגמה 1: חסם הדוק ל-4 צמתים (תרגול 6)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex2')">דוגמה 2: צ'בישב מול ריווח שווה (תרגול 6)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex3')">דוגמה 3: $N$ מינימלי ובחירת צמתים (סגנון מבחן)</button>
+      </div>
+
+      <!-- EXAMPLE 1 -->
+      <div class="tab-pane active" id="ex1">
+        <div class="callout">
+          <div class="callout-title">📌 שאלה 3 מתרגול 6 — חסם הדוק ביותר בריווח שווה</div>
+          <div>
+            יהי $P_3(x)$ פולינום האינטרפולציה של הפונקציה $f(x) = \sin(x) + \cos(x)$ שהתקבל מ-$4$ צמתים ברווח שווה בקטע $[0, \pi]$ (שניים מהם בקצות הקטע).
+            מצאו את <strong>החסם ההדוק ביותר</strong> של שגיאת האינטרפולציה $|E_3(x)|$ לנקודה כלשהי בקטע זה.
+          </div>
+        </div>
+
+        <h3>שלב 1: זיהוי פרמטרים וצעד $h$</h3>
+        <p>
+          מספר הצמתים הוא $N = 4$, לכן מעלת הפולינום היא $n = 3$ וסדר הנגזרת הנדרש הוא $n + 1 = 4$.
+          מכיוון שיש $4$ צמתים שווי-מרחק הכוללים את הקצוות $0$ ו-$\pi$, יש $3$ מרווחים ולכן:
+          $$ h = \frac{\pi - 0}{3} = \frac{\pi}{3} $$
+        </p>
+
+        <h3>שלב 2: מציאת $M_4$ ההדוק ביותר (זהירות לא ליפול ב-$M_4=2$!)</h3>
+        <p>
+          נגזור $4$ פעמים:
+          $$ f'(x) = \cos x - \sin x, \quad f''(x) = -\sin x - \cos x, \quad f^{(3)}(x) = -\cos x + \sin x, \quad f^{(4)}(x) = \sin x + \cos x $$
+          כדי למצוא את המקסימום המדויק של $|f^{(4)}(x)|$ על $[0,\pi]$, נשווה את הנגזרת הבאה לאפס:
+          $$ f^{(5)}(x) = \cos x - \sin x = 0 \implies \tan x = 1 \implies x = \frac{\pi}{4} \in (0, \pi) $$
+          נבדוק את הערכים בנקודת הקיצון הפנימית <strong>וגם בשני הקצוות</strong>:
+          $$ \left|f^{(4)}\!\left(\frac{\pi}{4}\right)\right| = \left|\frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2}\right| = \sqrt{2} \approx 1.414, \qquad |f^{(4)}(0)| = |1| = 1, \qquad |f^{(4)}(\pi)| = |-1| = 1 $$
+          מכאן שהחסם ההדוק הוא $M_4 = \sqrt{2}$ (ולא $2$ מאי-שוויון המשולש הגס!).
+        </p>
+
+        <h3>שלב 3 + 4: הצבה בנוסחה ההדוקה ל-$n=3$</h3>
+        <p>
+          מטבלת הכלים, עבור $4$ צמתים שווי-מרחק ($n=3$), החסם ההדוק הוא $|E_3(x)| \le \frac{1}{24} h^4 M_4$:
+        </p>
+        <div class="formula-box success">
+          $$ |E_3(x)| \le \frac{1}{24}\left(\frac{\pi}{3}\right)^4 \sqrt{2} = \frac{\pi^4 \sqrt{2}}{24 \cdot 81} = \frac{\pi^4 \sqrt{2}}{1944} \approx 0.0709 $$
+        </div>
+        <p class="muted-note">
+          <strong>שלב 5 — בדיקת שפיות:</strong> לא חילקנו שוב ב-$4!$, חזקת $h$ היא $4 = N$, וחישוב נומרי מראה שהשגיאה המקסימלית בפועל על $[0,\pi]$ היא $\max|f-P_3| \approx 0.0543 < 0.0709$ — חסם תקף והדוק מאוד!
+        </p>
+      </div>
+
+      <!-- EXAMPLE 2 -->
+      <div class="tab-pane" id="ex2">
+        <div class="callout">
+          <div class="callout-title">📌 שאלת צ'בישב מתרגול 6 (עמ' 8–9) — השוואת צמתים על $[0,4]$</div>
+          <div>
+            מקרבים את הפונקציה $f(x) = \cos(x)$ בתחום $[0, 4]$ באמצעות פולינום אינטרפולציה ממעלה שנייה ($n=2$, כלומר $3$ צמתים).
+            מצאו את צמתי צ'בישב המתאימים והשוו בין חסם השגיאה של אינטרפולציית צ'בישב לבין חסם השגיאה בצמתים שווי-מרחק.
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: פרמטרים ומציאת $M_3$</h3>
+        <p>
+          כאן $n = 2$, $N = 3$, הקטע הוא $[a, b] = [0, 4]$ (רוחב $b - a = 4$).
+          נגזור $3$ פעמים:
+          $$ f'(x) = -\sin x, \quad f''(x) = -\cos x, \quad f^{(3)}(x) = \sin x $$
+          מכיוון שהנקודה $x = \frac{\pi}{2} \approx 1.571$ נמצאת בתוך $[0, 4]$, מתקבל שם $|\sin(\pi/2)| = 1$, ולכן $M_3 = 1$.
+        </p>
+
+        <h3>שלב 3: מציאת צמתי צ'בישב (לצורך בניית הפולינום)</h3>
+        <p>
+          עבור $N = 3$ ב-$[-1,1]$:
+          $$ c_0 = -\cos\!\left(\frac{\pi}{6}\right) = -\frac{\sqrt{3}}{2} \approx -0.866, \quad c_1 = -\cos\!\left(\frac{\pi}{2}\right) = 0, \quad c_2 = -\cos\!\left(\frac{5\pi}{6}\right) = \frac{\sqrt{3}}{2} \approx 0.866 $$
+          מיפוי לקטע $[0,4]$ לפי $x_i = \frac{1}{2}[(4-0)c_i + (0+4)] = 2c_i + 2$:
+          $$ x_0 = 2 - \sqrt{3} \approx 0.268, \qquad x_1 = 2, \qquad x_2 = 2 + \sqrt{3} \approx 3.732 $$
+        </p>
+
+        <h3>שלב 4: חישוב והשוואת שני חסמי השגיאה</h3>
+        <p>
+          • <strong>בצמתי צ'בישב:</strong>
+          $$ |E_2^{\text{Cheb}}(x)| \le \frac{2 \cdot (b-a)^{n+1}}{4^{n+1}} \cdot \frac{M_3}{(n+1)!} = \frac{2 \cdot 4^3}{4^3} \cdot \frac{1}{3!} = \frac{2}{6} = \frac{1}{3} \approx 0.3333 $$
+          • <strong>בריווח שווה</strong> (כאן $h = \frac{4-0}{2} = 2$, צמתים $\{0, 2, 4\}$):
+          $$ |E_2^{\text{Equi}}(x)| \le \frac{M_3}{9\sqrt{3}}\,h^3 = \frac{1}{9\sqrt{3}} \cdot 2^3 = \frac{8}{9\sqrt{3}} \approx 0.5132 $$
+        </p>
+
+        <div class="formula-box success">
+          $$ |E_2^{\text{Cheb}}(x)| \le \frac{1}{3} \approx 0.3333 \quad < \quad \frac{8}{9\sqrt{3}} \approx 0.5132 \ge |E_2^{\text{Equi}}(x)| $$
+        </div>
+        <p class="muted-note">
+          <strong>שלב 5 — בדיקת שפיות:</strong> יחס החסמים הוא $\frac{8/(9\sqrt{3})}{1/3} = \frac{8}{3\sqrt{3}} \approx 1.54$, בדיוק כפי שחוזה כלל הזהב ל-$n=2$! גם השגיאות בפועל תואמות: $\max|E_2^{\text{Cheb}}| \approx 0.277 < \max|E_2^{\text{Equi}}| \approx 0.406$.
+        </p>
+      </div>
+
+      <!-- EXAMPLE 3 -->
+      <div class="tab-pane" id="ex3">
+        <div class="callout">
+          <div class="callout-title">📌 שאלת סגנון מבחן (דו-סעיפית) — מספר צמתים מינימלי ובחירת קבוצת צמתים עדיפה</div>
+          <div>
+            נתונה הפונקציה $f(x) = \ln(x)$ בקטע $[1, 3]$.<br />
+            <strong>סעיף א':</strong> מהו מספר צמתי צ'בישב המינימלי $N$ הדרוש כדי להבטיח שגיאת אינטרפולציה $|E_n(x)| \le 10^{-3}$ לכל $x \in [1, 3]$?<br />
+            <strong>סעיף ב':</strong> נתונים $4$ ערכים מדודים בנקודות $\{1,\; 1.5,\; 2.5,\; 3\}$, ואנו בוחרים $3$ מתוכן (פולינום ריבועי, $n=2$) כדי להעריך את $\ln(1.8)$. השוו בין בחירת $A = \{1, 1.5, 2.5\}$ לבחירת $B = \{1.5, 2.5, 3\}$.
+          </div>
+        </div>
+
+        <h3>פתרון סעיף א' (שאלה הפוכה עם צמצום עצרת!)</h3>
+        <p>
+          נמצא נוסחה כללית לנגזרת ה-$(n+1)$ של $\ln(x)$:
+          $$ f'(x) = x^{-1}, \quad f''(x) = -x^{-2}, \quad f^{(3)}(x) = 2x^{-3} \implies \left|f^{(n+1)}(x)\right| = \frac{n!}{x^{n+1}} $$
+          בקטע $[1,3]$, הפונקציה $\frac{n!}{x^{n+1}}$ יורדת, לכן המקסימום מתקבל בקצה השמאלי $x = 1$:
+          $$ M_{n+1} = \frac{n!}{1^{n+1}} = n! \implies \frac{M_{n+1}}{(n+1)!} = \frac{n!}{(n+1)!} = \frac{1}{n+1} $$
+          רוחב הקטע הוא $b - a = 3 - 1 = 2$. נציב בחסם צ'בישב:
+          $$ |E_n^{\text{Cheb}}(x)| \le \frac{2 \cdot 2^{n+1}}{4^{n+1}} \cdot \frac{1}{n+1} = \frac{2}{2^{n+1}(n+1)} = \frac{1}{2^n (n+1)} $$
+          נחפש את ה-$n$ הקטן ביותר שמקיים $2^n(n+1) \ge 1000$:
+          <br />• עבור $n = 6$: $2^6 \cdot 7 = 64 \cdot 7 = 448 < 1000$ (חסם $2.23 \times 10^{-3} > 10^{-3}$ — לא מספיק).
+          <br />• עבור $n = 7$: $2^7 \cdot 8 = 128 \cdot 8 = 1024 \ge 1000$ (חסם $9.77 \times 10^{-4} \le 10^{-3}$ — מספיק!).
+          <br />לכן המעלה המינימלית היא $n = 7$, ומספר צמתי צ'בישב המינימלי הוא <strong>$N = n + 1 = 8$ צמתים</strong>.
+        </p>
+
+        <h3>פתרון סעיף ב' (תובנת עומק בבחירת קבוצת צמתים!)</h3>
+        <p>
+          נחשב תחילה את גורם הצמתים $|w(1.8)| = \prod_{i=0}^{2} |1.8 - x_i|$ עבור שתי הקבוצות:
+          <br />• קבוצה $A = \{1, 1.5, 2.5\}$: $|w_A(1.8)| = |0.8|\cdot|0.3|\cdot|-0.7| = 0.168$.
+          <br />• קבוצה $B = \{1.5, 2.5, 3\}$: $|w_B(1.8)| = |0.3|\cdot|-0.7|\cdot|-1.2| = 0.252$.
+          <br /><strong>אבל רגע — איפה נמצאת הנקודה $c$ במשפט השגיאה?!</strong>
+          הנקודה $c$ נמצאת בקטע המינימלי המכיל את $x^*$ ואת הצמתים שנבחרו:
+          <br />• עבור $A$, הקטע הוא $[1, 2.5]$, ולכן $M_3^{(A)} = \frac{2!}{1^3} = 2 \implies \text{Bound}_A = \frac{2}{6} \cdot 0.168 = 0.0560$.
+          <br />• עבור $B$, הקטע הוא $[1.5, 3]$, ולכן $M_3^{(B)} = \frac{2!}{1.5^3} = \frac{16}{27} \approx 0.5926 \implies \text{Bound}_B = \frac{16/27}{6} \cdot 0.252 \approx 0.0249$!
+        </p>
+
+        <div class="formula-box success">
+          $$ \text{א': } N_{\min} = 8 \text{ צמתים } (n=7) \qquad \Big| \qquad \text{ב': } \text{Bound}_B \approx 0.0249 < \text{Bound}_A = 0.0560 $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות:</strong> אילו $M_3$ היה קבוע על כל הקטע (למשל $\sin x$), קבוצה $A$ הייתה מנצחת כי $|w_A(1.8)| < |w_B(1.8)|$. אבל עבור $\ln(x)$, ההתרחקות מ-$x=1$ (קרוב לסינגולריות ב-$0$) מקטינה את $M_3$ פי $3.375$, וגם השגיאה בפועל של $B$ ($0.0086$) קטנה מזו של $A$ ($0.0129$)!
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: INTERACTIVE SOLVER LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="lab">
+      <span class="section-tag">חלק 5 • מעבדה אינטראקטיבית</span>
+      <h2>מחשבון חסמי שגיאה, צמתי צ'בישב ומספר צמתים מינימלי</h2>
+      <p>
+        הזינו כל שאלה מהתרגול או מהמבחן: חשבו חסם שגיאה הדוק (ריווח שווה מול צ'בישב + צמתים והשוואה לשגיאה בפועל), מצאו מספר צמתים מינימלי לדיוק $\varepsilon$, או חשבו חסם בנקודה ספציפית $x^*$.
+      </p>
+
+      <div class="lab-controls">
+        <div class="field">
+          <label for="labMode">מצב חישוב</label>
+          <select id="labMode">
+            <option value="bound" selected>חסם שגיאה מלא (אחיד)</option>
+            <option value="min_n">מציאת N מינימלי לדיוק ε</option>
+            <option value="point">חסם נקודתי ב-x* לצמתים נתונים</option>
+          </select>
+        </div>
+
+        <div class="field" id="fieldFunc">
+          <label for="labFunc">פונקציה $f(x)$</label>
+          <select id="labFunc">
+            <option value="sincos" selected>sin(x) + cos(x)</option>
+            <option value="cos">cos(k·x)</option>
+            <option value="sin">sin(k·x)</option>
+            <option value="exp">e^(k·x)</option>
+            <option value="ln">ln(x)</option>
+            <option value="inv">1 / x</option>
+            <option value="custom">ערך M_(n+1) מותאם אישית</option>
+          </select>
+        </div>
+
+        <div class="field" id="fieldK">
+          <label for="labK">פרמטר $k$ (או $M_{n+1}$)</label>
+          <input type="number" id="labK" value="1" step="any" />
+        </div>
+
+        <div class="field" id="fieldA">
+          <label for="labA">קצה שמאלי $a$</label>
+          <input type="text" id="labA" value="0" placeholder="0 או -1" />
+        </div>
+
+        <div class="field" id="fieldB">
+          <label for="labB">קצה ימני $b$</label>
+          <input type="text" id="labB" value="pi" placeholder="pi, 4, 1" />
+        </div>
+
+        <div class="field" id="fieldN">
+          <label for="labN">מעלה $n$ (צמתים $N=n+1$)</label>
+          <input type="number" id="labN" value="3" min="1" max="16" step="1" />
+        </div>
+
+        <div class="field" id="fieldEps" style="display:none;">
+          <label for="labEps">דיוק מטרה $\varepsilon$</label>
+          <input type="text" id="labEps" value="1e-3" placeholder="1e-3 או 0.001" />
+        </div>
+
+        <div class="field" id="fieldNodes" style="display:none;">
+          <label for="labNodes">צמתים (מופרדים בפסיק)</label>
+          <input type="text" id="labNodes" value="1, 1.5, 2.5" placeholder="1, 1.5, 2.5" />
+        </div>
+
+        <div class="field" id="fieldXStar" style="display:none;">
+          <label for="labXStar">נקודת הערכה $x^*$</label>
+          <input type="text" id="labXStar" value="1.8" placeholder="1.8" />
+        </div>
+
+        <button class="btn" id="solveBtn">חשב והצג שלבים</button>
+      </div>
+
+      <div class="presets">
+        <span class="presets-label">תרגילים מוכנים לבדיקה:</span>
+        <button class="btn-outline" onclick="loadPreset('ex1')">תרגול 6 שאלה 3: sin+cos ב-[0,π]</button>
+        <button class="btn-outline" onclick="loadPreset('ex2')">תרגול 6 עמ' 8: cos(x) ב-[0,4], n=2</button>
+        <button class="btn-outline" onclick="loadPreset('t6q2')">תרגול 6 שאלה 2: e^(9x) ב-[-1,1]</button>
+        <button class="btn-outline" onclick="loadPreset('minln')">שאלה הפוכה: ln(x) ב-[1,3], ε=10⁻³</button>
+        <button class="btn-outline" onclick="loadPreset('ptln')">נקודתי: ln(1.8) ב-{1.5, 2.5, 3}</button>
+      </div>
+
+      <div class="lab-output" id="labOutput">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: PRACTICE QUIZ (4 GRADED QUESTIONS)                -->
+    <!-- ============================================================ -->
+    <section class="card" id="practice">
+      <span class="section-tag">חלק 6 • תרגול עצמי</span>
+      <h2>4 שאלות מדורגות — בדקו את עצמכם!</h2>
+      <p>נסו לפתור קודם על דף בעזרת אלגוריתם 5 השלבים מחלק 3, בחרו תשובה, ופתחו את הפתרון המלא להשוואה.</p>
+
+      <!-- Exercise 1: Basic -->
+      <div class="exercise-card" data-ex="q1">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 1: חסם הדוק באינטרפולציה ריבועית שוות-מרחק</span>
+          <span class="badge badge-green">רמה: בסיסית</span>
+        </div>
+        <p>
+          מקרבים את הפונקציה $f(x) = e^{2x}$ בקטע $[0, 1]$ באמצעות פולינום אינטרפולציה ריבועי ($n=2$, כלומר $3$ צמתים שווי-מרחק הכוללים את קצות הקטע).
+          מהו החסם ההדוק ביותר על השגיאה $|E_2(x)|$ בקטע?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q1')">$\dfrac{e^2}{9\sqrt{3}}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$\dfrac{8e^2}{9\sqrt{3}}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$\dfrac{e^2}{12}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$\dfrac{e^2}{54\sqrt{3}}$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q1"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>
+              <strong>שלב 1:</strong> $N = 3$ צמתים $\implies n = 2$, והצעד הוא $h = \frac{1-0}{2} = \frac{1}{2}$.<br />
+              <strong>שלב 2:</strong> הנגזרת השלישית היא $f^{(3)}(x) = 2^3 e^{2x} = 8e^{2x}$. זו פונקציה עולה, לכן המקסימום ב-$[0,1]$ מתקבל ב-$x=1$: $M_3 = 8e^2$.<br />
+              <strong>שלב 3–4:</strong> מציבים בחסם ההדוק ל-$n=2$ (שכבר כולל את $3!$):
+              $$ |E_2(x)| \le \frac{1}{9\sqrt{3}}\,h^3 M_3 = \frac{1}{9\sqrt{3}}\cdot\left(\frac{1}{2}\right)^3 \cdot 8e^2 = \frac{1}{9\sqrt{3}} \cdot \frac{1}{8} \cdot 8e^2 = \frac{e^2}{9\sqrt{3}} \approx 0.474 $$
+              <em>למה האחרים טעו?</em> $\frac{8e^2}{9\sqrt{3}}$ שכח לחלק ב-$2$ למציאת $h$; $\frac{e^2}{12}$ השתמש בחסם הכללי הלא-הדוק $\frac{1}{12}h^3 M_3$; ו-$\frac{e^2}{54\sqrt{3}}$ חילק שוב ב-$3!=6$ בטעות!
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 2: Medium / Trap -->
+      <div class="exercise-card" data-ex="q2">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 2: מציאת $M_4$ הדוק וזיהוי הצעד $h$ הנכון</span>
+          <span class="badge badge-amber">רמה: בינונית (זהירות ממלכודת!)</span>
+        </div>
+        <p>
+          יהי $P_3(x)$ פולינום האינטרפולציה של $f(x) = \sin(2x) - \cos(2x)$ שהתקבל מ-$4$ צמתים שווי-מרחק בקטע $\left[0, \frac{\pi}{2}\right]$ (כולל הקצוות).
+          מהו החסם ההדוק ביותר לשגיאה $|E_3(x)|$ בקטע זה?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$\dfrac{\pi^4}{1944}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q2')">$\dfrac{\sqrt{2}\,\pi^4}{1944}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$\dfrac{\pi^4}{972}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$\dfrac{\sqrt{2}\,\pi^4}{6144}$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q2"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט והסבר למלכודת</summary>
+          <div class="solution-body">
+            <p>
+              <strong>שלב 1:</strong> $N = 4 \implies n = 3$, ויש $3$ רווחים שווים, לכן $h = \frac{\pi/2}{3} = \frac{\pi}{6}$ (לא $\frac{\pi}{8}$!).<br />
+              <strong>שלב 2 (המלכודת!):</strong> בגזירה $4$ פעמים לפי כלל השרשרת יוצא פקטור $2^4 = 16$:
+              $$ f^{(4)}(x) = 16\big(\sin(2x) - \cos(2x)\big) $$
+              נחפש קיצון פנימי: $f^{(5)}(x) = 32\big(\cos(2x) + \sin(2x)\big) = 0 \implies \tan(2x) = -1 \implies 2x = \frac{3\pi}{4} \implies x = \frac{3\pi}{8} \in \left(0, \frac{\pi}{2}\right)$.
+              נבדוק את הערכים בערך מוחלט:
+              $$ \left|\sin\frac{3\pi}{4} - \cos\frac{3\pi}{4}\right| = \left|\frac{\sqrt{2}}{2} - \left(-\frac{\sqrt{2}}{2}\right)\right| = \sqrt{2}, \quad \text{בקצוות } 0,\frac{\pi}{2}:\; |-1| = 1 $$
+              לכן $M_4 = 16\sqrt{2}$ (לא $16$ מהקצוות, ולא $32$ מאי-שוויון המשולש הגס!).<br />
+              <strong>שלב 3–4:</strong> נציב בחסם ההדוק ל-$n=3$:
+              $$ |E_3(x)| \le \frac{1}{24} h^4 M_4 = \frac{1}{24}\left(\frac{\pi}{6}\right)^4 \cdot 16\sqrt{2} = \frac{16\sqrt{2}\,\pi^4}{24 \cdot 1296} = \frac{\sqrt{2}\,\pi^4}{1944} \approx 0.0709 $$
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 3: Exam Level -->
+      <div class="exercise-card" data-ex="q3">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 3: קביעת צפיפות צמתים מינימלית לדיוק מובטח</span>
+          <span class="badge badge-blue">רמה: מבחן</span>
+        </div>
+        <p>
+          רוצים לקרב את הפונקציה $f(x) = \cos(2x)$ בקטע $[0, 1]$ ע"י אינטרפולציה ליניארית למקוטעין ($n=1$ בכל תת-קטע) על חלוקה ל-$m$ תתי-קטעים שווים ברוחב $h = \frac{1}{m}$,
+          כך שהשגיאה בכל נקודה בקטע לא תעלה על $\varepsilon = 0.01$. מהו המספר המינימלי של תתי-קטעים $m$ (וכמה צמתים נדרשים)?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$7$ תתי-קטעים ($8$ צמתים)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q3')">$8$ תתי-קטעים ($9$ צמתים)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$4$ תתי-קטעים ($5$ צמתים)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$10$ תתי-קטעים ($11$ צמתים)</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q3"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>
+              <strong>שלב 1–2:</strong> בכל תת-קטע ברוחב $h$ מבצעים אינטרפולציה ליניארית ($n=1$). נגזור פעמיים:
+              $$ f'(x) = -2\sin(2x), \qquad f''(x) = -4\cos(2x) $$
+              בנקודה $x = 0 \in [0,1]$ מתקבל $|f''(0)| = 4$, וזה המקסימום האפשרי של $|4\cos(2x)|$, לכן $M_2 = 4$.<br />
+              <strong>שלב 3–4:</strong> החסם ההדוק בכל תת-קטע הוא:
+              $$ |E_1(x)| \le \frac{1}{8} h^2 M_2 = \frac{1}{8} h^2 \cdot 4 = \frac{h^2}{2} $$
+              נדרוש $\frac{h^2}{2} \le 0.01 \implies h^2 \le 0.02$. מכיוון ש-$h = \frac{1}{m}$:
+              $$ \frac{1}{m^2} \le 0.02 \implies m^2 \ge 50 \implies m \ge \sqrt{50} \approx 7.071 $$
+              <strong>שלב 5 (בדיקת שפיות ועיגול):</strong> חייבים לעגל <strong>כלפי מעלה</strong>!
+              עבור $m = 7$ החסם הוא $\frac{1}{98} \approx 0.0102 > 0.01$ (לא עומד בתנאי!), ואילו עבור $m = 8$ החסם הוא $\frac{1}{128} = 0.00781 \le 0.01$.
+              לכן דרושים לפחות <strong>$m = 8$ תתי-קטעים</strong>, כלומר <strong>$m + 1 = 9$ צמתים</strong>.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 4: Exam Challenge -->
+      <div class="exercise-card" data-ex="q4" id="ex-q4">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 4: השוואת חסמי שגיאה — ריווח שווה מול צ'בישב ב-$n=3$</span>
+          <span class="badge badge-violet">רמה: אתגר מבחן</span>
+        </div>
+        <p>
+          עבור $f(x) = e^x$ על הקטע $[-2, 2]$, משווים בין פולינום האינטרפולציה הקובי ($n=3$, כלומר $4$ צמתים) בצמתים שווי-מרחק (כולל הקצוות) לבין זה שב-$4$ צמתי צ'בישב.
+          מהו היחס $\dfrac{\text{Bound}_{\text{Equi}}}{\text{Bound}_{\text{Cheb}}}$ בין שני החסמים ההדוקים, ומהו חסם השגיאה בצמתי צ'בישב?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">יחס $\dfrac{128}{81}$, חסם צ'בישב $\dfrac{e^2}{24}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">יחס $\dfrac{81}{128}$, חסם צ'בישב $\dfrac{e^2}{12}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q4')">יחס $\dfrac{128}{81}$, חסם צ'בישב $\dfrac{e^2}{12}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">יחס $\dfrac{16}{9}$, חסם צ'בישב $\dfrac{e^2}{6}$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q4"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט (כולל פתרון בזק עם כלל הזהב!)</summary>
+          <div class="solution-body">
+            <div class="callout tip" style="margin-top:0;">
+              <div class="callout-title">⚡ פתרון בזק עם <a href="#golden-rule" style="color:#087f5b;">כלל הזהב (חלק 3)</a></div>
+              <div>
+                היחס בין חסם ריווח שווה לחסם צ'בישב תלוי <strong>רק ב-$n$</strong> (כי $\frac{M_4}{4!}$ ו-$L^4$ מצטמצמים)!
+                עבור $n=3$: בריווח שווה $h = \frac{L}{3}$ ולכן $\max|w_{\text{Equi}}| = h^4 = \frac{L^4}{81}$, ובצ'בישב $\max|w_{\text{Cheb}}| = \frac{2 L^4}{4^4} = \frac{L^4}{128}$.
+                לכן מיד:
+                $$ \frac{\text{Bound}_{\text{Equi}}}{\text{Bound}_{\text{Cheb}}} = \frac{L^4/81}{L^4/128} = \frac{128}{81} \approx 1.58 $$
+              </div>
+            </div>
+            <p>
+              <strong>אימות וחישוב מלא:</strong><br />
+              • רוחב הקטע: $L = b - a = 2 - (-2) = 4$.<br />
+              • הנגזרת הרביעית: $f^{(4)}(x) = e^x \implies M_4 = \max_{[-2,2]} e^x = e^2$.<br />
+              • <strong>חסם צ'בישב:</strong>
+              $$ \text{Bound}_{\text{Cheb}} = \frac{2 \cdot (b-a)^4}{4^4} \cdot \frac{M_4}{4!} = \frac{2 \cdot 4^4}{4^4} \cdot \frac{e^2}{24} = \frac{2 e^2}{24} = \frac{e^2}{12} \approx 0.6158 $$
+              • <strong>חסם ריווח שווה</strong> ($h = \frac{4}{3}$):
+              $$ \text{Bound}_{\text{Equi}} = \frac{1}{24} \left(\frac{4}{3}\right)^4 e^2 = \frac{256 e^2}{24 \cdot 81} = \frac{32 e^2}{243} \approx 0.9730 $$
+              • בדיקת היחס: $\dfrac{32 e^2 / 243}{e^2 / 12} = \dfrac{32 \cdot 12}{243} = \dfrac{128}{81}$. מושלם!
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: PITFALLS & EXAM CHECKLIST                         -->
+    <!-- ============================================================ -->
+    <section class="card" id="pitfalls">
+      <span class="section-tag">חלק 7 • לפני שנכנסים למבחן</span>
+      <h2>5 הטעויות הנפוצות ביותר וצ'ק-ליסט של 30 שניות</h2>
+
+      <div class="checklist">
+        <div class="check-card">
+          <h4>🚫 1. בלבול בין מספר הצמתים $N$ למעלה $n$ ולצעד $h$</h4>
+          <p>
+            ל-$4$ צמתים יש מעלה $n = 3$, נגזרת רביעית ($n+1=4$), עצרת $4!$, אבל <strong>רק $3$ מרווחים</strong> — ולכן $h = \frac{b-a}{3}$ ולא $\frac{b-a}{4}$!
+            ובשאלות "כמה צמתים דרושים?" אל תשכחו לענות $N = n + 1$ ולא $n$.
+          </p>
+        </div>
+
+        <div class="check-card">
+          <h4>🚫 2. חלוקה כפולה (או שכחה) של העצרת $(n+1)!$</h4>
+          <p>
+            הקבועים $\frac{1}{8}$, $\frac{1}{9\sqrt{3}}$, $\frac{1}{24}$ ו-$\frac{1}{4(n+1)}$ <strong>כבר כוללים</strong> את $(n+1)!$ בתוכם — אל תחלקו שוב!
+            לעומת זאת, בצמתי צ'בישב $\frac{2(b-a)^{n+1}}{4^{n+1}}$ ובחסם נקודתי $|w(x^*)|$ <strong>חובה</strong> לחלק ב-$(n+1)!$.
+          </p>
+        </div>
+
+        <div class="check-card">
+          <h4>🚫 3. קיצור דרך מסוכן במציאת $M_{n+1}$</h4>
+          <p>
+            אל תבדקו רק את הקצוות ואל תשתמשו באי-שוויון המשולש הגס ($|\sin x + \cos x| \le 2$ במקום $\sqrt{2}$).
+            תמיד בדקו נקודות קיצון פנימיות ($f^{(n+2)}(x) = 0$) לצד הקצוות $a, b$, והיזהרו לא לשכוח חזקות מכלל השרשרת (כמו $2^4 = 16$ ב-$\sin(2x)$).
+          </p>
+        </div>
+
+        <div class="check-card">
+          <h4>🚫 4. הנחה ש"יותר צמתים תמיד מקטינים את השגיאה"</h4>
+          <p>
+            בריווח שווה, הוספת צמתים עלולה להגדיל את החסם (כמו ב-$e^{9x}$ מ-$n=1$ ל-$n=2$) ואפילו לגרום להתבדרות מוחלטת (תופעת רונגה)!
+            הפתרון האמיתי הוא <strong>צמתי צ'בישב</strong> או <strong>הקטנת הצעד $h$</strong> (אינטרפולציה למקוטעין).
+          </p>
+        </div>
+
+        <div class="check-card">
+          <h4>✅ 5. צ'ק-ליסט השפיות של 30 שניות</h4>
+          <p>
+            לפני שמסמנים תשובה: (א) סדר הנגזרת = חזקת $h$ או $(b-a)$ = $n+1$? (ב) לפולינום ממעלה $\le n$ יוצא $0$? (ג) חסם צ'בישב קטן ממש מחסם ריווח שווה? (ד) בשאלת $N$ או $m$ מינימלי — עיגלתם <strong>כלפי מעלה</strong>?
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    נוצר כמדריך לימוד אינטראקטיבי לקורס מבוא לאנליזה נומרית (תרגול 6 — אינטרפולציה) • ניתן להדפיס או לשמור כ-PDF ישירות מהדפדפן
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. Scroll progress & active nav highlight
+    // ============================================================
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+
+      const sections = document.querySelectorAll('section.card[id]');
+      const links = document.querySelectorAll('#navLinks a');
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 130) current = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // ============================================================
+    // 2. Tabs & Practice Quiz
+    // ============================================================
+    function openTab(evt, tabId) {
+      const card = evt.currentTarget.closest('section.card') || document;
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      card.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      evt.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function checkQuiz(btn, isCorrect, qid) {
+      const card = document.querySelector(`[data-ex="${qid}"]`);
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('fb-' + qid);
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.style.color = '#087f5b';
+        fb.textContent = '✅ מצוין! תשובה נכונה לגמרי.';
+      } else {
+        btn.classList.add('wrong');
+        fb.style.color = '#e03131';
+        fb.textContent = '❌ לא בדיוק — בדקו שוב או פתחו את הפתרון המפורט למטה.';
+      }
+    }
+
+    // ============================================================
+    // 3. KaTeX Helper & Math Utilities
+    // ============================================================
+    function renderLatexInside(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function factorial(m) {
+      let res = 1;
+      for (let i = 2; i <= m; i++) res *= i;
+      return res;
+    }
+
+    function equiNodes(a, b, n) {
+      const nodes = [];
+      for (let i = 0; i <= n; i++) {
+        nodes.push(a + (i * (b - a)) / n);
+      }
+      return nodes;
+    }
+
+    function chebNodes(a, b, n) {
+      const N = n + 1;
+      const nodes = [];
+      for (let i = 0; i < N; i++) {
+        const ci = -Math.cos(((2 * i + 1) * Math.PI) / (2 * N));
+        nodes.push(0.5 * ((b - a) * ci + (a + b)));
+      }
+      return nodes;
+    }
+
+    function barycentricWeights(xs) {
+      const m = xs.length;
+      const w = new Array(m).fill(1);
+      for (let i = 0; i < m; i++) {
+        let prod = 1;
+        for (let j = 0; j < m; j++) {
+          if (i !== j) prod *= (xs[i] - xs[j]);
+        }
+        w[i] = 1 / prod;
+      }
+      return w;
+    }
+
+    function evalInterp(xs, ys, weights, x) {
+      let num = 0;
+      let den = 0;
+      for (let i = 0; i < xs.length; i++) {
+        const diff = x - xs[i];
+        if (Math.abs(diff) < 1e-12) return ys[i];
+        const term = weights[i] / diff;
+        num += term * ys[i];
+        den += term;
+      }
+      return num / den;
+    }
+
+    function evalOmegaAbs(xs, x) {
+      let prod = 1;
+      for (let i = 0; i < xs.length; i++) prod *= (x - xs[i]);
+      return Math.abs(prod);
+    }
+
+    function maxOmegaEqui(a, b, n) {
+      const h = (b - a) / n;
+      if (n === 1) return (h * h) / 4;
+      if (n === 2) return (2 / (3 * Math.sqrt(3))) * Math.pow(h, 3);
+      if (n === 3) return Math.pow(h, 4);
+      const xs = equiNodes(a, b, n);
+      // Maximum occurs in outermost subinterval [a, a+h]; sample & golden-section refine
+      let bestX = a + 0.5 * h;
+      let bestVal = 0;
+      const samples = 400;
+      for (let k = 0; k <= samples; k++) {
+        const x = a + (k / samples) * h;
+        const v = evalOmegaAbs(xs, x);
+        if (v > bestVal) { bestVal = v; bestX = x; }
+      }
+      let lo = Math.max(a, bestX - h / samples);
+      let hi = Math.min(a + h, bestX + h / samples);
+      const phi = (Math.sqrt(5) - 1) / 2;
+      for (let iter = 0; iter < 40; iter++) {
+        const x1 = hi - phi * (hi - lo);
+        const x2 = lo + phi * (hi - lo);
+        if (evalOmegaAbs(xs, x1) < evalOmegaAbs(xs, x2)) lo = x1;
+        else hi = x2;
+      }
+      return evalOmegaAbs(xs, 0.5 * (lo + hi));
+    }
+
+    function maxOmegaCheb(a, b, n) {
+      return (2 * Math.pow(b - a, n + 1)) / Math.pow(4, n + 1);
+    }
+
+    function fmtNum(v) {
+      if (!isFinite(v)) return '∞';
+      const av = Math.abs(v);
+      if (av === 0) return '0';
+      if (av >= 1e5 || av < 1e-3) return v.toExponential(3);
+      return Number(v.toPrecision(5)).toString();
+    }
+
+    // ============================================================
+    // 4. Interactive Visualization Canvas (Section 1)
+    // ============================================================
+    const canvas = document.getElementById('vizCanvas');
+    const ctx = canvas.getContext('2d');
+    const paramSlider = document.getElementById('paramSlider');
+
+    const VIZ_FUNCS = {
+      runge: {
+        name: 'f(x) = 1 / (1 + 25x²)',
+        a: -1, b: 1,
+        fn: x => 1 / (1 + 25 * x * x),
+        yMin: -0.45, yMax: 1.25
+      },
+      cos04: {
+        name: 'f(x) = cos(x)',
+        a: 0, b: 4,
+        fn: x => Math.cos(x),
+        yMin: -1.4, yMax: 1.4
+      },
+      exp: {
+        name: 'f(x) = eˣ',
+        a: -1, b: 1,
+        fn: x => Math.exp(x),
+        yMin: 0, yMax: 3.1
+      }
+    };
+
+    let vizState = { n: 8, funcKey: 'runge', view: 'interp' };
+
+    function setVizParam(val) {
+      paramSlider.value = val;
+      vizState.n = parseInt(val, 10);
+      drawViz();
+    }
+
+    function setVizFunc(key, btn) {
+      vizState.funcKey = key;
+      document.querySelectorAll('#vizFuncBtns .btn-outline').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      drawViz();
+    }
+
+    function setVizView(view, btn) {
+      vizState.view = view;
+      document.querySelectorAll('#vizViewBtns .btn-outline').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      drawViz();
+    }
+
+    function drawViz() {
+      const n = vizState.n;
+      const cfg = VIZ_FUNCS[vizState.funcKey];
+      const { a, b, fn } = cfg;
+      document.getElementById('paramValLabel').textContent = `n=${n} (N=${n + 1})`;
+
+      const xsE = equiNodes(a, b, n);
+      const ysE = xsE.map(fn);
+      const wE = barycentricWeights(xsE);
+
+      const xsC = chebNodes(a, b, n);
+      const ysC = xsC.map(fn);
+      const wC = barycentricWeights(xsC);
+
+      const samples = 420;
+      const gridX = [];
+      const fVals = [];
+      const pEVals = [];
+      const pCVals = [];
+      const omEVals = [];
+      const omCVals = [];
+
+      let maxErrE = 0;
+      let maxErrC = 0;
+      let maxOmE = 0;
+      let maxOmC = 0;
+
+      for (let i = 0; i <= samples; i++) {
+        const x = a + (i / samples) * (b - a);
+        const fv = fn(x);
+        const pe = evalInterp(xsE, ysE, wE, x);
+        const pc = evalInterp(xsC, ysC, wC, x);
+        const oe = evalOmegaAbs(xsE, x);
+        const oc = evalOmegaAbs(xsC, x);
+
+        gridX.push(x);
+        fVals.push(fv);
+        pEVals.push(pe);
+        pCVals.push(pc);
+        omEVals.push(oe);
+        omCVals.push(oc);
+
+        maxErrE = Math.max(maxErrE, Math.abs(fv - pe));
+        maxErrC = Math.max(maxErrC, Math.abs(fv - pc));
+        maxOmE = Math.max(maxOmE, oe);
+        maxOmC = Math.max(maxOmC, oc);
+      }
+
+      const exactOmE = maxOmegaEqui(a, b, n);
+      const exactOmC = maxOmegaCheb(a, b, n);
+      const omRatio = exactOmE / exactOmC;
+      const errRatio = maxErrC > 1e-15 ? (maxErrE / maxErrC) : 1;
+
+      // Update live metrics
+      document.getElementById('metricExact').textContent = `×${fmtNum(omRatio)} לטובת צ'בישב`;
+      document.getElementById('metricExactSub').textContent =
+        `max|w_Equi|=${fmtNum(exactOmE)}  |  max|w_Cheb|=${fmtNum(exactOmC)}`;
+      document.getElementById('metricA').textContent = `h = ${fmtNum((b - a) / n)}`;
+      document.getElementById('metricAErr').textContent = fmtNum(maxErrE);
+      document.getElementById('metricB').textContent = errRatio >= 1.05 ? `קטנה פי ${fmtNum(errRatio)}` : 'אופטימלי';
+      document.getElementById('metricBErr').textContent = fmtNum(maxErrC);
+
+      // Canvas setup (HiDPI crispness)
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#fcfdff';
+      ctx.fillRect(0, 0, W, H);
+
+      const pad = { l: 54, r: 22, t: 36, b: 36 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      let yMin, yMax;
+      if (vizState.view === 'interp') {
+        yMin = cfg.yMin;
+        yMax = cfg.yMax;
+      } else {
+        yMin = 0;
+        yMax = Math.max(exactOmE, exactOmC) * 1.15;
+        if (yMax <= 0) yMax = 1;
+      }
+
+      const toX = x => pad.l + ((x - a) / (b - a)) * plotW;
+      const toY = y => pad.t + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+      // Grid lines
+      ctx.strokeStyle = '#e7edf8';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const yv = yMin + (i / 4) * (yMax - yMin);
+        const py = toY(yv);
+        ctx.beginPath();
+        ctx.moveTo(pad.l, py);
+        ctx.lineTo(W - pad.r, py);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(fmtNum(yv), pad.l - 7, py + 4);
+      }
+
+      for (let i = 0; i <= 4; i++) {
+        const xv = a + (i / 4) * (b - a);
+        const px = toX(xv);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.t);
+        ctx.lineTo(px, H - pad.b);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(fmtNum(xv), px, H - pad.b + 16);
+      }
+
+      // Zero axis if visible
+      if (yMin <= 0 && yMax >= 0) {
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, toY(0));
+        ctx.lineTo(W - pad.r, toY(0));
+        ctx.stroke();
+      }
+
+      // Clip inside plot area so Runge blow-up stays clean
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.l, pad.t, plotW, plotH);
+      ctx.clip();
+
+      function plotCurve(vals, color, width, dash = []) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (let i = 0; i < gridX.length; i++) {
+          const px = toX(gridX[i]);
+          const py = toY(vals[i]);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (vizState.view === 'interp') {
+        // Plot f(x), Equi, Cheb
+        plotCurve(fVals, '#172033', 2.6);
+        plotCurve(pEVals, '#e03131', 2.0, [6, 4]);
+        plotCurve(pCVals, '#0ca678', 2.2);
+
+        // Draw nodes
+        for (let i = 0; i < xsE.length; i++) {
+          ctx.fillStyle = '#e03131';
+          ctx.beginPath();
+          ctx.arc(toX(xsE[i]), toY(ysE[i]), 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (let i = 0; i < xsC.length; i++) {
+          ctx.fillStyle = '#0ca678';
+          ctx.beginPath();
+          ctx.arc(toX(xsC[i]), toY(ysC[i]), 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Plot |w_Equi(x)| and |w_Cheb(x)| + Chebyshev horizontal ceiling
+        plotCurve(omEVals, '#e03131', 2.1);
+        plotCurve(omCVals, '#0ca678', 2.3);
+
+        // Chebyshev equioscillation horizontal reference line
+        ctx.strokeStyle = 'rgba(12, 166, 120, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pad.l, toY(exactOmC));
+        ctx.lineTo(W - pad.r, toY(exactOmC));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+
+      // Plot border
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(pad.l, pad.t, plotW, plotH);
+
+      // Legend header
+      ctx.font = '600 12px Heebo, sans-serif';
+      ctx.textAlign = 'left';
+      if (vizState.view === 'interp') {
+        ctx.fillStyle = '#172033';
+        ctx.fillText(`━ ${cfg.name}`, pad.l + 4, 22);
+        ctx.fillStyle = '#e03131';
+        ctx.fillText('╌ ריווח שווה', pad.l + 175, 22);
+        ctx.fillStyle = '#0ca678';
+        ctx.fillText('━ צמתי צ\'בישב', pad.l + 275, 22);
+      } else {
+        ctx.fillStyle = '#e03131';
+        ctx.fillText(`━ |w_Equi(x)| (שיאים בקצוות)`, pad.l + 4, 22);
+        ctx.fillStyle = '#0ca678';
+        ctx.fillText(`━ |w_Cheb(x)| (שיאים אחידים = ${fmtNum(exactOmC)})`, pad.l + 215, 22);
+      }
+    }
+
+    paramSlider.addEventListener('input', e => {
+      vizState.n = parseInt(e.target.value, 10);
+      drawViz();
+    });
+
+    // ============================================================
+    // 5. Interactive Solver Lab (Section 5)
+    // ============================================================
+    function parseMathExpr(str) {
+      const s = String(str).trim().toLowerCase().replace(/\s+/g, '');
+      if (!s) return NaN;
+      // Support simple safe expressions involving pi and e, e.g. pi, pi/2, 2*pi, -pi/4
+      if (!/^[0-9+\-*/().eEpi]+$/.test(s)) return NaN;
+      const replaced = s.replace(/pi/g, `(${Math.PI})`);
+      try {
+        const val = Function(`"use strict"; return (${replaced});`)();
+        return typeof val === 'number' && isFinite(val) ? val : NaN;
+      } catch {
+        return NaN;
+      }
+    }
+
+    // Exact analytical supremum M_m = sup_{x in [a,b]} |f^(m)(x)|
+    function computeDerivativeBound(funcKey, k, m, a, b) {
+      if (funcKey === 'custom') {
+        if (!isFinite(k) || k < 0) return { error: 'במצב M מותאם אישית יש להזין מספר אי-שלילי.' };
+        return {
+          M: k,
+          derivTex: `\\sup_{x\\in[a,b]} |f^{(${m})}(x)| = ${fmtNum(k)}`,
+          where: 'נתון ישירות מהמשתמש',
+          evalFn: null
+        };
+      }
+
+      if (funcKey === 'exp') {
+        const coef = Math.pow(Math.abs(k), m);
+        const vA = coef * Math.exp(k * a);
+        const vB = coef * Math.exp(k * b);
+        const M = Math.max(vA, vB);
+        const at = vB >= vA ? b : a;
+        return {
+          M,
+          derivTex: `f^{(${m})}(x) = ${k === 1 ? '' : `${k}^{${m}}`} e^{${k === 1 ? '' : k}x}`,
+          where: `בקצה x = ${fmtNum(at)} (פונקציה מונוטונית)`,
+          evalFn: x => Math.exp(k * x)
+        };
+      }
+
+      if (funcKey === 'sincos') {
+        // sin(x)+cos(x) = sqrt(2)*sin(x + pi/4); m-th deriv = sqrt(2)*sin(x + pi/4 + m*pi/2)
+        const phase = Math.PI / 4 + (m * Math.PI) / 2;
+        const valAt = x => Math.abs(Math.SQRT2 * Math.sin(x + phase));
+        let bestX = a;
+        let M = valAt(a);
+        if (valAt(b) > M) { M = valAt(b); bestX = b; }
+        // Critical points: x + phase = pi/2 + j*pi => x = pi/2 - phase + j*pi
+        const base = Math.PI / 2 - phase;
+        const jMin = Math.ceil((a - base) / Math.PI);
+        const jMax = Math.floor((b - base) / Math.PI);
+        for (let j = jMin; j <= jMax; j++) {
+          const xc = base + j * Math.PI;
+          if (xc >= a - 1e-12 && xc <= b + 1e-12) {
+            const v = valAt(xc);
+            if (v > M) { M = v; bestX = xc; }
+          }
+        }
+        const rem = m % 4;
+        const forms = ['\\sin(x)+\\cos(x)', '\\cos(x)-\\sin(x)', '-\\sin(x)-\\cos(x)', '\\sin(x)-\\cos(x)'];
+        return {
+          M,
+          derivTex: `f^{(${m})}(x) = ${forms[rem]}`,
+          where: `בנקודה x ≈ ${fmtNum(bestX)}`,
+          evalFn: x => Math.sin(x) + Math.cos(x)
+        };
+      }
+
+      if (funcKey === 'sin' || funcKey === 'cos') {
+        if (k === 0) {
+          return {
+            M: 0,
+            derivTex: `f^{(${m})}(x) = 0`,
+            where: 'פונקציה קבועה',
+            evalFn: () => (funcKey === 'cos' ? 1 : 0)
+          };
+        }
+        const ak = Math.abs(k);
+        const coef = Math.pow(ak, m);
+        const phase = (funcKey === 'sin' ? 0 : Math.PI / 2) + (m * Math.PI) / 2;
+        const valAt = x => coef * Math.abs(Math.sin(k * x + phase));
+        let bestX = a;
+        let M = valAt(a);
+        if (valAt(b) > M) { M = valAt(b); bestX = b; }
+        // sin(k*x + phase) = +-1 when k*x + phase = pi/2 + j*pi
+        const t1 = (k * a + phase - Math.PI / 2) / Math.PI;
+        const t2 = (k * b + phase - Math.PI / 2) / Math.PI;
+        const jMin = Math.ceil(Math.min(t1, t2));
+        const jMax = Math.floor(Math.max(t1, t2));
+        for (let j = jMin; j <= jMax; j++) {
+          const xc = (Math.PI / 2 + j * Math.PI - phase) / k;
+          if (xc >= a - 1e-12 && xc <= b + 1e-12) {
+            const v = valAt(xc);
+            if (v > M) { M = v; bestX = xc; }
+          }
+        }
+        const rem = m % 4;
+        const sinForms = ['\\sin', '\\cos', '-\\sin', '-\\cos'];
+        const cosForms = ['\\cos', '-\\sin', '-\\cos', '\\sin'];
+        const fnTex = funcKey === 'sin' ? sinForms[rem] : cosForms[rem];
+        return {
+          M,
+          derivTex: `f^{(${m})}(x) = ${k === 1 ? '' : `${k}^{${m}}`}${fnTex}(${k === 1 ? '' : k}x)`,
+          where: `בנקודה x ≈ ${fmtNum(bestX)}`,
+          evalFn: x => (funcKey === 'sin' ? Math.sin(k * x) : Math.cos(k * x))
+        };
+      }
+
+      if (funcKey === 'ln') {
+        if (a <= 0) return { error: 'עבור f(x) = ln(x) הקטע [a,b] חייב לקיים a > 0 (תחום הגדרה).' };
+        const M = factorial(m - 1) / Math.pow(a, m);
+        return {
+          M,
+          derivTex: `\\left|f^{(${m})}(x)\\right| = \\frac{${m - 1}!}{x^{${m}}}`,
+          where: `בקצה השמאלי x = ${fmtNum(a)} (הקרוב ביותר ל-0)`,
+          evalFn: x => Math.log(x)
+        };
+      }
+
+      if (funcKey === 'inv') {
+        if (a <= 0 && b >= 0) return { error: 'עבור f(x) = 1/x הקטע [a,b] אינו יכול להכיל את x = 0.' };
+        const closest = Math.abs(a) <= Math.abs(b) ? a : b;
+        const M = factorial(m) / Math.pow(Math.abs(closest), m + 1);
+        return {
+          M,
+          derivTex: `\\left|f^{(${m})}(x)\\right| = \\frac{${m}!}{|x|^{${m + 1}}}`,
+          where: `בקצה x = ${fmtNum(closest)} (הקרוב ביותר ל-0)`,
+          evalFn: x => 1 / x
+        };
+      }
+
+      return { error: 'פונקציה לא מזוהה.' };
+    }
+
+    function updateLabVisibility() {
+      const mode = document.getElementById('labMode').value;
+      const fn = document.getElementById('labFunc').value;
+      const needsK = (fn === 'exp' || fn === 'sin' || fn === 'cos' || fn === 'custom');
+
+      document.getElementById('fieldK').style.display = needsK ? '' : 'none';
+      document.getElementById('fieldA').style.display = (mode === 'point') ? 'none' : '';
+      document.getElementById('fieldB').style.display = (mode === 'point') ? 'none' : '';
+      document.getElementById('fieldN').style.display = (mode === 'bound') ? '' : 'none';
+      document.getElementById('fieldEps').style.display = (mode === 'min_n') ? '' : 'none';
+      document.getElementById('fieldNodes').style.display = (mode === 'point') ? '' : 'none';
+      document.getElementById('fieldXStar').style.display = (mode === 'point') ? '' : 'none';
+
+      const kLabel = document.querySelector('label[for="labK"]');
+      kLabel.innerHTML = fn === 'custom' ? 'ערך $M_{n+1}$ נתון' : 'פרמטר $k$';
+      renderLatexInside(kLabel);
+    }
+
+    function runSolver() {
+      const out = document.getElementById('labOutput');
+      const mode = document.getElementById('labMode').value;
+      const funcKey = document.getElementById('labFunc').value;
+      const kVal = parseFloat(document.getElementById('labK').value);
+
+      if (mode === 'bound') {
+        const a = parseMathExpr(document.getElementById('labA').value);
+        const b = parseMathExpr(document.getElementById('labB').value);
+        const n = parseInt(document.getElementById('labN').value, 10);
+
+        if (!isFinite(a) || !isFinite(b) || a >= b) {
+          out.innerHTML = `<div class="callout danger"><div class="callout-title">⚠️ קלט קטע לא תקין</div><div>ודאו ש-$a$ ו-$b$ הם מספרים (אפשר גם <code>pi</code> או <code>pi/2</code>) ושמתקיים $a < b$.</div></div>`;
+          renderLatexInside(out);
+          return;
+        }
+        if (!Number.isInteger(n) || n < 1 || n > 16) {
+          out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ מעלת פולינום מחוץ לטווח</div><div>הזינו מעלה שלמה $1 \\le n \\le 16$.</div></div>`;
+          renderLatexInside(out);
+          return;
+        }
+
+        const m = n + 1;
+        const dInfo = computeDerivativeBound(funcKey, kVal, m, a, b);
+        if (dInfo.error) {
+          out.innerHTML = `<div class="callout danger"><div class="callout-title">⚠️ שגיאת תחום הגדרה</div><div>${dInfo.error}</div></div>`;
+          renderLatexInside(out);
+          return;
+        }
+
+        const L = b - a;
+        const h = L / n;
+        const factM = factorial(m);
+        const M = dInfo.M;
+
+        const omE = maxOmegaEqui(a, b, n);
+        const omC = maxOmegaCheb(a, b, n);
+        const boundEquiExact = (M / factM) * omE;
+        const boundEquiStd = (M / (4 * m)) * Math.pow(h, m);
+        const boundCheb = (M / factM) * omC;
+        const ratio = omE / omC;
+
+        // Actual max errors if evalFn exists
+        let actualEqui = null;
+        let actualCheb = null;
+        if (dInfo.evalFn) {
+          const xsE = equiNodes(a, b, n);
+          const ysE = xsE.map(dInfo.evalFn);
+          const wE = barycentricWeights(xsE);
+          const xsC = chebNodes(a, b, n);
+          const ysC = xsC.map(dInfo.evalFn);
+          const wC = barycentricWeights(xsC);
+          actualEqui = 0;
+          actualCheb = 0;
+          for (let i = 0; i <= 600; i++) {
+            const x = a + (i / 600) * L;
+            const fv = dInfo.evalFn(x);
+            actualEqui = Math.max(actualEqui, Math.abs(fv - evalInterp(xsE, ysE, wE, x)));
+            actualCheb = Math.max(actualCheb, Math.abs(fv - evalInterp(xsC, ysC, wC, x)));
+          }
+        }
+
+        const chebList = chebNodes(a, b, n).map(v => fmtNum(v)).join(', ');
+        const equiFormulaTex =
+          n === 1 ? `\\frac{1}{8} h^2 M_2` :
+          n === 2 ? `\\frac{1}{9\\sqrt{3}} h^3 M_3` :
+          n === 3 ? `\\frac{1}{24} h^4 M_4` :
+          `\\frac{M_{${m}}}{${m}!} \\max|w_{\\text{Equi}}(x)|`;
+
+        out.innerHTML = `
+          <div class="badge-row">
+            <span class="badge badge-blue">מעלה n = ${n} (צמתים N = ${m})</span>
+            <span class="badge badge-violet">צעד h = ${fmtNum(h)}</span>
+            <span class="badge badge-green">צ'בישב קטן פי ${fmtNum(ratio)}</span>
+          </div>
+
+          <p><strong>שלב 1 — חסם הנגזרת ה-${m}:</strong> $${dInfo.derivTex}$ $\\implies$ $M_{${m}} = ${fmtNum(M)}$ (${dInfo.where}).</p>
+
+          <div class="formula-box success">
+            $$ |E_{${n}}^{\\text{Equi}}(x)| \\le ${equiFormulaTex} \\approx ${fmtNum(boundEquiExact)} \\qquad \\Big| \\qquad |E_{${n}}^{\\text{Cheb}}(x)| \\le \\frac{2(${fmtNum(L)})^{${m}}}{4^{${m}} \\cdot ${m}!} M_{${m}} \\approx ${fmtNum(boundCheb)} $$
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>שיטת פיזור</th>
+                  <th>מקסימום $|w(x)|$</th>
+                  <th>חסם שגיאה הדוק</th>
+                  <th>${actualEqui !== null ? 'שגיאה מירבית בפועל' : 'הערה'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>ריווח שווה ($h=${fmtNum(h)}$)</td>
+                  <td><span class="mono">${fmtNum(omE)}</span></td>
+                  <td><strong><span class="mono">${fmtNum(boundEquiExact)}</span></strong></td>
+                  <td>${actualEqui !== null ? `<span class="mono">${fmtNum(actualEqui)}</span>` : `חסם כללי $\\frac{M}{4(n+1)}h^{n+1} = ${fmtNum(boundEquiStd)}$`}</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td>צמתי צ'בישב (אופטימלי)</td>
+                  <td><span class="mono">${fmtNum(omC)}</span></td>
+                  <td><strong><span class="mono">${fmtNum(boundCheb)}</span></strong></td>
+                  <td>${actualCheb !== null ? `<span class="mono">${fmtNum(actualCheb)}</span>` : 'החסם הקטן ביותר האפשרי'}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted-note">
+            <strong>צמתי צ'בישב ב-$[${fmtNum(a)}, ${fmtNum(b)}]$:</strong> <span class="mono">[${chebList}]</span>
+            ${n >= 2 ? `<br /><strong>להשוואה:</strong> החסם הסטנדרטי הלא-הדוק לריווח שווה $\\frac{M_{${m}}}{4(${m})}h^{${m}}$ נותן <span class="mono">${fmtNum(boundEquiStd)}</span>.` : ''}
+          </p>
+        `;
+        renderLatexInside(out);
+        return;
+      }
+
+      if (mode === 'min_n') {
+        const a = parseMathExpr(document.getElementById('labA').value);
+        const b = parseMathExpr(document.getElementById('labB').value);
+        const eps = parseFloat(document.getElementById('labEps').value);
+
+        if (!isFinite(a) || !isFinite(b) || a >= b) {
+          out.innerHTML = `<div class="callout danger"><div class="callout-title">⚠️ קלט קטע לא תקין</div><div>הזינו $a < b$ תקינים.</div></div>`;
+          renderLatexInside(out);
+          return;
+        }
+        if (!isFinite(eps) || eps <= 0) {
+          out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ דיוק מטרה לא תקין</div><div>הזינו ערך $\\varepsilon > 0$ (למשל <code>1e-3</code> או <code>0.001</code>).</div></div>`;
+          renderLatexInside(out);
+          return;
+        }
+        if (funcKey === 'custom') {
+          out.innerHTML = `<div class="callout warn"><div class="callout-title">ℹ️ בחרו פונקציה אנליטית</div><div>במצב מציאת $N$ מינימלי, $M_{n+1}$ משתנה עם $n$, לכן בחרו פונקציה מהרשימה ($e^{kx}, \\cos, \\sin, \\ln, 1/x$).</div></div>`;
+          renderLatexInside(out);
+          return;
+        }
+
+        const rows = [];
+        let firstCheb = null;
+        let firstEqui = null;
+
+        for (let n = 1; n <= 16; n++) {
+          const m = n + 1;
+          const dInfo = computeDerivativeBound(funcKey, kVal, m, a, b);
+          if (dInfo.error) {
+            out.innerHTML = `<div class="callout danger"><div class="callout-title">⚠️ שגיאת תחום הגדרה</div><div>${dInfo.error}</div></div>`;
+            renderLatexInside(out);
+            return;
+          }
+          const factM = factorial(m);
+          const bEqui = (dInfo.M / factM) * maxOmegaEqui(a, b, n);
+          const bCheb = (dInfo.M / factM) * maxOmegaCheb(a, b, n);
+
+          const passC = bCheb <= eps;
+          const passE = bEqui <= eps;
+          if (passC && firstCheb === null) firstCheb = n;
+          if (passE && firstEqui === null) firstEqui = n;
+
+          rows.push({ n, N: m, M: dInfo.M, bEqui, bCheb, passC, passE });
+          if (firstCheb !== null && firstEqui !== null && n >= Math.max(firstCheb, firstEqui) + 1) break;
+        }
+
+        const summaryTex = firstCheb !== null
+          ? `\\text{Chebyshev: } N_{\\min} = ${firstCheb + 1}\\;(n=${firstCheb}) \\qquad \\Big| \\qquad \\text{Equidistant: } ${firstEqui !== null ? `N_{\\min} = ${firstEqui + 1}\\;(n=${firstEqui})` : `N > 17`}`
+          : `\\text{לא הושג דיוק } \\varepsilon = ${fmtNum(eps)} \\text{ עד } n = 16 \\text{ (שקלו חלוקת הקטע!)}`;
+
+        const tableRows = rows.map(r => {
+          const hl = (r.n === firstCheb) ? ' class="row-highlight"' : '';
+          return `<tr${hl}>
+            <td>${r.n}</td>
+            <td><strong>${r.N}</strong></td>
+            <td><span class="mono">${fmtNum(r.M)}</span></td>
+            <td><span class="mono" style="color:${r.passE ? '#087f5b' : '#52607a'}; font-weight:${r.passE ? '700' : '400'}">${fmtNum(r.bEqui)}</span> ${r.passE ? '✅' : ''}</td>
+            <td><span class="mono" style="color:${r.passC ? '#087f5b' : '#52607a'}; font-weight:${r.passC ? '700' : '400'}">${fmtNum(r.bCheb)}</span> ${r.passC ? '✅' : ''}</td>
+          </tr>`;
+        }).join('');
+
+        out.innerHTML = `
+          <div class="badge-row">
+            <span class="badge badge-blue">דיוק מטרה ε = ${fmtNum(eps)}</span>
+            <span class="badge badge-green">${firstCheb !== null ? `צ'בישב: N = ${firstCheb + 1} צמתים` : 'צ\'בישב: נדרש N > 17'}</span>
+            <span class="badge badge-amber">${firstEqui !== null ? `ריווח שווה: N = ${firstEqui + 1} צמתים` : 'ריווח שווה: נדרש N > 17'}</span>
+          </div>
+          <div class="formula-box success">$$ ${summaryTex} $$</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>מעלה $n$</th>
+                  <th>צמתים $N=n+1$</th>
+                  <th>$M_{n+1}$</th>
+                  <th>חסם ריווח שווה</th>
+                  <th>חסם צ'בישב</th>
+                </tr>
+              </thead>
+              <tbody>${tableRows}</tbody>
+            </table>
+          </div>
+        `;
+        renderLatexInside(out);
+        return;
+      }
+
+      // Mode: point evaluation with arbitrary nodes
+      const rawNodes = document.getElementById('labNodes').value.split(',').map(parseMathExpr);
+      const xStar = parseMathExpr(document.getElementById('labXStar').value);
+
+      if (rawNodes.length < 2 || rawNodes.some(v => !isFinite(v))) {
+        out.innerHTML = `<div class="callout danger"><div class="callout-title">⚠️ רשימת צמתים לא תקינה</div><div>הזינו לפחות 2 צמתים מספריים מופרדים בפסיק (למשל <code>1, 1.5, 2.5</code>).</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+      // Check distinctness
+      const sorted = [...rawNodes].sort((u, v) => u - v);
+      for (let i = 1; i < sorted.length; i++) {
+        if (Math.abs(sorted[i] - sorted[i - 1]) < 1e-12) {
+          out.innerHTML = `<div class="callout danger"><div class="callout-title">⚠️ צמתים כפולים</div><div>כל צמתי האינטרפולציה חייבים להיות שונים זה מזה.</div></div>`;
+          renderLatexInside(out);
+          return;
+        }
+      }
+      if (!isFinite(xStar)) {
+        out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ נקודת הערכה לא תקינה</div><div>הזינו ערך מספרי תקין עבור $x^*$.</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+
+      const N = rawNodes.length;
+      const n = N - 1;
+      const aMin = Math.min(xStar, ...rawNodes);
+      const bMax = Math.max(xStar, ...rawNodes);
+
+      const dInfo = computeDerivativeBound(funcKey, kVal, N, aMin, bMax);
+      if (dInfo.error) {
+        out.innerHTML = `<div class="callout danger"><div class="callout-title">⚠️ שגיאת תחום הגדרה</div><div>${dInfo.error}</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+
+      const wStar = evalOmegaAbs(rawNodes, xStar);
+      const factN = factorial(N);
+      const boundPt = (dInfo.M / factN) * wStar;
+
+      let actualPt = null;
+      if (dInfo.evalFn) {
+        const ys = rawNodes.map(dInfo.evalFn);
+        const wts = barycentricWeights(rawNodes);
+        actualPt = Math.abs(dInfo.evalFn(xStar) - evalInterp(rawNodes, ys, wts, xStar));
+      }
+
+      const factorRows = rawNodes.map((xi, idx) => `
+        <tr>
+          <td>$x_${idx} = ${fmtNum(xi)}$</td>
+          <td><span class="mono">${fmtNum(xStar - xi)}</span></td>
+          <td><span class="mono">${fmtNum(Math.abs(xStar - xi))}</span></td>
+        </tr>
+      `).join('');
+
+      out.innerHTML = `
+        <div class="badge-row">
+          <span class="badge badge-blue">צמתים N = ${N} (מעלה n = ${n})</span>
+          <span class="badge badge-violet">קטע מינימלי [${fmtNum(aMin)}, ${fmtNum(bMax)}]</span>
+          <span class="badge badge-green">|w(x*)| = ${fmtNum(wStar)}</span>
+        </div>
+
+        <p><strong>חסם הנגזרת על הקטע המינימלי $[${fmtNum(aMin)}, ${fmtNum(bMax)}]$:</strong> $${dInfo.derivTex}$ $\\implies M_{${N}} = ${fmtNum(dInfo.M)}$ (${dInfo.where}).</p>
+
+        <div class="formula-box success">
+          $$ |E_{${n}}(${fmtNum(xStar)})| \\le \\frac{M_{${N}}}{${N}!} |w(${fmtNum(xStar)})| = \\frac{${fmtNum(dInfo.M)}}{${factN}} \\cdot ${fmtNum(wStar)} \\approx ${fmtNum(boundPt)} $$
+        </div>
+
+        ${actualPt !== null ? `<p class="muted-note"><strong>בדיקת שפיות:</strong> השגיאה הממשית $|f(${fmtNum(xStar)}) - P_{${n}}(${fmtNum(xStar)})| \\approx ${fmtNum(actualPt)} \\le ${fmtNum(boundPt)}$.</p>` : ''}
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>צומת $x_i$</th>
+                <th>$x^* - x_i$</th>
+                <th>מרחק $|x^* - x_i|$</th>
+              </tr>
+            </thead>
+            <tbody>${factorRows}</tbody>
+          </table>
+        </div>
+      `;
+      renderLatexInside(out);
+    }
+
+    function loadPreset(presetKey) {
+      const modeEl = document.getElementById('labMode');
+      const fnEl = document.getElementById('labFunc');
+      const kEl = document.getElementById('labK');
+      const aEl = document.getElementById('labA');
+      const bEl = document.getElementById('labB');
+      const nEl = document.getElementById('labN');
+      const epsEl = document.getElementById('labEps');
+      const nodesEl = document.getElementById('labNodes');
+      const xStarEl = document.getElementById('labXStar');
+
+      if (presetKey === 'ex1') {
+        modeEl.value = 'bound';
+        fnEl.value = 'sincos';
+        aEl.value = '0';
+        bEl.value = 'pi';
+        nEl.value = '3';
+      } else if (presetKey === 'ex2') {
+        modeEl.value = 'bound';
+        fnEl.value = 'cos';
+        kEl.value = '1';
+        aEl.value = '0';
+        bEl.value = '4';
+        nEl.value = '2';
+      } else if (presetKey === 't6q2') {
+        modeEl.value = 'bound';
+        fnEl.value = 'exp';
+        kEl.value = '9';
+        aEl.value = '-1';
+        bEl.value = '1';
+        nEl.value = '2';
+      } else if (presetKey === 'minln') {
+        modeEl.value = 'min_n';
+        fnEl.value = 'ln';
+        aEl.value = '1';
+        bEl.value = '3';
+        epsEl.value = '1e-3';
+      } else if (presetKey === 'ptln') {
+        modeEl.value = 'point';
+        fnEl.value = 'ln';
+        nodesEl.value = '1.5, 2.5, 3';
+        xStarEl.value = '1.8';
+      }
+      updateLabVisibility();
+      runSolver();
+    }
+
+    document.getElementById('labMode').addEventListener('change', () => { updateLabVisibility(); runSolver(); });
+    document.getElementById('labFunc').addEventListener('change', () => { updateLabVisibility(); runSolver(); });
+    document.getElementById('solveBtn').addEventListener('click', runSolver);
+    ['labK', 'labA', 'labB', 'labN', 'labEps', 'labNodes', 'labXStar'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') runSolver();
+      });
+    });
+
+    // ============================================================
+    // 6. Boot & KaTeX Initialization
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateLabVisibility();
+      drawViz();
+      runSolver();
+      let tries = 0;
+      const waitKatex = setInterval(() => {
+        tries++;
+        if (typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          renderLatexInside(document.body);
+        } else if (tries > 80) {
+          clearInterval(waitKatex);
+        }
+      }, 60);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>המדריך המלא לסדר התכנסות (R) וקבוע שגיאה אסימפטוטי (A) בשיטות רב-שלביות | אנליזה נומרית</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5fd;
+      --ink: #172033;
+      --muted: #52607a;
+      --border: #dfe6f2;
+      --primary: #2f54eb;
+      --primary-dark: #1d39c4;
+      --primary-light: #eef2ff;
+      --emerald: #0ca678;
+      --emerald-bg: #e6fcf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e03131;
+      --rose-bg: #fff5f5;
+      --violet: #7048e8;
+      --violet-bg: #f3f0ff;
+      --shadow: 0 8px 28px rgba(23, 32, 51, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16.5px;
+    }
+
+    /* Ensure math is always LTR so signs never flip in Hebrew */
+    .katex, .katex-display, .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 4px;
+      margin: 14px 0;
+    }
+
+    /* Progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--violet), var(--emerald));
+      z-index: 1001;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Nav */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 7px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    nav.nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    nav.nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    nav.nav-links a:hover,
+    nav.nav-links a.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 45%, #3730a3 100%);
+      color: #fff;
+      padding: 54px 20px 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(99, 102, 241, 0.35), transparent 40%),
+        radial-gradient(circle at 82% 75%, rgba(16, 185, 129, 0.22), transparent 45%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.9rem, 3.8vw, 2.7rem);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .hero p.lead {
+      margin: 0 0 26px;
+      max-width: 760px;
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .stat-chip strong {
+      color: #a5f3fc;
+      margin-left: 4px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1020px;
+      margin: -28px auto 64px;
+      padding: 0 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 34px;
+      margin-bottom: 28px;
+      scroll-margin-top: 78px;
+    }
+
+    @media (max-width: 680px) {
+      section.card {
+        padding: 22px 18px;
+      }
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .muted-note {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 18px 0;
+      border-right: 4px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .callout.tip {
+      border-right-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .callout.warn {
+      border-right-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .callout.danger {
+      border-right-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .callout.violet {
+      border-right-color: var(--violet);
+      background: var(--violet-bg);
+    }
+
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    /* Formula Highlight Box */
+    .formula-box {
+      background: linear-gradient(180deg, #f8faff 0%, #eff4ff 100%);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .formula-box.success {
+      background: linear-gradient(180deg, #f2fdf9 0%, #e6fcf5 100%);
+      border-color: #96f2d7;
+    }
+
+    /* Golden Rule Highlight Box */
+    .golden-rule {
+      margin-top: 26px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+      border-radius: 14px;
+      padding: 22px 24px;
+      scroll-margin-top: 86px;
+    }
+
+    .golden-rule h3 {
+      margin-top: 0;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .golden-rule .formula-box {
+      background: #fff;
+      border-color: #fcd34d;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .var-card {
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .var-card .var-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5fd;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-highlight td {
+      background: #eef2ff;
+      font-weight: 600;
+    }
+
+    /* Recipe Steps */
+    .steps-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 16px;
+      background: #fbfcff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .step-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Interactive Canvas Section */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #fcfdff;
+    }
+
+    .controls-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .slider-row {
+      margin-bottom: 16px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .metric-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .metric-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-left: 6px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(47, 84, 235, 0.25);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Solver Lab */
+    .lab-controls {
+      display: grid;
+      grid-template-columns: 180px 1fr auto;
+      gap: 14px;
+      align-items: end;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .lab-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .field select,
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"] {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .field select:focus,
+    .field input[type="text"]:focus,
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 84, 235, 0.14);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(47, 84, 235, 0.28);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lab-output {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: #fff;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: var(--emerald-bg); color: #087f5b; }
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-amber { background: var(--amber-bg); color: #b45309; }
+    .badge-violet { background: var(--violet-bg); color: var(--violet); }
+
+    /* Practice Quiz Cards */
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      background: #fcfdff;
+      scroll-margin-top: 86px;
+    }
+
+    .exercise-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .exercise-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quiz-opt {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #087f5b;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
+    .quiz-feedback {
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin: 8px 0 10px;
+      min-height: 24px;
+    }
+
+    details.solution-toggle {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    details.solution-toggle summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f8faff;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.solution-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.solution-toggle summary::after {
+      content: "▼";
+      font-size: 0.78rem;
+      transition: transform 0.2s ease;
+    }
+
+    details.solution-toggle[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .solution-body {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Mistakes & Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .check-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .check-card h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 20px 40px;
+    }
+
+    @media print {
+      header.topbar, #scroll-progress, .presets, .btn, .btn-outline, input[type="range"] {
+        display: none !important;
+      }
+      body { background: #fff; }
+      section.card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">R,A</span>
+        <span>סדר התכנסות רב-שלבי</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#intuition">1. אינטואיציה</a>
+        <a href="#toolkit">2. הגדרות ושיטות</a>
+        <a href="#recipe">3. המתכון המלא</a>
+        <a href="#examples">4. דוגמאות פתורות</a>
+        <a href="#lab">5. מחשבון רב-שלבי</a>
+        <a href="#practice">6. תרגול עצמי</a>
+        <a href="#pitfalls">7. מלכודות למבחן</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-pill">מבוא לאנליזה נומרית • תרגול 4 + השלמה רב-שלבית • הכנה מלאה למבחן</div>
+      <h1>איך פותרים כל תרגיל בסדר התכנסות ($R$) וקבוע שגיאה אסימפטוטי ($A$) בשיטות רב-שלביות — מאפס עד מאה</h1>
+      <p class="lead">
+        בתרגול 4 לומדים את הגדרת $R$ ו-$A$ עבור שיטות חד-שלביות, אבל במבחנים מופיע שוב ושוב יחס שגיאה <strong>רב-שלבי</strong> שתלוי גם ב-$e_{n-1}$, $e_{n-2}$ או $e_{n-3}$. כאן תרכשו אלגוריתם אחד מסודר (ועוד כלל זהב לבדיקה ב-5 שניות) שפותר כל שאלה מהסוג הזה בלי להסתבך באלגברה.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-chip"><strong>9 מתוך 12 מבחנים</strong> (מקום 3 בשכיחות בקורס!)</div>
+        <div class="stat-chip"><strong>הכלי המרכזי:</strong> סולם חזקות + משוואה אופיינית</div>
+        <div class="stat-chip"><strong>כולל:</strong> גרף דעיכה לוגריתמי חי, מחשבון רב-שלבי ו-4 שאלות מבחן</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================================================ -->
+    <!-- SECTION 1: INTUITION & VISUAL LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="intuition">
+      <span class="section-tag">חלק 1 • האינטואיציה</span>
+      <h2>למה ההבדל בין $R=1$, $R=1.618$ ו-$R=2$ הוא ההבדל בין 40 איטרציות ל-4?</h2>
+      <p>
+        כאשר שיטה איטרטיבית מייצרת סדרת קירובים $\{\tilde{x}_n\}$ לשורש האנליטי $x^*$, אנו מגדירים את <strong>סדרת השגיאות</strong> בתור $e_n = \tilde{x}_n - x^*$. שתי שיטות יכולות להתכנס לאותו שורש בדיוק, אך במהירויות שונות דרמטית. כדי למדוד את טיב השיטה, בוחנים כיצד השגיאה הבאה $|e_{n+1}|$ קשורה לשגיאה הנוכחית $|e_n|$ עבור $n$ גדול:
+      </p>
+
+      <div class="formula-box">
+        $$ \lim_{n \to \infty} \frac{|e_{n+1}|}{|e_n|^R} = A \quad \Longleftrightarrow \quad |e_{n+1}| \approx A \cdot |e_n|^R $$
+      </div>
+
+      <p>
+        הדרך הכי אינטואיטיבית להבין את $R$ ו-$A$ היא לחשוב על <strong>מספר הספרות המדויקות</strong> אחרי הנקודה העשרונית:
+        בהתכנסות <strong>ליניארית ($R=1$)</strong> מוסיפים בכל איטרציה מספר קבוע של ספרות (וחייבים $A \in (0,1)$, אחרת השגיאה כלל לא קטנה!).
+        לעומת זאת, בהתכנסות <strong>סופר-ליניארית ($R > 1$)</strong> מספר הספרות המדויקות <em>מוכפל פי $R$ בכל צעד</em> — למשל בשיטת המיתר ($R \approx 1.618$) הספרות גדלות פי $1.618$, ובניוטון-רפסון ($R=2$) הן מוכפלות פי $2$ בכל צעד ($1 \to 2 \to 4 \to 8 \to 16$)!
+        והכי מפתיע: כאשר $R > 1$, השיטה מתכנסת היטב <strong>גם כאשר $A > 1$</strong>, כל עוד הניחוש ההתחלתי קרוב מספיק לשורש.
+      </p>
+
+      <h3>מעבדה ויזואלית: דעיכת השגיאה $\log_{10}|e_n|$ עבור $R = 1,\; 1.618,\; 2,\; 3$</h3>
+      <p class="muted-note">
+        הזיזו את הסליידר כדי לשנות את קבוע השגיאה האסימפטוטי $A$ (עבור שגיאה התחלתית קבועה $|e_0| = 0.1$). שימו לב במיוחד מה קורה לקו האדום ($R=1$) לעומת הקווים הסופר-ליניאריים ברגע ש-$A$ עובר את $1$!
+      </p>
+
+      <div class="viz-grid">
+        <div class="canvas-box">
+          <canvas id="vizCanvas" class="viz-canvas" width="560" height="340"></canvas>
+        </div>
+        <div class="controls-panel">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>קבוע שגיאה אסימפטוטי $A$:</span>
+              <span class="mono" id="paramValLabel" style="color: var(--primary); font-size: 1.05rem;">0.50</span>
+            </div>
+            <input type="range" id="paramSlider" min="0.10" max="3.50" step="0.05" value="0.50" />
+            <div class="btn-group">
+              <button class="btn-outline" onclick="setVizParam(0.25)">A = 0.25</button>
+              <button class="btn-outline" onclick="setVizParam(0.50)">A = 0.5 (חצייה)</button>
+              <button class="btn-outline" onclick="setVizParam(1.00)">A = 1.0 (גבול!)</button>
+              <button class="btn-outline" onclick="setVizParam(2.50)">A = 2.5 (A &gt; 1)</button>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#e03131"></span>ליניארי ($R = 1$)</span>
+              <span class="mono" id="metricR1"></span>
+            </div>
+            <div class="metric-sub" id="metricR1Sub"></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#d97706"></span>מיתר / רב-שלבי ($R \approx 1.618$)</span>
+              <span class="mono" id="metricRphi"></span>
+            </div>
+            <div class="metric-sub" id="metricRphiSub"></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#2f54eb"></span>ריבועי ($R = 2$)</span>
+              <span class="mono" id="metricR2"></span>
+            </div>
+            <div class="metric-sub" id="metricR2Sub"></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#0ca678"></span>מעוקב ($R = 3$)</span>
+              <span class="mono" id="metricR3"></span>
+            </div>
+            <div class="metric-sub" id="metricR3Sub"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: CORE TOOLKIT & REFERENCE TABLE                    -->
+    <!-- ============================================================ -->
+    <section class="card" id="toolkit">
+      <span class="section-tag">חלק 2 • ארגז הכלים</span>
+      <h2>הגדרה פורמלית, תחום הערכים התקין ושיטות מפתח מהקורס</h2>
+      <p>
+        לפי ההגדרה בתרגול 4, סדרת קירובים $\{\tilde{x}_n\}$ המתכנסת לשורש $x^*$ היא בעלת <strong>סדר התכנסות $R \ge 1$</strong> ו<strong>קבוע התכנסות / שגיאה אסימפטוטי $A$</strong> אם מתקיים:
+      </p>
+
+      <div class="formula-box">
+        $$ \lim_{n \to \infty} \frac{|e_{n+1}|}{|e_n|^R} = A, \qquad \text{כאשר } \begin{cases} A \in (0, 1) & \text{אם } R = 1 \;\; (\text{התכנסות ליניארית}) \\ A \in (0, \infty) & \text{אם } R > 1 \;\; (\text{התכנסות סופר-ליניארית}) \end{cases} $$
+      </div>
+
+      <p>
+        מפתרון נוסחאות הנסיגה הפשוטות בתרגול 4 (שאלות 2 ו-3) מקבלים מיד את הביטוי הסגור לשגיאה אחרי $n$ איטרציות:
+      </p>
+      <ul>
+        <li><strong>עבור $R = 1$:</strong> $|e_n| = A^n \cdot |e_0|$ — דעיכה מעריכית, מתכנסת <strong>אם ורק אם $A \in (0,1)$</strong> (ללא תלות בגודל $|e_0|$).</li>
+        <li><strong>עבור $R = 2$:</strong> $|e_n| = \dfrac{1}{A} \cdot (A |e_0|)^{2^n}$ — דעיכה מעריכית-כפולה, מתכנסת לכל $A \in (0,\infty)$ בתנאי ש-$A|e_0| < 1$.</li>
+        <li><strong>עבור $R > 1$ כללי:</strong> $|e_n| = A^{-\frac{1}{R-1}} \cdot \left(A^{\frac{1}{R-1}} |e_0|\right)^{R^n}$ — מתכנסת לכל $A > 0$ בתנאי ש-$|e_0| < A^{-\frac{1}{R-1}}$.</li>
+      </ul>
+
+      <h3>טבלת השוואה מהירה של שיטות איטרטיביות מהקורס</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>שיטה איטרטיבית</th>
+              <th>יחס שגיאה אסימפטוטי</th>
+              <th>סדר התכנסות ($R$)</th>
+              <th>קבוע שגיאה ($A$)</th>
+              <th>דגש חשוב למבחן</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>שיטת החצייה (Bisection)</td>
+              <td>$|e_{n+1}| = \dfrac{1}{2}|e_n|$</td>
+              <td>$R = 1$ (ליניארית)</td>
+              <td>$A = \dfrac{1}{2}$</td>
+              <td>נקודת ייחוס להשוואת שיטות ליניאריות</td>
+            </tr>
+            <tr>
+              <td>נקודת שבת ($g'(x^*) \ne 0$)</td>
+              <td>$|e_{n+1}| \approx |g'(x^*)| \cdot |e_n|$</td>
+              <td>$R = 1$ (ליניארית)</td>
+              <td>$A = |g'(x^*)|$</td>
+              <td>עדיפה על חצייה אם $|g'(x^*)| < \frac{1}{2}$</td>
+            </tr>
+            <tr>
+              <td>נקודת שבת ($g'=\dots=g^{(k-1)}=0$)</td>
+              <td>$|e_{n+1}| \approx \dfrac{|g^{(k)}(x^*)|}{k!} |e_n|^k$</td>
+              <td>$R = k$</td>
+              <td>$A = \dfrac{|g^{(k)}(x^*)|}{k!}$</td>
+              <td>סדר הנגזרת המינימלית שאינה מתאפסת בשורש</td>
+            </tr>
+            <tr class="row-highlight">
+              <td>שיטת המיתר (Secant) — רב-שלבית!</td>
+              <td>$|e_{n+1}| \approx C \cdot |e_n| \cdot |e_{n-1}|$</td>
+              <td>$R = \phi = \dfrac{1+\sqrt{5}}{2} \approx 1.618$</td>
+              <td>$A = C^{1/\phi} = C^{\phi - 1}$</td>
+              <td>שיטה דו-שלבית: $R$ אינו שלם למרות מעריכים שלמים!</td>
+            </tr>
+            <tr>
+              <td>ניוטון-רפסון (שורש פשוט)</td>
+              <td>$|e_{n+1}| \approx \left|\dfrac{f''(x^*)}{2f'(x^*)}\right| |e_n|^2$</td>
+              <td>$R = 2$ (ריבועית)</td>
+              <td>$A = \left|\dfrac{f''(x^*)}{2f'(x^*)}\right|$</td>
+              <td>בשורש מריבוי $m > 1$ יורדת ל-$R=1,\; A = \frac{m-1}{m}$</td>
+            </tr>
+            <tr>
+              <td>שיטה רב-שלבית כללית</td>
+              <td>$|e_{n+1}| = C \prod_{j=0}^{k} |e_{n-j}|^{p_j}$</td>
+              <td>שורש חיובי יחיד של $R^{k+1} = \sum p_j R^{k-j}$</td>
+              <td>$A = C^{\frac{R-1}{P-1}}$ (עבור $R>1$)</td>
+              <td>מופיעה ב-9/12 מבחנים! פותרים במתכון שבחלק 3</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 ומה אם נתון ביטוי מפורש $e_n$ כפונקציה של $n$ (כמו שאלה 4 בתרגול 4)?</div>
+        <div>
+          כאשר מקבלים ביטוי מפורש כמו $e_n = \dfrac{\ln(n^2 + 3n)}{3^n}$ (ולא יחס נסיגה בין שגיאות), מציבים ישירות בהגדרת הגבול $\lim_{n\to\infty} \frac{|e_{n+1}|}{|e_n|^R}$. זכרו: גורם מעריכי $\frac{1}{b^n}$ (כאשר $b > 1$) תמיד מכתיב <strong>התכנסות ליניארית $R = 1$</strong> עם <strong>$A = \frac{1}{b}$</strong>, וגורמים פולינומיים או לוגריתמיים מצטמצמים בגבול ל-$1$ (באמצעות כלל לופיטל).
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: STEP-BY-STEP RECIPE + GOLDEN RULE                 -->
+    <!-- ============================================================ -->
+    <section class="card" id="recipe">
+      <span class="section-tag">חלק 3 • המתכון המנצח</span>
+      <h2>אלגוריתם 5 השלבים לפתרון כל יחס שגיאה רב-שלבי (עובד ב-100% מהמקרים!)</h2>
+      <p>
+        במבחן תקבלו יחס שגיאה מהצורה $|e_{n+1}| = C \cdot |e_n|^{p_0} \cdot |e_{n-1}|^{p_1} \cdots |e_{n-k}|^{p_k}$ (לעיתים עם אינדקסים מוזזים, סימן מינוס או איברים חסרים). הסוד כדי לעולם לא להסתבך עם חזקות שליליות כמו $R^{-2}$ ו-$R^{-3}$ הוא <strong>להביע את כל השגיאות דרך השגיאה הישנה ביותר — "שגיאת העוגן" $|e_{n-k}|$</strong>:
+      </p>
+
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>נרמול היחס, ערך מוחלט וזיהוי שגיאת העוגן ($|e_{n-k}|$)</h4>
+            <p>
+              קחו ערך מוחלט על שני האגפים כך שהקבוע $C > 0$ (מתעלמים מסימן מינוס לפני $C$). אם באגף שמאל מופיע $e_{n+2}$ או $e_n$, הזיזו את האינדקס $n$ כך שבאגף שמאל יהיה $|e_{n+1}|$. זהו את האינדקס הקטן ביותר באגף ימין — $|e_{n-k}|$ — ורשמו בצורה מפורשת את וקטור המעריכים $(p_0, p_1, \dots, p_k)$, <strong>כולל $0$ עבור כל איבר שחסר</strong>!
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>בניית "סולם החזקות" קדימה מתוך שגיאת העוגן</h4>
+            <p>
+              מהגדרת סדר ההתכנסות $|e_{m+1}| \approx A |e_m|^R$ מתקדמים צעד-אחר-צעד מ-$|e_{n-k}|$ עד $|e_{n+1}|$:
+              $$ |e_{n-k+1}| \approx A |e_{n-k}|^R, \quad |e_{n-k+2}| \approx A^{1+R} |e_{n-k}|^{R^2}, \quad \dots, \quad |e_{n-k+m}| \approx A^{1+R+\dots+R^{m-1}} |e_{n-k}|^{R^m} $$
+              שימו לב כמה זה נקי: יש כאן רק חזקות שלמות וחיוביות של $R$!
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>הצבה ביחס השגיאה והשוואת מעריכי $|e_{n-k}|$ (מציאת $R$)</h4>
+            <p>
+              מציבים את כל השגיאות מסולם החזקות לתוך שני אגפי יחס השגיאה. מכיוון ש-$|e_{n-k}| \to 0$ והיחס בין האגפים שואף ל-$1$, המעריך של $|e_{n-k}|$ באגף שמאל חייב להיות שווה למעריך באגף ימין. מקבלים את <strong>המשוואה האופיינית</strong>:
+              $$ R^{k+1} = p_0 R^k + p_1 R^{k-1} + \dots + p_{k-1} R + p_k $$
+              פותרים את המשוואה ובוחרים את <strong>השורש הממשי החיובי היחיד</strong> $R > 0$ (כדי שהשיטה תעמוד בהגדרה נדרש $R \ge 1$).
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>השוואת המקדמים הקבועים (מציאת $A$)</h4>
+            <p>
+              מציבים את $R$ שמצאתם במשוואת הקבועים (אוספים את כל חזקות $A$ בכל אגף):
+              $$ A^{1 + R + \dots + R^k} = C \cdot \prod_{j=0}^{k-1} A^{p_j (1 + R + \dots + R^{k-j-1})} $$
+              מצמצמים את החזקה המשותפת של $A$ משני האגפים ומוציאים שורש כדי לחלץ $A > 0$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>אימות התוצאה ובדיקת שפיות (30 שניות)</h4>
+            <p>
+              (א) הציבו את $R$ חזרה במשוואה האופיינית וודאו שוויון מדויק.
+              (ב) ודאו תחום תקין ל-$A$: אם $R=1$, חייב להתקיים $A \in (0,1)$; אם $R > 1$, כל $A > 0$ תקין.
+              (ג) בצעו הצלבה מיידית מול <strong>כלל הזהב</strong> שמתחת: בדקו האם $P^{\frac{1}{k+1}} \le R \le P$ והאם $A$ תואם לנוסחת הבזק $C^{\frac{R-1}{P-1}}$!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout violet">
+        <div class="callout-title">🔄 השאלה ההפוכה (וריאנט אהוב מאוד במבחנים!): מציאת פרמטר עבור $R$ נתון</div>
+        <div>
+          לפעמים במבחן נותנים לכם את $R$ (למשל $R = 2$ או $R = 3$) ומבקשים למצוא מעריך לא ידוע $\alpha$ או קבוע $C$ מתוך יחס כמו $|e_{n+1}| = C |e_n|^\alpha |e_{n-1}|^2 |e_{n-2}|^4$.
+          <strong>זה אפילו קל יותר מהשאלה הישירה!</strong> רושמים את המשוואה האופיינית $R^3 = \alpha R^2 + 2R + 4$, מציבים מיד $R = 2$, ומקבלים משוואה ליניארית פשוטה: $8 = 4\alpha + 4 + 4 \implies \alpha = 0$! לאחר מכן, אם נדרש $C$ עבור $A$ נתון (למשל $A = 3$), מציבים בנוסחת הבזק של כלל הזהב: $A = C^{\frac{R-1}{P-1}} \implies 3 = C^{\frac{2-1}{6-1}} = C^{1/5} \implies C = 3^5 = 243$.
+        </div>
+      </div>
+
+      <!-- Golden Rule Box -->
+      <div class="golden-rule" id="golden-rule">
+        <h3>✨ כלל הזהב למבחן: חיזוי מיידי של $R$ ונוסחת הבזק ל-$A$</h3>
+        <p>
+          עבור כל יחס כפלי מנורמל $|e_{n+1}| = C \cdot |e_n|^{p_0} |e_{n-1}|^{p_1} \cdots |e_{n-k}|^{p_k}$ (עם $C > 0$ ו-$p_j \ge 0$), הגדירו שני גדלים פשוטים בלבד:
+        </p>
+
+        <div class="var-grid">
+          <div class="var-card">
+            <strong style="color: var(--primary); font-size: 1.05rem;">$P = p_0 + p_1 + \dots + p_k$</strong>
+            <div class="var-desc">סכום כל המעריכים באגף ימין. קובע מיד אם השיטה סופר-ליניארית ($P > 1$), ליניארית ($P = 1$) או תת-ליניארית ($P < 1$).</div>
+          </div>
+          <div class="var-card">
+            <strong style="color: var(--violet); font-size: 1.05rem;">$k + 1$ (עומק הצעדים)</strong>
+            <div class="var-desc">הפרש האינדקסים בין אגף שמאל ($e_{n+1}$) לשגיאה הישנה ביותר ($e_{n-k}$). זוהי המעלה של המשוואה האופיינית!</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          $$ \text{משוואה אופיינית: } R^{k+1} = \sum_{j=0}^{k} p_j R^{k-j} \quad \Longleftrightarrow \quad \sum_{j=0}^{k} \frac{p_j}{R^{j+1}} = 1 $$
+          $$ \text{נוסחת הבזק ל-} A: \qquad A = \begin{cases} C^{\dfrac{R - 1}{P - 1}} & \text{אם } R > 1 \;\; (P > 1) \\[12pt] C^{\dfrac{1}{\sum_{j=0}^{k}(j+1)p_j}} & \text{אם } R = 1 \;\; (P = 1,\; C \in (0,1)) \end{cases} $$
+        </div>
+
+        <div class="callout tip" style="margin: 14px 0; background: #fff;">
+          <div class="callout-title">🏆 "חלון השפיות" לפסילת מסיחים ב-3 שניות (כאשר $P > 1$)</div>
+          <div>
+            מכיוון ש-$\sum_{j=0}^{k} p_j R^{-(j+1)} = 1$ ו-$R > 1$, מתקיים תמיד אי-השוויון ההדוק:
+            $$ P^{\frac{1}{k+1}} \;\le\; R \;\le\; P $$
+            <strong>מה זה נותן במבחן אמריקאי?</strong> למשל בשיטת המיתר ($P = 2,\; k+1 = 2$), בלי לפתור כלום יודעים ש-$\sqrt{2} \approx 1.414 \le R \le 2$ (ומכיוון ש-$k \ge 1$ יש אי-שוויון חד $R < P$!). וכדי למצוא את $A$ עבור שיטה בת 4 שלבים, במקום לחשב $A^{40}/A^{36}$, פשוט מציבים $A = C^{\frac{R-1}{P-1}}$ בשנייה!
+          </div>
+        </div>
+
+        <p style="font-size: 0.92rem; color: #92400e; margin: 12px 0 0;">
+          <strong>⚠️ סייג חשוב למבחן:</strong> נוסחת הבזק $A = C^{\frac{R-1}{P-1}}$ תקפה ליחס <strong>כפלי</strong> מהצורה $|e_{n+1}| = C \prod |e_{n-j}|^{p_j}$ (ועבור $R > 1$; במקרה $R = 1$ יש להשתמש בנוסחת הממוצע המשוקלל $\sum (j+1)p_j$). אם היחס מכיל <strong>סכום</strong> של איברים (למשל $3|e_n|^3 + 5|e_n|^2$), יש לבודד תחילה את האיבר הדומיננטי (בעל החזקה <strong>הקטנה</strong> ביותר, כי $|e_n| \to 0$).
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: WORKED EXAMPLES (3 TABS)                          -->
+    <!-- ============================================================ -->
+    <section class="card" id="examples">
+      <span class="section-tag">חלק 4 • דוגמאות פתורות מלאות</span>
+      <h2>3 דוגמאות מפתח — משיטת המיתר ועד שאלות מבחן רב-שלביות</h2>
+      <p>עברו בין הטאבים כדי לראות איך אותו מתכון בן 5 שלבים פותר בצורה חלקה כל סוג של שאלה:</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" onclick="openTab(event, 'ex1')">דוגמה 1: שיטת המיתר (קלאסית)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex2')">דוגמה 2: 3 שלבים עם דילוג ומינוס</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex3')">דוגמה 3: הזזת אינדקס ומציאת פרמטרים</button>
+      </div>
+
+      <!-- EXAMPLE 1 -->
+      <div class="tab-pane active" id="ex1">
+        <div class="callout">
+          <div class="callout-title">📌 שאלת ליבה: סדר ההתכנסות וקבוע השגיאה של שיטת המיתר (Secant)</div>
+          <div>
+            בשיטת המיתר מתקיים בקירוב יחס השגיאה $|e_{n+1}| = C \cdot |e_n| \cdot |e_{n-1}|$, כאשר $C = \left|\dfrac{f''(x^*)}{2f'(x^*)}\right| > 0$.
+            מצאו את סדר ההתכנסות $R$ ואת קבוע השגיאה האסימפטוטי $A$ כתלות ב-$C$.
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: זיהוי עוגן ובניית סולם החזקות</h3>
+        <p>
+          היחס כבר מנורמל עם $C > 0$. השגיאה הישנה ביותר היא $|e_{n-1}|$ (כלומר $k=1$, ומעריכים $p_0 = 1,\; p_1 = 1$). נבנה את סולם החזקות קדימה מ-$|e_{n-1}|$:
+          $$ |e_n| \approx A \cdot |e_{n-1}|^R $$
+          $$ |e_{n+1}| \approx A \cdot |e_n|^R \approx A \cdot \left(A |e_{n-1}|^R\right)^R = A^{1+R} \cdot |e_{n-1}|^{R^2} $$
+        </p>
+
+        <h3>שלב 3: הצבה ומציאת $R$</h3>
+        <p>
+          נציב את שני הביטויים לתוך $|e_{n+1}| = C \cdot |e_n| \cdot |e_{n-1}|$:
+          $$ A^{1+R} \cdot |e_{n-1}|^{R^2} = C \cdot \left(A |e_{n-1}|^R\right) \cdot |e_{n-1}| = (C \cdot A) \cdot |e_{n-1}|^{R+1} $$
+          מהשוואת מעריכי $|e_{n-1}|$ נקבל את המשוואה האופיינית:
+          $$ R^2 = R + 1 \implies R^2 - R - 1 = 0 \implies R = \frac{1 \pm \sqrt{5}}{2} $$
+          מכיוון ש-$R \ge 1$ (חיובי), נבחר את יחס הזהב: $R = \phi = \dfrac{1 + \sqrt{5}}{2} \approx 1.61803$.
+        </p>
+
+        <h3>שלב 4: השוואת המקדמים הקבועים ומציאת $A$</h3>
+        <p>
+          נשווה את המקדמים הקבועים בשני האגפים:
+          $$ A^{1+R} = C \cdot A \implies A^R = C \implies A = C^{1/R} $$
+          מאחר ש-$R^2 - R = 1 \implies \frac{1}{R} = R - 1 = \frac{\sqrt{5}-1}{2} \approx 0.61803$, ניתן לכתוב גם $A = C^{\phi - 1}$.
+        </p>
+
+        <div class="formula-box success">
+          $$ R = \frac{1 + \sqrt{5}}{2} \approx 1.61803, \qquad A = C^{1/R} = C^{\frac{\sqrt{5}-1}{2}} \approx C^{0.61803} $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות (שלב 5):</strong> סכום המעריכים $P = 1+1 = 2 > 1$, חלון השפיות הוא $\sqrt{2} \approx 1.414 \le R \le 2$ (מתקיים!). ונוסחת הבזק של כלל הזהב נותנת $A = C^{\frac{R-1}{P-1}} = C^{\frac{\phi - 1}{2 - 1}} = C^{\phi - 1} = C^{1/\phi}$ — תאימות מושלמת!
+        </p>
+      </div>
+
+      <!-- EXAMPLE 2 -->
+      <div class="tab-pane" id="ex2">
+        <div class="callout">
+          <div class="callout-title">📌 סגנון מבחן נפוץ: שיטה תלת-שלבית עם דילוג על $e_{n-1}$ וסימן מינוס</div>
+          <div>
+            עבור שיטה איטרטיבית המקיימת את יחס השגיאה:
+            $$ e_{n+1} = -16 \cdot e_n \cdot e_{n-2}^4 $$
+            מצאו את סדר ההתכנסות $R$ ואת קבוע השגיאה האסימפטוטי $A$.
+          </div>
+        </div>
+
+        <h3>שלב 1: ערך מוחלט, סימון אפס לאיבר החסר וזיהוי עוגן</h3>
+        <p>
+          לוקחים ערך מוחלט (המינוס נעלם!) וכותבים במפורש גם את $|e_{n-1}|^0$:
+          $$ |e_{n+1}| = 16 \cdot |e_n|^1 \cdot |e_{n-1}|^0 \cdot |e_{n-2}|^4 $$
+          כאן $C = |-16| = 16$, שגיאת העוגן היא $|e_{n-2}|$ ($k = 2$), ווקטור המעריכים הוא $(p_0, p_1, p_2) = (1, 0, 4)$.
+        </p>
+
+        <h3>שלב 2: סולם החזקות קדימה מ-$|e_{n-2}|$</h3>
+        <p>
+          $$ |e_{n-1}| \approx A |e_{n-2}|^R $$
+          $$ |e_n| \approx A \cdot |e_{n-1}|^R \approx A^{1+R} |e_{n-2}|^{R^2} $$
+          $$ |e_{n+1}| \approx A \cdot |e_n|^R \approx A^{1+R+R^2} |e_{n-2}|^{R^3} $$
+        </p>
+
+        <h3>שלב 3: הצבה ומציאת $R$</h3>
+        <p>
+          נציב ביחס $|e_{n+1}| = 16 |e_n| |e_{n-2}|^4$:
+          $$ A^{1+R+R^2} |e_{n-2}|^{R^3} = 16 \cdot \left(A^{1+R} |e_{n-2}|^{R^2}\right) \cdot |e_{n-2}|^4 = 16 A^{1+R} |e_{n-2}|^{R^2 + 4} $$
+          משווים מעריכים של $|e_{n-2}|$:
+          $$ R^3 = R^2 + 4 \implies R^3 - R^2 - 4 = 0 $$
+          נבדוק שורשים שלמים קטנים: עבור $R=1$ נקבל $-4$; עבור $R=2$ נקבל $2^3 - 2^2 - 4 = 8 - 4 - 4 = 0$!
+          נפרק לגורמים: $(R - 2)(R^2 + R + 2) = 0$. הדיסקרימיננטה של $R^2 + R + 2$ היא $\Delta = 1 - 8 = -7 < 0$, לכן $R = 2$ הוא השורש הממשי היחיד.
+        </p>
+
+        <h3>שלב 4: השוואת המקדמים הקבועים ומציאת $A$</h3>
+        <p>
+          מציבים $R = 2$ במשוואת הקבועים $A^{1+R+R^2} = 16 A^{1+R}$:
+          $$ A^{1+2+4} = 16 A^{1+2} \implies A^7 = 16 A^3 \implies A^4 = 16 \implies A = 2 $$
+          (בוחרים שורש חיובי כי $A > 0$. מכיוון ש-$R = 2 > 1$, הערך $A = 2 \in (0, \infty)$ תקין לחלוטין!)
+        </p>
+
+        <div class="formula-box success">
+          $$ R = 2 \text{ (התכנסות ריבועית)}, \qquad A = 2 $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות (שלב 5):</strong> $P = 1+0+4 = 5$, חלון השפיות הוא $5^{1/3} \approx 1.71 \le 2 \le 5$ ✓. לפי כלל הזהב: $A = 16^{\frac{2-1}{5-1}} = 16^{1/4} = 2$ ✓!
+        </p>
+      </div>
+
+      <!-- EXAMPLE 3 -->
+      <div class="tab-pane" id="ex3">
+        <div class="callout">
+          <div class="callout-title">📌 סגנון מבחן מתקדם: הזזת אינדקס + שאלת פרמטר + קשר לתנאי התכנסות</div>
+          <div>
+            נתונה שיטה איטרטיבית המקיימת $e_{n+2} = c \cdot e_{n+1}^{\alpha} \cdot e_n \cdot e_{n-1}^2$ עבור $\alpha \ge 0$ ו-$c > 0$.
+            <br />1. מצאו את $\alpha$ כך שסדר ההתכנסות יהיה $R = 2$.
+            <br />2. עבור $\alpha$ זה, מצאו את $c$ כך שקבוע השגיאה האסימפטוטי יהיה $A = \frac{1}{2}$.
+            <br />3. אילו היה מתקבל $R = 2$ עם $A = 5$, האם השיטה עדיין הייתה יכולה להתכנס?
+          </div>
+        </div>
+
+        <h3>שלב 1: הזזת אינדקס לנרמול היחס</h3>
+        <p>
+          נחליף $n \leftarrow n - 1$ כדי לקבל $|e_{n+1}|$ באגף שמאל:
+          $$ |e_{n+1}| = c \cdot |e_n|^{\alpha} \cdot |e_{n-1}|^1 \cdot |e_{n-2}|^2 $$
+          כעת $k = 2$, שגיאת העוגן היא $|e_{n-2}|$, והמעריכים הם $(p_0, p_1, p_2) = (\alpha, 1, 2)$.
+        </p>
+
+        <h3>סעיף 1: מציאת $\alpha$ מתוך המשוואה האופיינית</h3>
+        <p>
+          המשוואה האופיינית היא:
+          $$ R^3 = \alpha R^2 + 1 \cdot R + 2 $$
+          נציב את סדר ההתכנסות הנדרש $R = 2$:
+          $$ 2^3 = \alpha \cdot 2^2 + 2 + 2 \implies 8 = 4\alpha + 4 \implies 4\alpha = 4 \implies \alpha = 1 $$
+          (בדיקת יחידות: $R^3 - R^2 - R - 2 = (R - 2)(R^2 + R + 1) = 0$, ו-$R^2+R+1 > 0$ תמיד, לכן $R=2$ הוא אכן השורש הממשי היחיד.)
+        </p>
+
+        <h3>סעיף 2: מציאת $c$ עבור $A = \frac{1}{2}$</h3>
+        <p>
+          בסולם החזקות עבור $R = 2$ (מעוגן $|e_{n-2}|$): $|e_{n-1}| = A|e_{n-2}|^2$, $|e_n| = A^3|e_{n-2}|^4$, $|e_{n+1}| = A^7|e_{n-2}|^8$. נציב ביחס $|e_{n+1}| = c |e_n| |e_{n-1}| |e_{n-2}|^2$:
+          $$ A^7 |e_{n-2}|^8 = c \cdot \left(A^3 |e_{n-2}|^4\right) \cdot \left(A |e_{n-2}|^2\right) \cdot |e_{n-2}|^2 = c A^4 |e_{n-2}|^8 $$
+          מהשוואת הקבועים: $A^7 = c A^4 \implies c = A^3$. נציב $A = \frac{1}{2}$ ונקבל $c = \left(\frac{1}{2}\right)^3 = \frac{1}{8}$.
+          <br /><em>בדיקה בכלל הזהב:</em> $P = 1 + 1 + 2 = 4 \implies A = c^{\frac{2-1}{4-1}} = c^{1/3} \implies c = A^3 = \frac{1}{8}$ ✓!
+        </p>
+
+        <h3>סעיף 3: האם ייתכן $R = 2$ עם $A = 5$?</h3>
+        <p>
+          <strong>כן!</strong> לפי תרגול 4 שאלה 3, בהתכנסות ריבועית $|e_n| \approx \frac{1}{A}(A|e_0|)^{2^n}$, ולכן כל $A \in (0, \infty)$ מאפשר התכנסות כל עוד הניחוש ההתחלתי קרוב מספיק לשורש כך ש-$A|e_0| < 1$, כלומר במקרה זה $|e_0| < \frac{1}{5} = 0.2$.
+        </p>
+
+        <div class="formula-box success">
+          $$ \alpha = 1, \qquad c = \frac{1}{8}, \qquad \text{ועבור } R=2,\; A=5 \text{ מתכנסת לכל } |e_0| < 0.2 $$
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: INTERACTIVE SOLVER LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="lab">
+      <span class="section-tag">חלק 5 • מעבדה אינטראקטיבית</span>
+      <h2>מחשבון אוטומטי לשיטות רב-שלביות: $|e_{n+1}| = C \cdot |e_n|^{p_0} |e_{n-1}|^{p_1} \cdots |e_{n-k}|^{p_k}$</h2>
+      <p>
+        הזינו את הקבוע $C$ ואת רשימת המעריכים $p_0, p_1, p_2, \dots$ (תומך במספרים שלמים, עשרוניים ושברים כמו <span class="mono">1/2</span>; הזינו <span class="mono">0</span> עבור איבר חסר!). המחשבון יבנה את סולם החזקות, יפתור את המשוואה האופיינית, יחשב את $R$ ו-$A$ ויאמת את התוצאה מול כלל הזהב.
+      </p>
+
+      <div class="lab-controls">
+        <div class="field">
+          <label for="labConst">קבוע $C$ (למשל 16 או 1/8):</label>
+          <input type="text" id="labConst" value="16" placeholder="למשל 16 או 1/8" />
+        </div>
+        <div class="field">
+          <label for="labInput">מעריכים $p_0, p_1, p_2, \dots$ (מופרדים בפסיק):</label>
+          <input type="text" id="labInput" value="1, 0, 4" placeholder="למשל: 1, 1 או 1, 0, 4" />
+        </div>
+        <button class="btn" id="solveBtn">חשב R ו-A והצג שלבים</button>
+      </div>
+
+      <div class="presets">
+        <span class="presets-label">תרגילים מוכנים לבדיקה:</span>
+        <button class="btn-outline" onclick="loadPreset('2', '1, 1')">שיטת המיתר (1, 1)</button>
+        <button class="btn-outline" onclick="loadPreset('16', '1, 0, 4')">דוגמה 2 עם דילוג (1, 0, 4)</button>
+        <button class="btn-outline" onclick="loadPreset('1/8', '1, 1, 2')">דוגמה 3 (1, 1, 2)</button>
+        <button class="btn-outline" onclick="loadPreset('9', '2, 3')">סדר מעוקב (2, 3)</button>
+        <button class="btn-outline" onclick="loadPreset('1/8', '1/2, 1/2')">ליניארי רב-שלבי (1/2, 1/2)</button>
+        <button class="btn-outline" onclick="loadPreset('1', '1, 1, 1')">מולר / טריבונאצ'י (1, 1, 1)</button>
+      </div>
+
+      <div class="lab-output" id="labOutput">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: PRACTICE QUIZ (4 GRADED QUESTIONS)                -->
+    <!-- ============================================================ -->
+    <section class="card" id="practice">
+      <span class="section-tag">חלק 6 • תרגול עצמי</span>
+      <h2>4 שאלות מדורגות — בדקו את עצמכם!</h2>
+      <p>נסו לפתור קודם על דף בעזרת המתכון מחלק 3, בחרו תשובה, ופתחו את הפתרון המלא להשוואה.</p>
+
+      <!-- Exercise 1: Basic -->
+      <div class="exercise-card" data-ex="q1">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 1: שיטה דו-שלבית עם שורש שלם</span>
+          <span class="badge badge-green">רמה: בסיסית</span>
+        </div>
+        <p>
+          עבור שיטה איטרטיבית המקיימת את יחס השגיאה $|e_{n+1}| = 8 \cdot |e_n|^2 \cdot |e_{n-1}|^3$, מהם סדר ההתכנסות $R$ וקבוע השגיאה האסימפטוטי $A$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$R = 3,\;\; A = 8$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q1')">$R = 3,\;\; A = 2\sqrt{2}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$R = 5,\;\; A = 8$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$R = 3,\;\; A = 2$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q1"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>
+              <strong>שלב 1 + 2:</strong> שגיאת העוגן היא $|e_{n-1}|$ ($k=1$, מעריכים $p_0=2,\; p_1=3$, $C=8$).
+              מגדירים $|e_n| \approx A|e_{n-1}|^R$ ו-$|e_{n+1}| \approx A^{1+R}|e_{n-1}|^{R^2}$.
+            </p>
+            <p>
+              <strong>שלב 3:</strong> מציבים ביחס ומקבלים:
+              $$ A^{1+R}|e_{n-1}|^{R^2} = 8 \cdot (A|e_{n-1}|^R)^2 \cdot |e_{n-1}|^3 = 8 A^2 |e_{n-1}|^{2R+3} $$
+              המשוואה האופיינית: $R^2 - 2R - 3 = (R - 3)(R + 1) = 0 \implies R = 3$ (השורש החיובי היחיד).
+            </p>
+            <p>
+              <strong>שלב 4:</strong> משווים מקדמים עבור $R = 3$:
+              $$ A^{1+3} = 8 A^2 \implies A^4 = 8 A^2 \implies A^2 = 8 \implies A = \sqrt{8} = 2\sqrt{2} $$
+              <em>בדיקה בכלל הזהב:</em> $P = 2+3 = 5 \implies A = 8^{\frac{3-1}{5-1}} = 8^{1/2} = 2\sqrt{2}$ ✓.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 2: Medium / Trap -->
+      <div class="exercise-card" data-ex="q2">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 2: איבר חסר, סימן מינוס וקבוע גדול מ-1</span>
+          <span class="badge badge-amber">רמה: בינונית (זהירות ממלכודת!)</span>
+        </div>
+        <p>
+          שיטה איטרטיבית מקיימת את יחס השגיאה $e_{n+1} = -32 \cdot e_{n-1}^2 \cdot e_{n-2}^4$. איזו מהטענות הבאות נכונה?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$R = 2,\;\; A = -2$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$R = 1 + \sqrt{5} \approx 3.236,\;\; A = 2$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q2')">$R = 2,\;\; A = 2$ (מתכנסת עבור ניחוש התחלתי קרוב מספיק)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$R = 2,\;\; A = 2$, ולכן השיטה מתבדרת כי $A \ge 1$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q2"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט והסבר למלכודת</summary>
+          <div class="solution-body">
+            <p>
+              <strong>3 מלכודות בשאלה אחת!</strong>
+              (1) לוקחים ערך מוחלט: $C = |-32| = 32 > 0$, ולכן $A > 0$ לעולם לא שלילי.
+              (2) שימו לב ש-<strong>$e_n$ חסר!</strong> לכן $p_0 = 0,\; p_1 = 2,\; p_2 = 4$ ועומק הצעדים הוא $k+1 = 3$ (ולא $2$!).
+            </p>
+            <p>
+              <strong>מציאת $R$:</strong> המשוואה האופיינית היא $R^3 = 0 \cdot R^2 + 2R + 4 \implies R^3 - 2R - 4 = 0$.
+              מציבים $R = 2$: $8 - 4 - 4 = 0$. פירוק: $(R-2)(R^2+2R+2) = 0$ (לגורם הריבועי $\Delta = 4 - 8 < 0$), לכן $R = 2$ יחיד.
+            </p>
+            <p>
+              <strong>מציאת $A$:</strong> מעוגן $|e_{n-2}|$ עבור $R=2$: $|e_{n+1}| = A^7 |e_{n-2}|^8$ ואגף ימין הוא $32 (A|e_{n-2}|^2)^2 |e_{n-2}|^4 = 32 A^2 |e_{n-2}|^8$.
+              מכאן $A^5 = 32 \implies A = 2$. (כלל הזהב: $P = 0+2+4 = 6 \implies A = 32^{\frac{2-1}{6-1}} = 32^{1/5} = 2$ ✓).
+            </p>
+            <p>
+              (3) <strong>מלכודת ההתבדרות:</strong> הדרישה $A \in (0,1)$ היא <strong>רק עבור $R = 1$</strong>! עבור $R = 2 > 1$, כל $A \in (0, \infty)$ תקין והשיטה מתכנסת לכל ניחוש התחלתי קרוב מספיק לשורש.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 3: Exam Level -->
+      <div class="exercise-card" data-ex="q3">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 3: מציאת מעריך חסר $\beta$ וקבוע $C$</span>
+          <span class="badge badge-blue">רמה: מבחן</span>
+        </div>
+        <p>
+          נתונה שיטה איטרטיבית המקיימת $|e_{n+1}| = C \cdot |e_n|^2 \cdot |e_{n-1}|^{\beta} \cdot |e_{n-2}|^3$ (עבור $\beta \ge 0,\; C > 0$).
+          ידוע כי השיטה מתכנסת מסדר $R = 3$ ועם קבוע שגיאה אסימפטוטי $A = 2$. מהם הערכים של $\beta$ ו-$C$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$\beta = 2,\;\; C = 4$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q3')">$\beta = 2,\;\; C = 8$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$\beta = 3,\;\; C = 16$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$\beta = 2,\;\; C = \sqrt[3]{2}$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q3"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>
+              <strong>מציאת $\beta$:</strong> כאן $k = 2$ והמעריכים הם $(2, \beta, 3)$, לכן המשוואה האופיינית היא:
+              $$ R^3 = 2R^2 + \beta R + 3 $$
+              מציבים $R = 3$:
+              $$ 27 = 2 \cdot 9 + 3\beta + 3 \implies 27 = 21 + 3\beta \implies 3\beta = 6 \implies \beta = 2 $$
+            </p>
+            <p>
+              <strong>מציאת $C$:</strong> מעוגן $|e_{n-2}|$ עבור $R=3$: $|e_{n-1}| = A|e_{n-2}|^3$, $|e_n| = A^4|e_{n-2}|^9$, $|e_{n+1}| = A^{13}|e_{n-2}|^{27}$.
+              אגף ימין: $C (A^4)^2 (A)^2 |e_{n-2}|^{18+6+3} = C A^{10} |e_{n-2}|^{27}$.
+              משווים קבועים: $A^{13} = C A^{10} \implies C = A^3 = 2^3 = 8$.
+            </p>
+            <p>
+              <em>בדיקת בזק בכלל הזהב:</em> $P = 2 + 2 + 3 = 7$, לכן $A = C^{\frac{3-1}{7-1}} = C^{2/6} = C^{1/3} \implies C = A^3 = 8$ ✓!
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 4: Exam Challenge -->
+      <div class="exercise-card" data-ex="q4" id="ex-q4">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 4: שיטה ארבע-שלבית (פתרון בזק עם כלל הזהב!)</span>
+          <span class="badge badge-violet">רמה: אתגר מבחן</span>
+        </div>
+        <p>
+          שיטה איטרטיבית ארבע-שלבית מקיימת את יחס השגיאה:
+          $$ |e_{n+1}| = 81 \cdot |e_n|^2 \cdot |e_{n-1}|^2 \cdot |e_{n-2}|^2 \cdot |e_{n-3}|^3 $$
+          מהם סדר ההתכנסות $R$ וקבוע השגיאה האסימפטוטי $A$?
+          <span class="muted-note">(רמז: הציצו ב<a href="#golden-rule" style="color: var(--primary); font-weight: 700;">כלל הזהב</a> כדי לחסוך 3 דקות של אלגברה!)</span>
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$R = 9,\;\; A = 81$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$R = 3,\;\; A = 3\sqrt[3]{3}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q4')">$R = 3,\;\; A = 3$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$R = 2,\;\; A = 9$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q4"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט (כולל פתרון בזק עם כלל הזהב!)</summary>
+          <div class="solution-body">
+            <div class="callout tip" style="margin-top: 0;">
+              <div class="callout-title">⚡ פתרון בזק ב-10 שניות עם כלל הזהב</div>
+              <div>
+                כאן $k+1 = 4$, סכום המעריכים $P = 2+2+2+3 = 9$, והמשוואה האופיינית היא $R^4 = 2R^3 + 2R^2 + 2R + 3$.
+                לפי חלון השפיות $9^{1/4} \approx 1.73 \le R < 9$. נבדוק $R = 3$:
+                $$ 3^4 = 81, \qquad 2(27) + 2(9) + 2(3) + 3 = 54 + 18 + 6 + 3 = 81 \;\; \checkmark $$
+                לפי נוסחת הבזק ל-$A$:
+                $$ A = C^{\frac{R-1}{P-1}} = 81^{\frac{3-1}{9-1}} = 81^{\frac{2}{8}} = 81^{1/4} = 3 $$
+              </div>
+            </div>
+            <p>
+              <strong>אימות מלא באמצעות סולם החזקות (עוגן $|e_{n-3}|$, עבור $R=3$):</strong>
+              $|e_{n-2}| = A|e_{n-3}|^3$, $|e_{n-1}| = A^4|e_{n-3}|^9$, $|e_n| = A^{13}|e_{n-3}|^{27}$, $|e_{n+1}| = A^{40}|e_{n-3}|^{81}$.
+              <br />באגף ימין: $81 \cdot (A^{13})^2 \cdot (A^4)^2 \cdot (A)^2 \cdot |e_{n-3}|^{54+18+6+3} = 81 A^{36} |e_{n-3}|^{81}$.
+              <br />משווים קבועים: $A^{40} = 81 A^{36} \implies A^4 = 81 \implies A = 3$ ✓!
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: PITFALLS & EXAM CHECKLIST                         -->
+    <!-- ============================================================ -->
+    <section class="card" id="pitfalls">
+      <span class="section-tag">חלק 7 • לפני שנכנסים למבחן</span>
+      <h2>5 הטעויות הנפוצות ביותר וצ'ק-ליסט של 30 שניות</h2>
+
+      <div class="checklist">
+        <div class="check-card">
+          <h4>🚫 1. דילוג על איבר חסר במשוואה האופיינית</h4>
+          <p>
+            כאשר ביחס מופיע $|e_{n+1}| = C |e_n| |e_{n-2}|^4$, שכחה ש-$e_{n-1}$ חסר ($p_1 = 0$) גורמת לרשום $R^2 = R + 4$ במקום $R^3 = R^2 + 4$. כתבו תמיד את כל המעריכים מ-$e_n$ ועד $e_{n-k}$ כולל אפסים!
+          </p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 2. בלבול לגבי $A \ge 1$</h4>
+          <p>
+            התנאי $A \in (0,1)$ נדרש <strong>אך ורק בהתכנסות ליניארית ($R = 1$)</strong>. עבור כל שיטה סופר-ליניארית ($R > 1$), גם $A = 2$ או $A = 100$ הם חוקיים לחלוטין כל עוד השגיאה ההתחלתית קטנה מספיק.
+          </p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 3. שכחת הערך המוחלט על $C$</h4>
+          <p>
+            הגדרת $R$ ו-$A$ היא תמיד על הערכים המוחלטים $|e_n|$. מינוס ביחס הנסיגה ($e_{n+1} = -32 e_{n-1}^2 e_{n-2}^4$) רק גורם לשגיאה להחליף סימן — לכן תמיד $C = |c| > 0$ ו-$A > 0$.
+          </p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 4. חיבור מעריכים או בחירת חזקה גבוהה בסכום</h4>
+          <p>
+            בשיטה רב-שלבית $R$ לעולם אינו שווה לסכום המעריכים $P$ (תמיד $R < P$ כש-$k \ge 1$ ו-$P > 1$). ובסכום איברים כמו $3|e_n|^3 + 5|e_n|^2$, כיוון ש-$|e_n| \to 0$, האיבר השולט הוא דווקא בעל החזקה <strong>הקטנה</strong> ביותר ($|e_n|^2$)!
+          </p>
+        </div>
+        <div class="check-card">
+          <h4>✅ 5. צ'ק-ליסט של 30 שניות לפני סימון התשובה</h4>
+          <p>
+            (1) בדקו $P^{\frac{1}{k+1}} \le R \le P$ (כאשר $P > 1$), (2) הציבו את $R$ חזרה במשוואה האופיינית וודאו שוויון, (3) אמתו את $A$ בעזרת כלל הזהב: $A = C^{\frac{R-1}{P-1}}$ (עבור $R>1$) או $A = C^{1/\sum (j+1)p_j}$ (עבור $R=1$).
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    נוצר כמדריך לימוד אינטראקטיבי לקורס מבוא לאנליזה נומרית (תרגול 4 + שיטות רב-שלביות) • ניתן להדפיס או לשמור כ-PDF ישירות מהדפדפן
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. Scroll progress & active nav highlight
+    // ============================================================
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+
+      const sections = document.querySelectorAll('section.card[id]');
+      const links = document.querySelectorAll('#navLinks a');
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 130) current = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // ============================================================
+    // 2. Tabs & Practice Quiz
+    // ============================================================
+    function openTab(evt, tabId) {
+      const card = evt.currentTarget.closest('section.card') || document;
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      card.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      evt.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function checkQuiz(btn, isCorrect, qid) {
+      const card = document.querySelector(`[data-ex="${qid}"]`);
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('fb-' + qid);
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.style.color = '#087f5b';
+        fb.textContent = '✅ מצוין! תשובה נכונה לגמרי.';
+      } else {
+        btn.classList.add('wrong');
+        fb.style.color = '#e03131';
+        fb.textContent = '❌ לא בדיוק — בדקו שוב או פתחו את הפתרון המפורט למטה.';
+      }
+    }
+
+    // ============================================================
+    // 3. KaTeX Helper
+    // ============================================================
+    function renderLatexInside(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ============================================================
+    // 4. Interactive Visualization Canvas (Log10|e_n| vs n)
+    // ============================================================
+    const canvas = document.getElementById('vizCanvas');
+    const ctx = canvas.getContext('2d');
+    const paramSlider = document.getElementById('paramSlider');
+    const PHI = (1 + Math.sqrt(5)) / 2;
+
+    function computeLog10ErrorSeq(A, R, e0, maxN) {
+      // Exact recursion in log10 space: log10|e_{n+1}| = log10(A) + R * log10|e_n|
+      const seq = [Math.log10(e0)];
+      const logA = Math.log10(A);
+      for (let n = 0; n < maxN; n++) {
+        const next = logA + R * seq[n];
+        seq.push(next);
+      }
+      return seq;
+    }
+
+    function formatSciFromLog10(logVal) {
+      if (!isFinite(logVal)) return '0';
+      if (logVal > 6) return '10^' + logVal.toFixed(1) + ' (מתבדר!)';
+      if (logVal < -300) return '< 10^-300';
+      const exp = Math.floor(logVal);
+      const mant = Math.pow(10, logVal - exp);
+      if (exp >= -2 && exp <= 3) {
+        return Math.pow(10, logVal).toFixed(4);
+      }
+      return mant.toFixed(2) + 'e' + (exp >= 0 ? '+' : '') + exp;
+    }
+
+    function stepsToTarget(A, R, e0, targetLog10) {
+      // Returns smallest integer n >= 1 where log10|e_n| <= targetLog10, or null if diverging
+      const logE0 = Math.log10(e0);
+      const logA = Math.log10(A);
+      if (Math.abs(R - 1) < 1e-12) {
+        if (A >= 1) return null;
+        return Math.ceil((targetLog10 - logE0) / logA);
+      }
+      // For R > 1, converges iff log10(e0) + log10(A)/(R-1) < 0
+      const u0 = logE0 + logA / (R - 1);
+      if (u0 >= 0) return null;
+      let cur = logE0;
+      for (let n = 1; n <= 200; n++) {
+        cur = logA + R * cur;
+        if (cur <= targetLog10) return n;
+      }
+      return null;
+    }
+
+    function drawViz(A) {
+      document.getElementById('paramValLabel').textContent = A.toFixed(2);
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const pad = { top: 28, right: 24, bottom: 44, left: 58 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const maxN = 10;
+      const yMin = -16;
+      const yMax = 2;
+      const e0 = 0.1;
+
+      const xToPx = n => pad.left + (n / maxN) * plotW;
+      const yToPx = y => pad.top + ((yMax - y) / (yMax - yMin)) * plotH;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#fcfdff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle shaded divergence zone (log10|e_n| > 0, i.e., |e_n| > 1)
+      const y0Px = yToPx(0);
+      ctx.fillStyle = 'rgba(224, 49, 49, 0.06)';
+      ctx.fillRect(pad.left, pad.top, plotW, y0Px - pad.top);
+
+      // Grid lines
+      ctx.strokeStyle = '#e6ecf5';
+      ctx.lineWidth = 1;
+      for (let y = yMin; y <= yMax; y += 2) {
+        const py = yToPx(y);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, py);
+        ctx.lineTo(W - pad.right, py);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('10^' + y, pad.left - 7, py);
+      }
+
+      for (let n = 0; n <= maxN; n++) {
+        const px = xToPx(n);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, H - pad.bottom);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(String(n), px, H - pad.bottom + 8);
+      }
+
+      // Highlight |e_n| = 1 line
+      ctx.strokeStyle = 'rgba(224, 49, 49, 0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y0Px);
+      ctx.lineTo(W - pad.right, y0Px);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Highlight target precision 10^-12 line
+      const yTargetPx = yToPx(-12);
+      ctx.strokeStyle = '#0ca678';
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, yTargetPx);
+      ctx.lineTo(W - pad.right, yTargetPx);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#087f5b';
+      ctx.font = '600 11px "Heebo", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('יעד דיוק 10⁻¹²', W - pad.right - 6, yTargetPx - 4);
+
+      // Axes frame
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, H - pad.bottom);
+      ctx.lineTo(W - pad.right, H - pad.bottom);
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 12px "Heebo", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('מספר איטרציה (n)', pad.left + plotW / 2, H - 6);
+
+      ctx.save();
+      ctx.translate(14, pad.top + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('גודל השגיאה |eₙ| (סקאלה לוגריתמית)', 0, 0);
+      ctx.restore();
+
+      // Plot 4 orders
+      const series = [
+        { R: 1, color: '#e03131', idVal: 'metricR1', idSub: 'metricR1Sub', label: 'R=1' },
+        { R: PHI, color: '#d97706', idVal: 'metricRphi', idSub: 'metricRphiSub', label: 'R=1.618' },
+        { R: 2, color: '#2f54eb', idVal: 'metricR2', idSub: 'metricR2Sub', label: 'R=2' },
+        { R: 3, color: '#0ca678', idVal: 'metricR3', idSub: 'metricR3Sub', label: 'R=3' }
+      ];
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.left, pad.top, plotW, plotH);
+      ctx.clip();
+
+      series.forEach(s => {
+        const seq = computeLog10ErrorSeq(A, s.R, e0, maxN);
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let started = false;
+        for (let n = 0; n <= maxN; n++) {
+          const val = seq[n];
+          const px = xToPx(n);
+          const py = yToPx(Math.max(yMin - 4, Math.min(yMax + 4, val)));
+          if (!started) {
+            ctx.moveTo(px, py);
+            started = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+          if (val < yMin - 4 || val > yMax + 4) break;
+        }
+        ctx.stroke();
+
+        // Draw dots for points inside visible range
+        ctx.fillStyle = s.color;
+        for (let n = 0; n <= maxN; n++) {
+          const val = seq[n];
+          if (val >= yMin && val <= yMax) {
+            ctx.beginPath();
+            ctx.arc(xToPx(n), yToPx(val), 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+        }
+
+        // Update metric cards
+        const e5Log = seq[5];
+        const steps = stepsToTarget(A, s.R, e0, -12);
+        const valEl = document.getElementById(s.idVal);
+        const subEl = document.getElementById(s.idSub);
+
+        valEl.textContent = '|e₅| ≈ ' + formatSciFromLog10(e5Log);
+        if (steps === null) {
+          valEl.style.color = '#e03131';
+          if (Math.abs(s.R - 1) < 1e-12 && Math.abs(A - 1) < 1e-9) {
+            subEl.innerHTML = '<strong style="color:#e03131;">שגיאה קבועה (לא מתכנס! נדרש A &lt; 1)</strong>';
+          } else {
+            subEl.innerHTML = '<strong style="color:#e03131;">מתבדר! לא מגיע לדיוק 10⁻¹²</strong>';
+          }
+        } else {
+          valEl.style.color = s.color;
+          subEl.innerHTML = `איטרציות לדיוק 10⁻¹²: <strong class="mono" style="color:${s.color};">${steps}</strong>`;
+        }
+      });
+
+      ctx.restore();
+
+      // Top-right small title note inside canvas
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 11px "Heebo", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('שגיאה התחלתית: |e₀| = 0.1', pad.left + 8, pad.top + 6);
+    }
+
+    function setVizParam(val) {
+      paramSlider.value = val;
+      drawViz(parseFloat(val));
+    }
+
+    paramSlider.addEventListener('input', e => drawViz(parseFloat(e.target.value)));
+
+    // ============================================================
+    // 5. Interactive Multistep Convergence Solver Lab
+    // ============================================================
+    function parseNumberOrFrac(raw) {
+      const s = raw.trim();
+      if (!s) return NaN;
+      if (s.includes('/')) {
+        const parts = s.split('/');
+        if (parts.length !== 2) return NaN;
+        const num = Number(parts[0].trim());
+        const den = Number(parts[1].trim());
+        if (!isFinite(num) || !isFinite(den) || den === 0) return NaN;
+        return num / den;
+      }
+      const val = Number(s);
+      return isFinite(val) ? val : NaN;
+    }
+
+    function formatNiceNum(x, digits = 6) {
+      if (!isFinite(x)) return 'NaN';
+      if (Math.abs(x - Math.round(x)) < 1e-9) return String(Math.round(x));
+      // Check simple fractions a/b for b <= 24
+      for (let b = 2; b <= 24; b++) {
+        const a = Math.round(x * b);
+        if (Math.abs(x - a / b) < 1e-9) {
+          return `\\frac{${a}}{${b}}`;
+        }
+      }
+      return Number(x.toFixed(digits)).toString();
+    }
+
+    function formatPlainNum(x, digits = 6) {
+      if (Math.abs(x - Math.round(x)) < 1e-9) return String(Math.round(x));
+      return Number(x.toFixed(digits)).toString();
+    }
+
+    function solveCharEq(p) {
+      // Solves f(R) = R^{k+1} - sum_{j=0}^{k} p_j R^{k-j} = 0 for unique R > 0
+      const k = p.length - 1;
+      const P = p.reduce((acc, v) => acc + v, 0);
+
+      if (Math.abs(P - 1) < 1e-12) return 1.0;
+
+      // Exact quadratic formula for k === 1
+      if (k === 1) {
+        return (p[0] + Math.sqrt(p[0] * p[0] + 4 * p[1])) / 2;
+      }
+      // Single-step k === 0
+      if (k === 0) {
+        return p[0];
+      }
+
+      // Monotone function g(R) = 1 - sum_{j=0}^k p_j * R^{-(j+1)}
+      const g = R => {
+        let sum = 0;
+        for (let j = 0; j <= k; j++) {
+          if (p[j] !== 0) sum += p[j] * Math.pow(R, -(j + 1));
+        }
+        return 1 - sum;
+      };
+
+      let lo, hi;
+      if (P > 1) {
+        lo = Math.pow(P, 1 / (k + 1));
+        hi = P;
+      } else {
+        lo = P;
+        hi = Math.pow(P, 1 / (k + 1));
+      }
+
+      // Widen slightly to be safe against float rounding at endpoints
+      lo = Math.max(1e-12, lo * 0.999999);
+      hi = hi * 1.000001;
+
+      for (let iter = 0; iter < 120; iter++) {
+        const mid = 0.5 * (lo + hi);
+        if (g(mid) < 0) lo = mid;
+        else hi = mid;
+      }
+      return 0.5 * (lo + hi);
+    }
+
+    function buildRecurrenceLatex(Cabs, p) {
+      const parts = [];
+      for (let j = 0; j < p.length; j++) {
+        if (p[j] === 0) continue;
+        const idx = j === 0 ? 'n' : `n-${j}`;
+        const expStr = Math.abs(p[j] - 1) < 1e-9 ? '' : `^{${formatNiceNum(p[j], 4)}}`;
+        parts.push(`|e_{${idx}}|${expStr}`);
+      }
+      const cStr = Math.abs(Cabs - 1) < 1e-9 ? '' : `${formatNiceNum(Cabs, 5)} \\cdot `;
+      return `|e_{n+1}| = ${cStr}${parts.join(' \\cdot ')}`;
+    }
+
+    function buildCharEqLatex(p) {
+      const k = p.length - 1;
+      const rhsTerms = [];
+      for (let j = 0; j <= k; j++) {
+        if (p[j] === 0) continue;
+        const deg = k - j;
+        const coeff = formatNiceNum(p[j], 4);
+        if (deg === 0) {
+          rhsTerms.push(coeff);
+        } else {
+          const rPow = deg === 1 ? 'R' : `R^{${deg}}`;
+          const prefix = Math.abs(p[j] - 1) < 1e-9 ? '' : `${coeff} \\cdot `;
+          rhsTerms.push(`${prefix}${rPow}`);
+        }
+      }
+      const lhs = k + 1 === 1 ? 'R' : `R^{${k + 1}}`;
+      return `${lhs} = ${rhsTerms.join(' + ')}`;
+    }
+
+    function detectSymbolicR(p, R) {
+      // Exact integer or simple fraction?
+      if (Math.abs(R - Math.round(R)) < 1e-9) {
+        return String(Math.round(R));
+      }
+      if (p.length === 2 && Number.isInteger(p[0]) && Number.isInteger(p[1])) {
+        const disc = p[0] * p[0] + 4 * p[1];
+        const sq = Math.round(Math.sqrt(disc));
+        if (sq * sq === disc) {
+          return formatNiceNum(R, 6);
+        }
+        if (p[0] === 0) {
+          return `\\sqrt{${p[1]}} \\approx ${R.toFixed(6)}`;
+        }
+        return `\\frac{${p[0]} + \\sqrt{${disc}}}{2} \\approx ${R.toFixed(6)}`;
+      }
+      // Check pure delay: only p[k] > 0
+      const nonZero = p.map((v, i) => ({ v, i })).filter(x => x.v > 0);
+      if (nonZero.length === 1 && nonZero[0].i > 0) {
+        const deg = nonZero[0].i + 1;
+        return `${formatNiceNum(nonZero[0].v, 4)}^{1/${deg}} \\approx ${R.toFixed(6)}`;
+      }
+      return `${R.toFixed(6)}`;
+    }
+
+    function runSolver() {
+      const out = document.getElementById('labOutput');
+      const rawC = document.getElementById('labConst').value;
+      const rawP = document.getElementById('labInput').value;
+
+      const Cval = parseNumberOrFrac(rawC);
+      if (!isFinite(Cval) || Cval === 0) {
+        out.innerHTML = `
+          <div class="callout danger">
+            <div class="callout-title">❌ קבוע $C$ לא תקין</div>
+            <div>יש להזין מספר ממשי שונה מאפס (ניתן גם שבר כמו <span class="mono">1/8</span> או מספר עשרוני כמו <span class="mono">0.5</span>). אם $C=0$, השגיאה מתאפסת מיד ואינה מוגדרת כיחס התכנסות אסימפטוטי.</div>
+          </div>
+        `;
+        renderLatexInside(out);
+        return;
+      }
+
+      const tokens = rawP.split(/[\s,]+/).filter(Boolean);
+      if (tokens.length === 0) {
+        out.innerHTML = `
+          <div class="callout warn">
+            <div class="callout-title">⚠️ חסרה רשימת מעריכים</div>
+            <div>הזינו לפחות מעריך אחד חיובי עבור $p_0, p_1, \\dots$ מופרד בפסיקים (למשל <span class="mono">1, 1</span> או <span class="mono">1, 0, 4</span>).</div>
+          </div>
+        `;
+        renderLatexInside(out);
+        return;
+      }
+
+      let p = [];
+      for (const tok of tokens) {
+        const v = parseNumberOrFrac(tok);
+        if (!isFinite(v) || v < 0) {
+          out.innerHTML = `
+            <div class="callout danger">
+              <div class="callout-title">❌ מעריך לא תקין: <span class="mono">${tok}</span></div>
+              <div>כל המעריכים חייבים להיות מספרים אי-שליליים ($p_j \\ge 0$, כולל שברים כמו <span class="mono">1/2</span>).</div>
+            </div>
+          `;
+          renderLatexInside(out);
+          return;
+        }
+        p.push(v);
+      }
+
+      if (p.length > 8) {
+        out.innerHTML = `
+          <div class="callout warn">
+            <div class="callout-title">⚠️ יותר מדי שלבים (מקסימום 8)</div>
+            <div>כדי לשמור על טבלת שלבים קריאה, הזינו עד 8 מעריכים ($p_0$ עד $p_7$).</div>
+          </div>
+        `;
+        renderLatexInside(out);
+        return;
+      }
+
+      // Trim trailing zeros so k reflects the true oldest error
+      let trimmedNote = false;
+      while (p.length > 1 && p[p.length - 1] === 0) {
+        p.pop();
+        trimmedNote = true;
+      }
+
+      const P = p.reduce((a, b) => a + b, 0);
+      if (P <= 0) {
+        out.innerHTML = `
+          <div class="callout danger">
+            <div class="callout-title">❌ כל המעריכים הם אפס</div>
+            <div>חייב להופיע לפחות מעריך אחד חיובי ($p_j > 0$) כדי שיהיה יחס שגיאה תלוי בשגיאות קודמות.</div>
+          </div>
+        `;
+        renderLatexInside(out);
+        return;
+      }
+
+      const Cabs = Math.abs(Cval);
+      const hadNegC = Cval < 0;
+      const k = p.length - 1;
+      const R = solveCharEq(p);
+      const isLinear = Math.abs(P - 1) < 1e-11;
+      const isSublinear = P < 1 - 1e-11;
+
+      // Compute A and exponent E_A
+      let EA, A, W = 0;
+      if (isLinear) {
+        for (let j = 0; j <= k; j++) W += (j + 1) * p[j];
+        EA = W;
+        A = Math.pow(Cabs, 1 / W);
+      } else {
+        EA = (P - 1) / (R - 1);
+        A = Math.pow(Cabs, 1 / EA);
+      }
+
+      // Verify residual of characteristic equation
+      let rhsEval = 0;
+      for (let j = 0; j <= k; j++) rhsEval += p[j] * Math.pow(R, k - j);
+      const charRes = Math.abs(Math.pow(R, k + 1) - rhsEval);
+
+      // Build ladder rows
+      const S = m => {
+        if (m === 0) return 0;
+        if (Math.abs(R - 1) < 1e-11) return m;
+        return (Math.pow(R, m) - 1) / (R - 1);
+      };
+
+      const anchorIdx = k === 0 ? 'n' : `n-${k}`;
+      const ladderSteps = [];
+      for (let m = 1; m <= k + 1; m++) {
+        const diff = m - k;
+        const lhsIdx = diff === 0 ? 'n' : (diff > 0 ? `n+${diff}` : `n${diff}`);
+        const aExpSym = m === 1 ? '1' : Array.from({ length: m }, (_, i) => i === 0 ? '1' : (i === 1 ? 'R' : `R^{${i}}`)).join('+');
+        const rExpSym = m === 1 ? 'R' : `R^{${m}}`;
+        ladderSteps.push(`|e_{${lhsIdx}}| \\approx A^{${aExpSym}} |e_{${anchorIdx}}|^{${rExpSym}}`);
+      }
+
+      //LHS and RHS A-exponents evaluated at R
+      const lhsAExp = S(k + 1);
+      let rhsAExp = 0;
+      for (let j = 0; j <= k; j++) {
+        rhsAExp += p[j] * S(k - j);
+      }
+
+      // Status badges
+      let typeBadge = '';
+      if (isSublinear) {
+        typeBadge = '<span class="badge badge-amber">תת-ליניארית (R &lt; 1 — לא לפי הגדרה!)</span>';
+      } else if (isLinear) {
+        if (A >= 1 - 1e-12) {
+          typeBadge = '<span class="badge" style="background:var(--rose-bg);color:var(--rose);">לא מתכנסת! (R = 1, A ≥ 1)</span>';
+        } else {
+          typeBadge = '<span class="badge badge-blue">התכנסות ליניארית (R = 1)</span>';
+        }
+      } else if (Math.abs(R - 2) < 1e-7) {
+        typeBadge = '<span class="badge badge-green">התכנסות ריבועית (R = 2)</span>';
+      } else if (Math.abs(R - 3) < 1e-7) {
+        typeBadge = '<span class="badge badge-green">התכנסות מעוקבת (R = 3)</span>';
+      } else {
+        typeBadge = '<span class="badge badge-green">התכנסות סופר-ליניארית (R &gt; 1)</span>';
+      }
+
+      let warningsHtml = '';
+      if (hadNegC) {
+        warningsHtml += `
+          <div class="callout warn" style="margin-top:0;">
+            <div class="callout-title">⚠️ שים לב לסימן המינוס!</div>
+            <div>הזנת $C = ${formatPlainNum(Cval, 5)} < 0$. מכיוון שהגדרת $R$ ו-$A$ מוגדרת על ערכים מוחלטים $|e_n|$, החישוב מתבצע עם $|C| = ${formatPlainNum(Cabs, 5)} > 0$.</div>
+          </div>
+        `;
+      }
+      if (trimmedNote) {
+        warningsHtml += `
+          <div class="callout" style="margin-top:0;">
+            <div>אפסים מיותרים בסוף הרשימה הושמטו אוטומטית כי שגיאת העוגן האמיתית היא $|e_{${anchorIdx}}|$.</div>
+          </div>
+        `;
+      }
+      if (isLinear && A >= 1 - 1e-12) {
+        warningsHtml += `
+          <div class="callout danger" style="margin-top:0;">
+            <div class="callout-title">🚫 אזהרה: השיטה אינה מתכנסת!</div>
+            <div>עבור התכנסות ליניארית ($R=1$) חובה שיתקיים $A \\in (0, 1)$, אך התקבל $A = ${A.toFixed(6)} \\ge 1$.</div>
+          </div>
+        `;
+      }
+      if (isSublinear) {
+        warningsHtml += `
+          <div class="callout warn" style="margin-top:0;">
+            <div class="callout-title">⚠️ סכום המעריכים $P = ${formatPlainNum(P, 4)} < 1$</div>
+            <div>מכיוון ש-$P < 1$, מתקבל $R = ${R.toFixed(6)} < 1$ (דעיכה תת-ליניארית, שאינה מקיימת את תנאי הקורס $R \\ge 1$).</div>
+          </div>
+        `;
+      }
+
+      const rSym = detectSymbolicR(p, R);
+      const aNice = formatNiceNum(A, 6);
+      const aDisplay = aNice.startsWith('\\frac') ? `${aNice} \\approx ${A.toFixed(6)}` : (Math.abs(A - Math.round(A)) < 1e-9 ? String(Math.round(A)) : A.toFixed(6));
+
+      const bracketHtml = P > 1
+        ? `$P^{\\frac{1}{k+1}} = ${Math.pow(P, 1 / (k + 1)).toFixed(4)} \\le R = ${R.toFixed(4)} \\le P = ${formatPlainNum(P, 4)}$`
+        : (isLinear ? '$P = 1 \\implies R = 1$ בדיוק' : '$P < 1 \\implies R < 1$');
+
+      const goldenAFormula = isLinear
+        ? `A = C^{1/W} = (${formatNiceNum(Cabs, 5)})^{1/${formatNiceNum(W, 4)}}`
+        : `A = C^{\\frac{R-1}{P-1}} = (${formatNiceNum(Cabs, 5)})^{\\frac{${formatPlainNum(R - 1, 5)}}{${formatPlainNum(P - 1, 5)}}}`;
+
+      const vecLatex = k === 0
+        ? `p_0 = ${formatNiceNum(p[0], 4)}`
+        : `(p_0, \\dots, p_{${k}}) = (${p.map(v => formatNiceNum(v, 4)).join(', ')})`;
+
+      const rhsConstLatex = Math.abs(rhsAExp) < 1e-9
+        ? `${formatNiceNum(Cabs, 5)}`
+        : `${formatNiceNum(Cabs, 5)} \\cdot A^{${formatPlainNum(rhsAExp, 5)}}`;
+
+      out.innerHTML = `
+        ${warningsHtml}
+        <div class="badge-row">
+          ${typeBadge}
+          <span class="badge badge-violet">שיטה בת ${k + 1} ${k === 0 ? 'שלב' : 'שלבים'} (עוגן: $|e_{${anchorIdx}}|$)</span>
+          <span class="badge badge-blue">סכום מעריכים $P = ${formatPlainNum(P, 4)}$</span>
+        </div>
+
+        <div class="formula-box">
+          $$ ${buildRecurrenceLatex(Cabs, p)} $$
+        </div>
+
+        <div class="formula-box success">
+          $$ R = ${rSym}, \\qquad A = ${aDisplay} $$
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 24%;">שלב במתכון</th>
+                <th>פיתוח מתמטי ותוצאה</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. וקטור המעריכים והעוגן</strong></td>
+                <td>$${vecLatex}$, קבוע $|C| = ${formatNiceNum(Cabs, 5)}$, שגיאת עוגן $|e_{${anchorIdx}}|$.</td>
+              </tr>
+              <tr>
+                <td><strong>2. סולם החזקות</strong></td>
+                <td>$$ ${ladderSteps.join(', \\quad ')} $$</td>
+              </tr>
+              <tr>
+                <td><strong>3. משוואה אופיינית ל-$R$</strong></td>
+                <td>
+                  $$ ${buildCharEqLatex(p)} \\implies R = ${rSym} $$
+                  <span class="muted-note">חלון שפיות: ${bracketHtml} • שארית משוואה: <span class="mono">${charRes.toExponential(1)}</span></span>
+                </td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>4. משוואת קבועים וכלל הזהב ל-$A$</strong></td>
+                <td>
+                  $$ A^{${formatPlainNum(lhsAExp, 5)}} = ${rhsConstLatex} \\implies A^{${formatPlainNum(EA, 5)}} = ${formatNiceNum(Cabs, 5)} $$
+                  <span class="muted-note">הצלבה בכלל הזהב: $ ${goldenAFormula} = ${aDisplay} $ ✓</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      renderLatexInside(out);
+    }
+
+    function loadPreset(cVal, pVal) {
+      document.getElementById('labConst').value = cVal;
+      document.getElementById('labInput').value = pVal;
+      runSolver();
+    }
+
+    document.getElementById('solveBtn').addEventListener('click', runSolver);
+    document.getElementById('labInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') runSolver();
+    });
+    document.getElementById('labConst').addEventListener('keydown', e => {
+      if (e.key === 'Enter') runSolver();
+    });
+
+    // ============================================================
+    // 6. Boot & KaTeX Initialization
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      drawViz(parseFloat(paramSlider.value));
+      runSolver();
+      let tries = 0;
+      const waitKatex = setInterval(() => {
+        tries++;
+        if (typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          renderLatexInside(document.body);
+        } else if (tries > 80) {
+          clearInterval(waitKatex);
+        }
+      }, 60);
+    });
+  </script>
+</body>
+</html>

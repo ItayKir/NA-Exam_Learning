@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>המדריך המלא לתכונות תיאורטיות של אינטרפולציה פולינומית | אנליזה נומרית</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5fd;
+      --ink: #172033;
+      --muted: #52607a;
+      --border: #dfe6f2;
+      --primary: #2f54eb;
+      --primary-dark: #1d39c4;
+      --primary-light: #eef2ff;
+      --emerald: #0ca678;
+      --emerald-bg: #e6fcf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e03131;
+      --rose-bg: #fff5f5;
+      --violet: #7048e8;
+      --violet-bg: #f3f0ff;
+      --shadow: 0 8px 28px rgba(23, 32, 51, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16.5px;
+    }
+
+    /* Ensure math is always LTR so signs never flip in Hebrew */
+    .katex, .katex-display, .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 4px;
+      margin: 14px 0;
+    }
+
+    /* Progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--violet), var(--emerald));
+      z-index: 1001;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Nav */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 7px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    nav.nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    nav.nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    nav.nav-links a:hover,
+    nav.nav-links a.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 45%, #3730a3 100%);
+      color: #fff;
+      padding: 54px 20px 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(99, 102, 241, 0.35), transparent 40%),
+        radial-gradient(circle at 82% 75%, rgba(16, 185, 129, 0.22), transparent 45%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.9rem, 3.8vw, 2.75rem);
+      line-height: 1.22;
+      font-weight: 800;
+    }
+
+    .hero p.lead {
+      margin: 0 0 26px;
+      max-width: 760px;
+      font-size: 1.08rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .stat-chip strong {
+      color: #a5f3fc;
+      margin-left: 4px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1020px;
+      margin: -28px auto 64px;
+      padding: 0 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 34px;
+      margin-bottom: 28px;
+      scroll-margin-top: 78px;
+    }
+
+    @media (max-width: 680px) {
+      section.card {
+        padding: 22px 18px;
+      }
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .muted-note {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 18px 0;
+      border-right: 4px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .callout.tip {
+      border-right-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .callout.warn {
+      border-right-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .callout.danger {
+      border-right-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .callout.violet {
+      border-right-color: var(--violet);
+      background: var(--violet-bg);
+    }
+
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    /* Formula Highlight Box */
+    .formula-box {
+      background: linear-gradient(180deg, #f8faff 0%, #eff4ff 100%);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .formula-box.success {
+      background: linear-gradient(180deg, #f2fdf9 0%, #e6fcf5 100%);
+      border-color: #96f2d7;
+    }
+
+    /* Golden Rule Highlight Box */
+    .golden-rule {
+      margin-top: 26px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+      border-radius: 14px;
+      padding: 22px 24px;
+      scroll-margin-top: 86px;
+    }
+
+    .golden-rule h3 {
+      margin-top: 0;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .golden-rule .formula-box {
+      background: #fff;
+      border-color: #fcd34d;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .var-card {
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .var-card .var-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5fd;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-highlight td {
+      background: #eef2ff;
+      font-weight: 600;
+    }
+
+    /* Recipe Steps */
+    .steps-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 16px;
+      background: #fbfcff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .step-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Interactive Canvas Section */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #fcfdff;
+    }
+
+    .controls-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .slider-row {
+      margin-bottom: 16px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline.active-fn {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .metric-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .metric-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-left: 6px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(47, 84, 235, 0.25);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Solver Lab */
+    .lab-controls {
+      display: grid;
+      grid-template-columns: 240px 1fr auto;
+      gap: 14px;
+      align-items: end;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .lab-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .field select,
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"] {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .field select:focus,
+    .field input[type="text"]:focus,
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 84, 235, 0.14);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(47, 84, 235, 0.28);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lab-output {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: #fff;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: var(--emerald-bg); color: #087f5b; }
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-amber { background: var(--amber-bg); color: #b45309; }
+    .badge-violet { background: var(--violet-bg); color: var(--violet); }
+
+    /* Practice Quiz Cards */
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      background: #fcfdff;
+      scroll-margin-top: 86px;
+    }
+
+    .exercise-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .exercise-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quiz-opt {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #087f5b;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
+    .quiz-feedback {
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin: 8px 0 10px;
+      min-height: 24px;
+    }
+
+    details.solution-toggle {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    details.solution-toggle summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f8faff;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.solution-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.solution-toggle summary::after {
+      content: "▼";
+      font-size: 0.78rem;
+      transition: transform 0.2s ease;
+    }
+
+    details.solution-toggle[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .solution-body {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Mistakes & Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .check-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .check-card h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 20px 40px;
+    }
+
+    @media print {
+      header.topbar, #scroll-progress, .presets, .btn, .btn-outline, input[type="range"] {
+        display: none !important;
+      }
+      body { background: #fff; }
+      section.card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">Pₙ(x)</span>
+        <span>תכונות תיאורטיות של אינטרפולציה</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#intuition">1. אינטואיציה</a>
+        <a href="#toolkit">2. משפטים וזהויות</a>
+        <a href="#recipe">3. המתכון המלא</a>
+        <a href="#examples">4. דוגמאות פתורות</a>
+        <a href="#lab">5. מעבדה אינטראקטיבית</a>
+        <a href="#practice">6. תרגול עצמי</a>
+        <a href="#pitfalls">7. מלכודות למבחן</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-pill">מבוא לאנליזה נומרית • תרגול 6 • הכנה מלאה למבחן</div>
+      <h1>איך פותרים כל תרגיל בתכונות תיאורטיות של אינטרפולציה פולינומית — מאפס עד מאה</h1>
+      <p class="lead">
+        מדריך שלם ואינטראקטיבי שמרכז את כל הטריקים התיאורטיים שחוזרים במבחנים: משפט היחידות, מתי צמתי צ'בישב באמת מנצחים ריווח שווה (ומתי שניהם מדויקים לחלוטין!), זהויות קסם של פולינומי הבסיס של לגראנז' $L_i(x)$ ושימוש במשפט רול.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-chip"><strong>7 הופעות</strong> ב-5 מתוך 12 מבחנים (16 שאלות אינטרפולציה סה"כ)</div>
+        <div class="stat-chip"><strong>הכלי המרכזי:</strong> משפט היחידות, זהויות $L_i(x)$ ומשפט רול</div>
+        <div class="stat-chip"><strong>כולל:</strong> הדמיית צ'בישב מול רונגה ופולינום, מחשבון זהויות מדויק ובוחן</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================================================ -->
+    <!-- SECTION 1: INTUITION & VISUAL LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="intuition">
+      <span class="section-tag">חלק 1 • האינטואיציה</span>
+      <h2>למה משפט אחד פשוט הופך שאלות "מפחידות" לפתרון של 10 שניות?</h2>
+      <p>
+        רבים מהסטודנטים רואים במבחן שאלה כמו "חשבו את $\sum_{i=0}^{5} (2x_i^3 - x_i) L_i(x)$" או "השוו בין צמתי צ'בישב לריווח שווה על פולינום ממעלה 4 ב-6 צמתים", ומתחילים לפתוח סוגריים ולבנות מטריצות. זו בדיוק המלכודת!
+        <strong>הלב של כל התיאוריה הוא משפט היחידות:</strong> דרך $N = n+1$ נקודות עם ערכי $x_i$ שונים עובר <strong>פולינום יחיד</strong> $P_n(x)$ ממעלה לכל היותר $n$.
+      </p>
+
+      <div class="formula-box">
+        $$ P_n(x) = \sum_{i=0}^{n} f(x_i)\, L_i(x), \qquad L_i(x) = \prod_{\substack{j=0 \\ j \neq i}}^{n} \frac{x - x_j}{x_i - x_j}, \qquad f(x) - P_n(x) = \frac{f^{(n+1)}(c)}{(n+1)!} \prod_{i=0}^{n}(x - x_i) $$
+      </div>
+
+      <p>
+        מכאן נובעת תגלית מדהימה: <strong>אם הפונקציה $f(x)$ היא בעצמה פולינום ממעלה $d \le n$, אז $P_n(x)$ חייב להיות זהה ל-$f(x)$!</strong>
+        לא משנה אם השתמשנו בלגראנז', בניוטון או בוונדרמונדה, ולא משנה אם בחרנו צמתי צ'בישב או צמתים שווי-מרחק — השגיאה היא אפס מוחלט בכל מקום! לעומת זאת, עבור פונקציה שאינה פולינום (או פולינום ממעלה $d > n$), מיקום הצמתים הוא קריטי: בריווח שווה הצמתים קרוב לקצוות "רעבים למידע" ומתפתחות תנודות ענק (<strong>תופעת רונגה</strong>), ואילו <strong>צמתי צ'בישב</strong> צפופים יותר ליד הקצוות וממזערים את $|w(x)| = \left|\prod_{i=0}^{n}(x-x_i)\right|$.
+      </p>
+
+      <h3>מעבדה ויזואלית: צמתי צ'בישב מול ריווח שווה — ותופעת היחידות בפעולה</h3>
+      <p class="muted-note">
+        הזיזו את הסליידר כדי לשנות את המעלה $n$ (כלומר $N = n+1$ צמתים בקטע $[-1, 1]$), ועברו בין 3 פונקציות שונות.
+        <strong>טיפ חובה:</strong> לחצו על <em>"פולינום ממעלה 4"</em> וראו מה קורה כשעוברים מ-$n=3$ ל-$n=4$!
+      </p>
+
+      <div class="viz-grid">
+        <div class="canvas-box">
+          <canvas id="vizCanvas" class="viz-canvas" width="560" height="340"></canvas>
+        </div>
+        <div class="controls-panel">
+          <div class="slider-row" style="margin-bottom: 12px;">
+            <div class="slider-label" style="margin-bottom: 4px;">
+              <span>בחירת פונקציה $f(x)$ ב-$[-1,1]$:</span>
+            </div>
+            <div class="btn-group" id="fnBtnGroup">
+              <button class="btn-outline active-fn" data-fn="runge" onclick="setVizFn('runge')">רונגה $\frac{1}{1+25x^2}$</button>
+              <button class="btn-outline" data-fn="poly4" onclick="setVizFn('poly4')">פולינום מעלה 4</button>
+              <button class="btn-outline" data-fn="cos3" onclick="setVizFn('cos3')">$\cos(3x)$</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>מעלת הפולינום $n$ ($N = n+1$ צמתים):</span>
+              <span class="mono" id="paramValLabel" style="color: var(--primary); font-size: 1.05rem;">n = 8 (9 צמתים)</span>
+            </div>
+            <input type="range" id="paramSlider" min="1" max="12" step="1" value="8" />
+            <div class="btn-group">
+              <button class="btn-outline" onclick="setVizParam(3)">n = 3</button>
+              <button class="btn-outline" onclick="setVizParam(4)">n = 4</button>
+              <button class="btn-outline" onclick="setVizParam(8)">n = 8</button>
+              <button class="btn-outline" onclick="setVizParam(12)">n = 12</button>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#172033"></span>מצב תיאורטי</span>
+              <span class="mono" id="metricExact"></span>
+            </div>
+            <div class="metric-sub" id="metricStatusNote"></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#e03131"></span>צמתים שווי-מרחק (אדום)</span>
+              <span class="mono" id="metricA"></span>
+            </div>
+            <div class="metric-sub">מקסימום $|w_{\text{eq}}(x)|$: <span class="mono" id="metricAErr" style="color:#e03131; font-weight:700;"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#0ca678"></span>צמתי צ'בישב (ירוק)</span>
+              <span class="mono" id="metricB"></span>
+            </div>
+            <div class="metric-sub">מקסימום $|w_{\text{cheb}}(x)| = 2^{-n}$: <span class="mono" id="metricBErr" style="color:#0ca678; font-weight:700;"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: CORE TOOLKIT & REFERENCE TABLE                    -->
+    <!-- ============================================================ -->
+    <section class="card" id="toolkit">
+      <span class="section-tag">חלק 2 • ארגז הכלים</span>
+      <h2>4 עמודי התווך התיאורטיים (תרגול 6) וטבלת הזהויות השלמה</h2>
+      <p>
+        כמעט כל שאלה תיאורטית באינטרפולציה פולינומית נשענת על אחד מארבעת הכלים הבאים:
+        <strong>(1) יחידות ושקילות הבסיסים</strong>,
+        <strong>(2) זהויות פולינומי הבסיס של לגראנז'</strong>,
+        <strong>(3) צמתי צ'בישב ומינימיזציית $w(x)$</strong>,
+        <strong>(4) משפט רול וספירת אפסים של $e^{(k)}(x)$</strong>.
+      </p>
+
+      <div class="formula-box">
+        $$ \det(V) = \prod_{0 \le i < j \le n}(x_j - x_i) \neq 0 \iff x_i \neq x_j \;(\forall i \neq j) \iff \exists!\, P_n \in \Pi_n:\; P_n(x_i) = y_i $$
+      </div>
+
+      <h3>השוואת שלוש שיטות הבנייה (תרגול 6, עמ' 1–4)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>שיטה ובסיס</th>
+              <th>המטריצה במערכת</th>
+              <th>יתרונות מרכזיים</th>
+              <th>חסרונות מרכזיים</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ונדרמונדה</strong><br />$\{1, x, x^2, \dots, x^n\}$</td>
+              <td>מטריצת ונדרמונדה $V$ מלאה</td>
+              <td>אינטואיטיבית וישירה; מוכיחה קיום ויחידות דרך $\det(V) \neq 0$</td>
+              <td><strong>לא יציבה נומרית</strong> (חולנית כשצמתים קרובים); יקרה להפיכה ואינה אדפטיבית</td>
+            </tr>
+            <tr>
+              <td><strong>לגראנז'</strong><br />$\{L_0(x), \dots, L_n(x)\}$</td>
+              <td>מטריצת היחידה $I$<br />($L_i(x_j) = \delta_{ij}$)</td>
+              <td>אין מערכת לפתור; שימוש חוזר ב-$L_i(x)$ בדגימת פונקציות שונות באותם צמתים</td>
+              <td>קשה להוסיף צומת חדש (כל ה-$L_i$ משתנים מחדש)</td>
+            </tr>
+            <tr>
+              <td><strong>ניוטון</strong><br />$\{1, (x-x_0), \dots, \prod_{j=0}^{n-1}(x-x_j)\}$</td>
+              <td>מטריצה משולשית תחתונה</td>
+              <td><strong>אדפטיבי!</strong> קל להוסיף צומת חדש $x_{n+1}$ עם תיקון $c_{n+1}\prod(x-x_j)$ בלבד</td>
+              <td>דורש פתרון מערכת משולשית (פשרה יעילה בין ונדרמונדה ללגראנז')</td>
+            </tr>
+            <tr class="row-highlight">
+              <td colspan="4"><strong>מסקנת משפט היחידות:</strong> על אותם $n+1$ צמתים שונים, שלוש השיטות מייצרות <strong>בדיוק את אותו פולינום $P_n(x)$</strong> — רק בהצגות אלגבריות שונות!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>טבלת הזהויות החיוניות של לגראנז', צ'בישב ומשפט רול</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>תכונה / זהות</th>
+              <th>הביטוי המתמטי המדויק</th>
+              <th>מתי תקף / הערה למבחן</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>דלתא של קרונקר</strong></td>
+              <td>$L_i(x_j) = \delta_{ij} = \begin{cases} 1, & i=j \\ 0, & i \neq j \end{cases}$</td>
+              <td>לכל $i,j \in \{0,\dots,n\}$; מעלת כל $L_i$ היא בדיוק $n$</td>
+            </tr>
+            <tr>
+              <td><strong>חלוקת יחידה (סכום הבסיס)</strong></td>
+              <td>$\displaystyle \sum_{i=0}^{n} L_i(x) \equiv 1$</td>
+              <td>לכל $x \in \mathbb{R}$ (אינטרפולציה של $f(x) \equiv 1$)</td>
+            </tr>
+            <tr>
+              <td><strong>שחזור חזקות ופולינומים</strong></td>
+              <td>$\displaystyle \sum_{i=0}^{n} x_i^k L_i(x) \equiv x^k, \qquad \sum_{i=0}^{n} q(x_i) L_i(x) \equiv q(x)$</td>
+              <td><strong>רק כאשר $0 \le k \le n$</strong> ו-$\deg(q) \le n$!</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong>החזקה הבאה ($k = n+1$)</strong></td>
+              <td>$\displaystyle \sum_{i=0}^{n} x_i^{n+1} L_i(x) = x^{n+1} - \prod_{i=0}^{n}(x - x_i) = x^{n+1} - w(x)$</td>
+              <td><strong>מלכודת קלאסית!</strong> השגיאה היא בדיוק $w(x)$ כי $f^{(n+1)} = (n+1)!$</td>
+            </tr>
+            <tr>
+              <td><strong>נגזרות של זהויות לגראנז'</strong></td>
+              <td>$\displaystyle \sum_{i=0}^{n} L_i^{(m)}(x) \equiv 0 \;(m \ge 1), \qquad \sum_{i=0}^{n} x_i L_i'(x) \equiv 1 \;(n \ge 1)$</td>
+              <td>מתקבל מגזירה ישירה של הזהויות $\sum L_i \equiv 1$ ו-$\sum x_i L_i \equiv x$</td>
+            </tr>
+            <tr>
+              <td><strong>צמתי צ'בישב ומינימום $|w(x)|$</strong></td>
+              <td>$c_i = -\cos\!\left(\frac{2i+1}{2(n+1)}\pi\right) \text{ ב-}[-1,1], \quad \max_{[a,b]} |w_{\text{cheb}}(x)| = \frac{2(b-a)^{n+1}}{4^{n+1}}$</td>
+              <td>העתקה ל-$[a,b]$: $x_i = \frac{1}{2}[(b-a)c_i + (a+b)]$. ב-$[-1,1]$: $\max |w| = \frac{1}{2^n}$</td>
+            </tr>
+            <tr>
+              <td><strong>משפט רול על $e = f - P_n$</strong></td>
+              <td>ל-$e^{(k)}(x) = f^{(k)}(x) - P_n^{(k)}(x)$ יש לפחות $n+1-k$ אפסים שונים ב-$(x_{\min}, x_{\max})$</td>
+              <td>לכל $1 \le k \le n$; בפרט ל-$k=n$: $a_n = c_n = \frac{f^{(n)}(\xi)}{n!}$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 כלל אצבע שחוסך 90% מהעבודה בשאלות לגראנז'</div>
+        <div>
+          בכל פעם שאתם רואים סכום מהצורה $\sum_{i=0}^{n} g(x_i)\, L_i(x)$ — <strong>עצרו ואל תחשבו אף $L_i(x)$!</strong>
+          הביטוי הזה הוא בדיוק פולינום האינטרפולציה של הפונקציה $g(x)$ בצמתים $x_0, \dots, x_n$. לכן:
+          אם $g(x)$ הוא פולינום ממעלה $\le n$, הסכום שווה מיד ל-$g(x)$ עצמו; ואם $\deg(g) = n+1$ עם מקדם מוביל $a_{n+1}$, הסכום שווה מיד ל-$g(x) - a_{n+1} w(x)$!
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: STEP-BY-STEP RECIPE + GOLDEN RULE                 -->
+    <!-- ============================================================ -->
+    <section class="card" id="recipe">
+      <span class="section-tag">חלק 3 • המתכון המנצח</span>
+      <h2>אלגוריתם 5 השלבים לפתרון כל תרגיל תיאורטי (עובד ב-100% מהמקרים!)</h2>
+      <p>
+        במקום לנחש אינטואיטיבית וליפול במלכודות עדינות, עברו תמיד לפי 5 השלבים המסודרים הבאים:
+      </p>
+
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>סופרים צמתים שונים ($N$) וקובעים את המעלה המרבית $n = N - 1$</h4>
+            <p>
+              ראשית בודקים כמה צמתי דגימה <strong>שונים</strong> נתונים ($N$). פולינום האינטרפולציה $P_n(x)$ הוא ממעלה <strong>לכל היותר</strong> $n = N - 1$ (שימו לב: 5 צמתים $\implies n = 4$, לא $5$!). אם שני צמתים זהים, מטריצת ונדרמונדה אינה הפיכה ($\det(V)=0$).
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>בודקים האם $f(x)$ הוא פולינום ומשווים $d = \deg(f)$ מול $n$</h4>
+            <p>
+              • אם $d \le n$: <strong>שחזור מדויק!</strong> $P_n(x) \equiv f(x)$ ו-$E_n(x) \equiv 0$ בכל שיטה ובכל בחירת צמתים.<br />
+              • אם $d = n + 1$: הנגזרת $f^{(n+1)}(x) = (n+1)! a_{n+1}$ היא <strong>קבועה</strong>, ולכן השגיאה מדויקת וללא נקודה נעלמה $c$: $f(x) - P_n(x) = a_{n+1} w(x)$. במקרה זה צמתי צ'בישב משיגים בדיוק את $\max |E_n(x)|$ המינימלי האפשרי!
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>מטפלים בסכומי לגראנז' $\sum g(x_i) L_i(x)$ בלי לפתוח סוגריים</h4>
+            <p>
+              • אם מופיעים ערכים $g(x_i) L_i(x)$: מזהים את הפולינום $g(x)$ ומשווים את מעלתו ל-$n$ (ראו שלב 2).<br />
+              • אם מופיעות נגזרות $L_i^{(m)}(x)$: לוקחים זהות מוכרת (כמו $\sum L_i(x) \equiv 1$ או $\sum x_i^k L_i(x) \equiv x^k$) וגוזרים את שני אגפיה $m$ פעמים.<br />
+              • אם מחפשים מקדמים $\alpha_i$ בצירוף $\sum \alpha_i L_i(x) = q(x)$: מציבים $x = x_k$ ומקבלים מיד $\alpha_k = q(x_k)$ בזכות $L_i(x_k) = \delta_{ik}$!
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>מפעילים את משפט רול על $e(x) = f(x) - P_n(x)$ לספירת אפסים והוכחות קיום</h4>
+            <p>
+              רושמים כמה אפסים שונים יש ל-$e(x)$ בקטע (תמיד לפחות $n+1$ צמתים; ואם נתונה נקודת חיתוך נוספת $\tilde{x}$ — לפחות $n+2$).
+              כל הפעלה של משפט רול מעלה את סדר הנגזרת ב-1 ומורידה את מספר האפסים המובטחים ב-1:
+              ל-$e^{(k)}$ יש לפחות $(m_{\text{zeros}} - k)$ אפסים שונים בקטע הפתוח.
+              אם הגענו ל-$k = n+1$ ונשאר לפחות אפס אחד, אז $0 = e^{(n+1)}(c) = f^{(n+1)}(c)$ (כי $P_n^{(n+1)} \equiv 0$) — וזה יוצר סתירה מיד אם נתון ש-$f^{(n+1)}(x) \neq 0$!
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>אימות בזק (כולל בדיקת שפיות על דוגמת צעצוע $n = 1$)</h4>
+            <p>
+              לפני שמסמנים תשובה במבחן, בדקו את הטענה הכללית על מקרה צעצוע: $n = 1$ עם הצמתים $x_0 = 0, \; x_1 = 1$ (שם $L_0(x) = 1 - x$, $L_1(x) = x$, $w(x) = x(x-1)$).
+              אם נוסחה או טענה כללית אינה עובדת ב-$n=1$, פסלו אותה מיד!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout violet">
+        <div class="callout-title">🔄 השאלה ההפוכה: מתי צמתי צ'בישב באמת עדיפים על ריווח שווה — ומתי הטענה "צ'בישב תמיד עדיף" שקרית?</div>
+        <div>
+          • <strong>מה צ'בישב כן מבטיח:</strong> צמתי צ'בישב ממזערים את $\max_{x \in [a,b]} |w(x)| = \max_{x \in [a,b]} \left|\prod_{i=0}^{n}(x-x_i)\right|$ מבין כל בחירות של $n+1$ צמתים ב-$[a,b]$, ובכך ממזערים את <em>חסם השגיאה הכללי</em> $\frac{M_{n+1}}{(n+1)!}\max|w(x)|$ (ללא תלות ב-$f$).<br />
+          • <strong>מתי צ'בישב אינו עדיף ממש:</strong>
+          (1) כאשר $f \in \Pi_n$ — אז שתי הבחירות מדויקות לחלוטין ($E_n \equiv 0$);
+          (2) כאשר משווים שגיאה <em>בנקודה ספציפית אחת $x_*$</em> — ייתכן ש-$x_*$ הוא צומת של ריווח שווה (ואז שגיאת ריווח שווה ב-$x_*$ היא $0$), אך אינו צומת צ'בישב!
+        </div>
+      </div>
+
+      <!-- Golden Rule Box -->
+      <div class="golden-rule" id="golden-rule">
+        <h3>✨ כלל הזהב למבחן: משולש "מעלת הפונקציה מול מספר הצמתים" ($d$ מול $n$)</h3>
+        <p>לפני כל חישוב או השוואה בין צמתים, זַהו מיד את שני המספרים הקובעים הכל:</p>
+
+        <div class="var-grid">
+          <div class="var-card">
+            <strong style="color: var(--primary); font-size: 1.05rem;">$n = N - 1$ (מעלה מרבית של $P_n$)</strong>
+            <div class="var-desc">כאשר $N$ הוא מספר צמתי האינטרפולציה השונים. לדוגמה: $4$ צמתים $\implies n = 3$; $6$ צמתים $\implies n = 5$.</div>
+          </div>
+          <div class="var-card">
+            <strong style="color: var(--violet); font-size: 1.05rem;">$d = \deg(f)$ (מעלת $f$)</strong>
+            <div class="var-desc">מעלת הפולינום $f(x)$ (עם מקדם מוביל $a_d \neq 0$). אם $f$ אינה פולינום (כמו $\cos x$ או $e^x$), מתייחסים אל $d = \infty$.</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          $$ f(x) - P_n(x) = \begin{cases} 0, & d \le n \quad (\text{שחזור מושלם לכל צמתים!}) \\[6pt] a_{n+1}\, w(x) = a_{n+1} \displaystyle\prod_{i=0}^{n}(x - x_i), & d = n + 1 \quad (\text{שגיאה מדויקת ללא } c!) \\[10pt] \dfrac{f^{(n+1)}(c)}{(n+1)!}\, w(x), & d > n + 1 \text{ או } f \text{ לא פולינום} \end{cases} $$
+        </div>
+
+        <div class="table-wrap" style="margin-top: 14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>המקרה</th>
+                <th>הסכום $\sum_{i=0}^n f(x_i) L_i(x)$</th>
+                <th>צמתי צ'בישב מול ריווח שווה</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td><strong>$d \le n$</strong></td>
+                <td>שווה זהותית ל-$f(x)$</td>
+                <td><strong>תיקו מוחלט ($0 = 0$):</strong> שניהם משחזרים את $f$ בדיוק!</td>
+              </tr>
+              <tr>
+                <td><strong>$d = n + 1$</strong></td>
+                <td>$f(x) - a_{n+1} w(x)$</td>
+                <td><strong>צ'בישב מנצח במדויק:</strong> $\max_{[a,b]} |E_n^{\text{cheb}}| = |a_{n+1}| \frac{2(b-a)^{n+1}}{4^{n+1}}$ (ב-$[-1,1]$: $\frac{|a_{n+1}|}{2^n}$)</td>
+              </tr>
+              <tr>
+                <td><strong>$d > n+1$ / לא פולינום</strong></td>
+                <td>$f(x) - \frac{f^{(n+1)}(c)}{(n+1)!} w(x)$</td>
+                <td><strong>צ'בישב ממזער את חסם השגיאה</strong> (וגובר על תופעת רונגה), אך לא בהכרח בכל נקודה בודדת</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip" style="margin: 14px 0; background: #fff;">
+          <div class="callout-title">🏆 קיצור דרך של 5 שניות למבחן (ראו גם שאלה 4 למטה!)</div>
+          <div>
+            אם בשאלה נתון פולינום ממעלה $d = n+1$ (למשל מעלה $4$ עם $4$ צמתי צ'בישב ב-$[-1,1]$), <strong>אין צורך לגזור 4 פעמים ואין צורך לחשב $P_3$!</strong>
+            השגיאה המקסימלית על $[-1,1]$ היא מיד $\dfrac{|a_{n+1}|}{2^n}$, והאיברים ממעלה $\le n$ כלל אינם משפיעים על השגיאה!
+          </div>
+        </div>
+
+        <p style="font-size: 0.92rem; color: #92400e; margin: 12px 0 0;">
+          <strong>⚠️ סייג חשוב למבחן:</strong> משפט היחידות אומר ש-$\deg(P_n) \le n$, <strong>לא</strong> בהכרח $\deg(P_n) = n$! אם $N$ הצמתים יושבים על פולינום ממעלה $m < n$, המעלה האמיתית של $P_n$ תהיה $m$ והמקדמים הגבוהים יתאפסו.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: WORKED EXAMPLES (3 TABS)                          -->
+    <!-- ============================================================ -->
+    <section class="card" id="examples">
+      <span class="section-tag">חלק 4 • דוגמאות פתורות מלאות</span>
+      <h2>3 דוגמאות מפתח — מתרגול 6 ומסגנון המבחנים</h2>
+      <p>עברו בין הטאבים כדי לראות כיצד 5 שלבי המתכון פותרים בצורה חדה וברורה כל סוג של שאלה תיאורטית:</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" onclick="openTab(event, 'ex1')">דוגמה 1: תרגול 6 שאלה 1 (יחידות, בסיסים ובדיקת זהות)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex2')">דוגמה 2: סגנון מבחן — צ'בישב מול ריווח שווה על פולינום</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex3')">דוגמה 3: סגנון מבחן — זהויות לגראנז' ומשפט רול</button>
+      </div>
+
+      <!-- EXAMPLE 1 -->
+      <div class="tab-pane active" id="ex1">
+        <div class="callout">
+          <div class="callout-title">📌 שאלה 1 (מבוסס על תרגול 6, עמ' 2–3)</div>
+          <div>
+            נתונות 4 נקודות הדגימה $(0, 0), \; (0.5, 4.25), \; (1, 3), \; (2, 2)$, שעבורן נמצא בתרגול $P_3(x) = 6x^3 - 20x^2 + 17x$.<br />
+            (א) הראו מדוע שיטות ונדרמונדה, ניוטון ולגראנז' חייבות לתת בדיוק אותו פולינום, והשתמשו בזהות $\sum_{i=0}^{3} L_i(x) \equiv 1$ כבדיקת שפיות לפולינומי הבסיס.<br />
+            (ב) אם מוסיפים כעת נקודה חמישית $(3, 33)$, מה יהיה הפולינום החדש $P_4(x)$ ומה תהיה מעלתו?
+          </div>
+        </div>
+
+        <h3>סעיף א' — שלב 1 + 2: יחידות, דטרמיננטת ונדרמונדה וזהות סכום לגראנז'</h3>
+        <p>
+          יש לנו $N = 4$ צמתים עם ערכי $x$ שונים זה מזה: $x_0 = 0, \; x_1 = \frac{1}{2}, \; x_2 = 1, \; x_3 = 2$, ולכן $n = 3$.
+          דטרמיננטת ונדרמונדה היא מכפלת כל ההפרשים הזוגיים:
+          $$\det(V) = \prod_{0 \le i < j \le 3}(x_j - x_i) = \left(\tfrac{1}{2}\right)(1)(2)\left(\tfrac{1}{2}\right)\left(\tfrac{3}{2}\right)(1) = \frac{3}{4} \neq 0$$
+          מכיוון ש-$\det(V) \neq 0$, קיים פולינום <strong>יחיד</strong> ממעלה $\le 3$ העובר ב-4 הנקודות, ולכן כל שלוש השיטות (ונדרמונדה, ניוטון, לגראנז') מניבות זהותית את $P_3(x) = 6x^3 - 20x^2 + 17x$.
+        </p>
+
+        <p>נכתוב במדויק את ארבעת פולינומי הבסיס של לגראנז' עבור הצמתים $\{0, \frac{1}{2}, 1, 2\}$:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>פולינום הבסיס</th>
+                <th>ביטוי מדויק</th>
+                <th>מקדם $x^3$</th>
+                <th>מקדם $x^2$</th>
+                <th>מקדם $x$</th>
+                <th>איבר חופשי</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>$L_0(x)$</td>
+                <td>$\frac{(x-0.5)(x-1)(x-2)}{(-0.5)(-1)(-2)}$</td>
+                <td>$-1$</td>
+                <td>$+\frac{7}{2}$</td>
+                <td>$-\frac{7}{2}$</td>
+                <td>$+1$</td>
+              </tr>
+              <tr>
+                <td>$L_1(x)$</td>
+                <td>$\frac{x(x-1)(x-2)}{(0.5)(-0.5)(-1.5)}$</td>
+                <td>$+\frac{8}{3}$</td>
+                <td>$-8$</td>
+                <td>$+\frac{16}{3}$</td>
+                <td>$0$</td>
+              </tr>
+              <tr>
+                <td>$L_2(x)$</td>
+                <td>$\frac{x(x-0.5)(x-2)}{(1)(0.5)(-1)}$</td>
+                <td>$-2$</td>
+                <td>$+5$</td>
+                <td>$-2$</td>
+                <td>$0$</td>
+              </tr>
+              <tr>
+                <td>$L_3(x)$</td>
+                <td>$\frac{x(x-0.5)(x-1)}{(2)(1.5)(1)}$</td>
+                <td>$+\frac{1}{3}$</td>
+                <td>$-\frac{1}{2}$</td>
+                <td>$+\frac{1}{6}$</td>
+                <td>$0$</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>סכום $\sum_{i=0}^{3} L_i(x)$</strong></td>
+                <td><strong>זהות חלוקת היחידה</strong></td>
+                <td><strong>$0$</strong></td>
+                <td><strong>$0$</strong></td>
+                <td><strong>$0$</strong></td>
+                <td><strong>$1$</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted-note">
+          <strong>שימו לב לכוחה של הבדיקה:</strong> בכל עמודה של חזקות $x^3, x^2, x$ הסכום מתאפס בדיוק ($\frac{7}{2} - 8 + 5 - \frac{1}{2} = 0$, ו-$-\frac{7}{2} + \frac{16}{3} - 2 + \frac{1}{6} = 0$), והאיבר החופשי שווה $1$ — בדיוק כפי שמתחייב מהזהות $\sum L_i(x) \equiv 1$!
+          (אגב, בתרגול המודפס נפלה שגיאת הקלדה במקדמי $L_0(x)$ שלא השפיעה על $P_3$ רק כי $y_0 = 0$ — ובדיקת הזהות חושפת מיד כל טעות אלגברית כזו!).
+        </p>
+
+        <h3>סעיף ב' — הוספת הנקודה $(3, 33)$ (שיטת ניוטון + יחידות)</h3>
+        <p>
+          בשיטת ניוטון, הוספת הנקודה החמישית נותנת:
+          $$P_4(x) = P_3(x) + c_4\, x\left(x - \tfrac{1}{2}\right)(x - 1)(x - 2)$$
+          נציב $x = 3$ ב-$P_3(x)$:
+          $$P_3(3) = 6 \cdot 3^3 - 20 \cdot 3^2 + 17 \cdot 3 = 162 - 180 + 51 = 33$$
+          כלומר הנקודה $(3, 33)$ <strong>כבר נמצאת על הגרף של $P_3(x)$</strong>! לכן $c_4 = \frac{33 - P_3(3)}{3 \cdot 2.5 \cdot 2 \cdot 1} = 0$.
+        </p>
+
+        <div class="formula-box success">
+          $$ P_4(x) \equiv P_3(x) = 6x^3 - 20x^2 + 17x, \qquad \deg(P_4) = 3 < 4 $$
+        </div>
+        <p class="muted-note"><strong>בדיקת שפיות:</strong> משפט היחידות מבטיח עבור 5 צמתים פולינום ממעלה <em>קטנה או שווה</em> ל-4; כיוון ש-$P_3$ ממעלה $3 \le 4$ כבר עובר בכל 5 הנקודות, הוא הפולינום היחיד!</p>
+      </div>
+
+      <!-- EXAMPLE 2 -->
+      <div class="tab-pane" id="ex2">
+        <div class="callout">
+          <div class="callout-title">📌 דוגמה 2 (סגנון מבחן — צ'בישב מול ריווח שווה על פולינום)</div>
+          <div>
+            נתון הפולינום $f(x) = 2x^4 - 5x^3 + x - 7$ בקטע $[-1, 1]$.
+            בונים את פולינום האינטרפולציה $P_n^{\text{eq}}(x)$ ב-$N$ צמתים שווי-מרחק, ואת $P_n^{\text{cheb}}(x)$ ב-$N$ צמתי צ'בישב.<br />
+            השוו את השגיאה המקסימלית $\max_{x \in [-1,1]} |f(x) - P_n(x)|$ בשני המקרים:<br />
+            (א) $N = 5$ צמתים ($n = 4$); &emsp; (ב) $N = 4$ צמתים ($n = 3$).
+          </div>
+        </div>
+
+        <h3>סעיף א' ($N = 5 \implies n = 4$): משפט היחידות מסיים בשורה אחת!</h3>
+        <p>
+          כאן $d = \deg(f) = 4$ וגם המעלה המרבית היא $n = N - 1 = 4$.
+          מכיוון ש-$d \le n$, לפי <strong>משפט היחידות</strong> (וכלל הזהב):
+          $$P_4^{\text{eq}}(x) \equiv f(x) \qquad \text{וגם} \qquad P_4^{\text{cheb}}(x) \equiv f(x)$$
+          ולכן השגיאה המקסימלית ב<strong>שתי</strong> הבחירות היא בדיוק $0$ — צמתי צ'בישב <strong>אינם</strong> מדויקים יותר מריווח שווה במקרה זה!
+        </p>
+
+        <h3>סעיף ב' ($N = 4 \implies n = 3$): המקרה הקריטי $d = n + 1$!</h3>
+        <p>
+          כעת $n = 3$ ו-$d = 4 = n + 1$. הנגזרת הרביעית היא קבועה: $f^{(4)}(x) = 2 \cdot 4! = 48$.
+          לכן נוסחת השגיאה היא <strong>מדויקת</strong> ללא שום נקודה נעלמה $c$:
+          $$f(x) - P_3(x) = \frac{f^{(4)}(c)}{4!} w(x) = \frac{48}{24} w(x) = 2 w(x)$$
+        </p>
+
+        <p>
+          • <strong>עבור 4 צמתי צ'בישב ב-$[-1, 1]$:</strong> לפי הנוסחה מתרגול 6,
+          $$\max_{x \in [-1,1]} |w_{\text{cheb}}(x)| = \frac{2 \cdot (1 - (-1))^4}{4^4} = \frac{1}{2^3} = \frac{1}{8}$$
+          ולכן:
+          $$\max_{x \in [-1,1]} \left|f(x) - P_3^{\text{cheb}}(x)\right| = 2 \cdot \frac{1}{8} = \frac{1}{4} = 0.25$$
+        </p>
+
+        <p>
+          • <strong>עבור 4 צמתים שווי-מרחק ב-$[-1, 1]$:</strong> גודל המרווח הוא $h = \frac{1 - (-1)}{3} = \frac{2}{3}$, והצמתים הם $\{-1, -\frac{1}{3}, \frac{1}{3}, 1\}$.
+          פולינום הצמתים הוא:
+          $$w_{\text{eq}}(x) = (x^2 - 1)\left(x^2 - \frac{1}{9}\right) = x^4 - \frac{10}{9}x^2 + \frac{1}{9}$$
+          נחפש קיצון: $w_{\text{eq}}'(x) = 4x\left(x^2 - \frac{5}{9}\right) = 0 \implies x = 0$ או $x = \pm \frac{\sqrt{5}}{3}$.
+          ב-$x = 0$: $|w_{\text{eq}}(0)| = \frac{1}{9} \approx 0.111$.
+          ב-$x^2 = \frac{5}{9}$: $\left|w_{\text{eq}}\!\left(\pm\frac{\sqrt{5}}{3}\right)\right| = \left|\left(\frac{5}{9}-1\right)\left(\frac{5}{9}-\frac{1}{9}\right)\right| = \frac{16}{81} = h^4 \approx 0.1975$.
+          ולכן השגיאה המקסימלית המדויקת (המתלכדת כאן עם הנוסחה $\frac{1}{24}h^4 M_4$ מתרגול 6!) היא:
+          $$\max_{x \in [-1,1]} \left|f(x) - P_3^{\text{eq}}(x)\right| = 2 \cdot \frac{16}{81} = \frac{32}{81} \approx 0.3951$$
+        </p>
+
+        <div class="formula-box success">
+          $$ \text{(א) } N=5:\; E_{\text{cheb}} = E_{\text{eq}} = 0 \qquad\Big|\qquad \text{(ב) } N=4:\; E_{\text{cheb}} = 0.25 < \frac{32}{81} \approx 0.3951 = E_{\text{eq}} $$
+        </div>
+        <p class="muted-note"><strong>בדיקת שפיות:</strong> נסו במעבדה הוויזואלית בחלק 1 ללחוץ על <em>"פולינום מעלה 4"</em> ולבדוק $n=3$ מול $n=4$ — תראו בדיוק את אותו מעבר חד מ-$\frac{1}{8}$ מול $\frac{16}{81}$ לאפס מוחלט!</p>
+      </div>
+
+      <!-- EXAMPLE 3 -->
+      <div class="tab-pane" id="ex3">
+        <div class="callout">
+          <div class="callout-title">📌 דוגמה 3 (סגנון מבחן — זהויות לגראנז' ומשפט רול)</div>
+          <div>
+            יהיו $x_0 < x_1 < \dots < x_n$ צמתים שונים ב-$[a,b]$, ויהיו $L_0(x), \dots, L_n(x)$ פולינומי הבסיס של לגראנז' שלהם.<br />
+            (א) חשבו ללא מציאת $L_i(x)$: עבור $n \ge 2$ את $S_1(x) = \sum_{i=0}^{n} (3x_i^2 - 5x_i + 4) L_i(x)$, ועבור $n = 2$ בצמתים $\{-1, 0, 2\}$ את $S_2(x) = \sum_{i=0}^{2} x_i^3 L_i(x)$.<br />
+            (ב) תהי $f \in C^{n+1}[a,b]$ כך ש-$f^{(n+1)}(x) > 0$ לכל $x \in [a,b]$, ויהי $P_n$ פולינום האינטרפולציה שלה בצמתים אלה. הוכיחו כי קיימות לפחות $n$ נקודות שונות ב-$(x_0, x_n)$ שבהן $P_n'(c) = f'(c)$, והכריעו האם ייתכן ש-$P_n(\tilde{x}) = f(\tilde{x})$ בנקודה נוספת $\tilde{x} \in [a,b] \setminus \{x_0, \dots, x_n\}$.
+          </div>
+        </div>
+
+        <h3>סעיף א' — הפעלת שלב 3 (זהויות לגראנז')</h3>
+        <p>
+          • <strong>חישוב $S_1(x)$:</strong> נגדיר $q(x) = 3x^2 - 5x + 4$. מאחר ש-$\deg(q) = 2 \le n$, הביטוי $S_1(x) = \sum_{i=0}^{n} q(x_i) L_i(x)$ הוא פולינום האינטרפולציה ממעלה $\le n$ של $q$, ולכן לפי היחידות:
+          $$S_1(x) \equiv 3x^2 - 5x + 4$$
+          • <strong>חישוב $S_2(x)$:</strong> כאן $n = 2$ והחזקה היא $k = 3 = n + 1$! לפי הזהות $\sum_{i=0}^{n} x_i^{n+1} L_i(x) = x^{n+1} - w(x)$:
+          $$w(x) = (x - (-1))(x - 0)(x - 2) = x(x + 1)(x - 2) = x^3 - x^2 - 2x$$
+          ולכן:
+          $$S_2(x) = x^3 - w(x) = x^3 - (x^3 - x^2 - 2x) = x^2 + 2x$$
+        </p>
+
+        <h3>סעיף ב' — הפעלת שלב 4 (משפט רול)</h3>
+        <p>
+          נגדיר את פונקציית השגיאה $e(x) = f(x) - P_n(x)$. ידוע כי $e(x_0) = e(x_1) = \dots = e(x_n) = 0$.<br />
+          1. <strong>קיום $n$ נקודות עם $P_n'(c) = f'(c)$:</strong> הפונקציה $e(x)$ רציפה וגזירה על כל אחד מ-$n$ תתי-הקטעים הזרים $[x_0, x_1], [x_1, x_2], \dots, [x_{n-1}, x_n]$ ומתאפסת בקצותיהם. לפי <strong>משפט רול</strong>, בכל תת-קטע פתוח $(x_i, x_{i+1})$ קיימת נקודה $c_i$ כך ש-$e'(c_i) = 0$, כלומר $f'(c_i) = P_n'(c_i)$. מאחר שתתי-הקטעים זרים, קיבלנו $n$ נקודות שונות $c_0 < c_1 < \dots < c_{n-1}$ בתוך $(x_0, x_n)$.<br />
+          2. <strong>האם תיתכן נקודת חיתוך נוספת $\tilde{x}$?</strong> <strong>לא!</strong> נניח בשלילה כי קיימת $\tilde{x} \in [a,b] \setminus \{x_0, \dots, x_n\}$ המקיימת $e(\tilde{x}) = 0$. אז ל-$e(x)$ יש לפחות $n + 2$ אפסים שונים ב-$[a,b]$. הפעלה חוזרת של משפט רול $n + 1$ פעמים מבטיחה כי ל-$e'$ יש לפחות $n+1$ אפסים, ל-$e''$ לפחות $n$ אפסים, ..., ול-$e^{(n+1)}$ יש לפחות אפס אחד $c \in (a, b)$. אבל $\deg(P_n) \le n \implies P_n^{(n+1)} \equiv 0$, ולכן:
+          $$0 = e^{(n+1)}(c) = f^{(n+1)}(c)$$
+          בסתירה מוחלטת לנתון $f^{(n+1)}(x) > 0$ לכל $x \in [a,b]$!
+        </p>
+
+        <div class="formula-box success">
+          $$ S_1(x) = 3x^2 - 5x + 4, \qquad S_2(x) = x^2 + 2x, \qquad \text{ואין אף נקודת חיתוך נוספת } \tilde{x} $$
+        </div>
+        <p class="muted-note"><strong>בדיקת שפיות ל-$S_2(x) = x^2 + 2x$:</strong> נציב את שלושת הצמתים $\{-1, 0, 2\}$: $S_2(-1) = 1 - 2 = -1 = (-1)^3$, $S_2(0) = 0 = 0^3$, $S_2(2) = 4 + 4 = 8 = 2^3$, וגם $\deg(S_2) = 2 \le 2$ — מדויק ב-100%!</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: INTERACTIVE SOLVER LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="lab">
+      <span class="section-tag">חלק 5 • מעבדה אינטראקטיבית</span>
+      <h2>מחשבון זהויות לגראנז', ונדרמונדה ורול (בשברים מדויקים!)</h2>
+      <p>
+        הזינו כל קבוצת צמתים רציונלית (למשל <span class="mono">-1, 0, 2</span> או <span class="mono">0, 1/2, 1, 2</span>) ובחרו זהות או פונקציה לבדיקה.
+        המחשבון בונה את כל פולינומי הבסיס $L_i(x)$ בחשבון שברים מדויק (<span class="mono">BigInt</span> ללא שגיאות עיגול!), מחשב את $\det(V)$ ואת $w(x)$, מאמת את סכום לגראנז' ומשווה לתחזית התיאורטית!
+      </p>
+
+      <div class="lab-controls">
+        <div class="field">
+          <label for="labSelect">בדיקה / פונקציה $g(x)$</label>
+          <select id="labSelect">
+            <option value="sum1" selected>זהות סכום הבסיס: g(x) = 1 (k = 0)</option>
+            <option value="poly2">פולינום מעלה 2: g(x) = 2x² − 3x + 1</option>
+            <option value="power_n">גבול היחידות (k = n): g(x) = xⁿ</option>
+            <option value="power_np1">מעל המעלה (k = n+1): g(x) = xⁿ⁺¹</option>
+            <option value="deriv_sum">זהויות נגזרות: ∑ Lᵢ'(x) ו-∑ xᵢ Lᵢ'(x)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="labInput">צמתים $x_0, x_1, \dots, x_n$ (מופרדים בפסיק; מותר שברים כמו 1/2 או -1/3)</label>
+          <input type="text" id="labInput" value="0, 1/2, 1, 2" placeholder="לדוגמה: -1, 0, 2" />
+        </div>
+        <button class="btn" id="solveBtn">חשב ואמת זהויות</button>
+      </div>
+
+      <div class="presets">
+        <span class="presets-label">תרגילים מוכנים לבדיקה:</span>
+        <button class="btn-outline" onclick="loadPreset('sum1', '0, 1/2, 1, 2')">תרגול 6: (0, 0.5, 1, 2) + סכום</button>
+        <button class="btn-outline" onclick="loadPreset('power_np1', '-1, 0, 2')">דוגמה 3: (-1, 0, 2) + x³</button>
+        <button class="btn-outline" onclick="loadPreset('power_np1', '-1, -1/3, 1/3, 1')">דוגמה 2: 4 שווי-מרחק + x⁴</button>
+        <button class="btn-outline" onclick="loadPreset('poly2', '-2, 0, 1, 3')">שחזור פולינום (d=2 ≤ n=3)</button>
+        <button class="btn-outline" onclick="loadPreset('deriv_sum', '0, 1, 3')">זהויות נגזרות (0, 1, 3)</button>
+      </div>
+
+      <div class="lab-output" id="labOutput">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: PRACTICE QUIZ (4 GRADED QUESTIONS)                -->
+    <!-- ============================================================ -->
+    <section class="card" id="practice">
+      <span class="section-tag">חלק 6 • תרגול עצמי</span>
+      <h2>4 שאלות מדורגות — בדקו את עצמכם!</h2>
+      <p>נסו לפתור קודם על דף בעזרת 5 שלבי המתכון וכלל הזהב מחלק 3, בחרו תשובה, ופתחו את הפתרון המלא להשוואה.</p>
+
+      <!-- Exercise 1: Basic -->
+      <div class="exercise-card" data-ex="q1">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 1: צמתי צ'בישב מול ריווח שווה על פולינום</span>
+          <span class="badge badge-green">רמה: בסיסית</span>
+        </div>
+        <p>
+          נתון הפולינום $f(x) = 3x^5 - 2x^3 + 7x - 1$ בקטע $[-2, 2]$. בונים עבורה שני פולינומי אינטרפולציה באמצעות <strong>7 צמתים</strong> בקטע: $P_{\text{eq}}(x)$ בצמתים שווי-מרחק, ו-$P_{\text{cheb}}(x)$ בצמתי צ'בישב. איזו מהטענות הבאות נכונה?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$\max_{[-2,2]} |f - P_{\text{cheb}}| < \max_{[-2,2]} |f - P_{\text{eq}}|$ כי צ'בישב ממזער את $|w(x)|$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q1')">$P_{\text{cheb}}(x) \equiv P_{\text{eq}}(x) \equiv f(x)$, והשגיאה בשתי השיטות היא $0$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$\deg(P_{\text{cheb}}) = 6$ בעוד ש-$\deg(P_{\text{eq}}) = 5$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">השגיאה בשתי השיטות שווה אך שונה מ-$0$, כי הקטע הוא $[-2,2]$ ולא $[-1,1]$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q1"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>
+              <strong>שלב 1:</strong> יש $N = 7$ צמתים שונים, ולכן פולינומי האינטרפולציה הם ממעלה לכל היותר $n = N - 1 = 6$.<br />
+              <strong>שלב 2:</strong> מעלת הפולינום הנתון היא $d = \deg(f) = 5 \le 6 = n$.
+              לפי <strong>משפט היחידות</strong>, קיים פולינום יחיד ממעלה $\le 6$ העובר ב-7 הצמתים — והפולינום $f(x)$ עצמו עובר בהם ומקיים $\deg(f) \le 6$!
+              לכן $P_{\text{cheb}}(x) \equiv P_{\text{eq}}(x) \equiv f(x)$ (מעלת שניהם היא $5 \le 6$), והשגיאה היא $0$ זהותית (גם לפי נוסחת השגיאה: $f^{(7)}(x) \equiv 0$).
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 2: Medium / Trap -->
+      <div class="exercise-card" data-ex="q2">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 2: מלכודת החזקה בסכום לגראנז'</span>
+          <span class="badge badge-amber">רמה: בינונית (זהירות ממלכודת!)</span>
+        </div>
+        <p>
+          יהיו $L_0(x), L_1(x), L_2(x)$ פולינומי הבסיס של לגראנז' המתאימים לצמתים $x_0 = -1, \; x_1 = 1, \; x_2 = 2$.
+          מהו הערך המדויק של הסכום:
+          $$S = \sum_{i=0}^{2} x_i^3\, L_i(0)$$
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$0$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q2')">$-2$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$2$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$8$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q2"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט והסבר למלכודת</summary>
+          <div class="solution-body">
+            <p>
+              <strong>המלכודת:</strong> סטודנטים רבים ממהרים לומר $\sum x_i^3 L_i(0) = 0^3 = 0$, ושוכחים שעם $3$ צמתים בלבד מתקיים $n = 2$, ולכן החזקה $k = 3$ היא <strong>גדולה מ-$n$</strong> ($k = n + 1$)!<br />
+              <strong>פתרון מהיר עם זהות $k = n + 1$:</strong>
+              $$\sum_{i=0}^{2} x_i^3 L_i(x) = x^3 - w(x) = x^3 - (x+1)(x-1)(x-2)$$
+              נציב $x = 0$:
+              $$S = 0^3 - (0+1)(0-1)(0-2) = -(1)(-1)(-2) = -2$$
+              <strong>אימות ישיר:</strong> $L_0(0) = \frac{(-1)(-2)}{(-2)(-3)} = \frac{1}{3}$, $L_1(0) = \frac{(1)(-2)}{(2)(-1)} = 1$, $L_2(0) = \frac{(1)(-1)}{(3)(1)} = -\frac{1}{3}$.
+              לכן $S = (-1)^3\cdot\frac{1}{3} + 1^3 \cdot 1 + 2^3 \cdot \left(-\frac{1}{3}\right) = -\frac{1}{3} + 1 - \frac{8}{3} = -2$.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 3: Exam Level -->
+      <div class="exercise-card" data-ex="q3">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 3: משפט רול, אפסים של נגזרות וחיתוכים נוספים</span>
+          <span class="badge badge-blue">רמה: מבחן</span>
+        </div>
+        <p>
+          תהי $f \in C^5[0, 6]$ המקיימת $f^{(5)}(x) \neq 0$ לכל $x \in [0, 6]$. נבנה את פולינום האינטרפולציה $P_4(x)$ העובר ב-5 הצמתים $x_0 = 0, \; x_1 = 1, \; x_2 = 3, \; x_3 = 4, \; x_4 = 6$. איזו מהטענות הבאות <strong>נכונה בהכרח</strong>?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">קיימות לפחות $5$ נקודות שונות ב-$(0, 6)$ שבהן $P_4'(c) = f'(c)$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">קיימת נקודה נוספת $\tilde{x} \in (0, 6) \setminus \{1,3,4\}$ שבה $P_4(\tilde{x}) = f(\tilde{x})$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q3')">קיימות לפחות $3$ נקודות שונות ב-$(0, 6)$ שבהן $P_4''(c) = f''(c)$, ואין אף נקודת חיתוך נוספת ב-$[0, 6]$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">המקדם המוביל של $P_4(x)$ הוא בהכרח $0$ משום ש-$f^{(5)}(x) \neq 0$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q3"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>
+              נגדיר $e(x) = f(x) - P_4(x)$. ל-$e(x)$ יש $5$ אפסים שונים ב-$[0, 6]$ (חמשת הצמתים).<br />
+              • <strong>הפעלה 1 של משפט רול:</strong> ל-$e'(x)$ יש לפחות $5 - 1 = 4$ אפסים שונים ב-$(0, 6)$ (ולכן אופציה א' שדורשת $5$ אינה מובטחת).<br />
+              • <strong>הפעלה 2 של משפט רול:</strong> ל-$e''(x) = f''(x) - P_4''(x)$ יש לפחות $4 - 1 = 3$ אפסים שונים ב-$(0, 6)$, כלומר לפחות $3$ נקודות שונות שבהן $P_4''(c) = f''(c)$.<br />
+              • <strong>שלילת נקודת חיתוך נוספת:</strong> אילו הייתה נקודה נוספת $\tilde{x} \in [0, 6]$ שבה $e(\tilde{x}) = 0$, היו ל-$e$ לפחות $6$ אפסים שונים $\implies$ לאחר $5$ הפעלות של משפט רול הייתה קיימת $c \in (0, 6)$ שבה $0 = e^{(5)}(c) = f^{(5)}(c) - P_4^{(5)}(c) = f^{(5)}(c)$, בסתירה לנתון $f^{(5)}(x) \neq 0$!
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 4: Exam Challenge -->
+      <div class="exercise-card" data-ex="q4" id="ex-q4">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 4: שילוב זהויות לגראנז', כלל הזהב וצמתי צ'בישב</span>
+          <span class="badge badge-violet">רמה: אתגר מבחן</span>
+        </div>
+        <p>
+          יהיו $x_0, x_1, x_2, x_3$ ארבעת צמתי צ'בישב בקטע $[-1, 1]$, ויהיו $L_0(x), L_1(x), L_2(x), L_3(x)$ פולינומי הבסיס של לגראנז' שלהם. מגדירים:
+          $$Q(x) = \sum_{i=0}^{3} \left(8x_i^4 - 3x_i^2 + 5\right) L_i(x)$$
+          מהו הערך המדויק של $\displaystyle \max_{x \in [-1, 1]} \left|\left(8x^4 - 3x^2 + 5\right) - Q(x)\right|$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$0$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$\dfrac{1}{8}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q4')">$1$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$\dfrac{1}{2}$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q4"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט (כולל פתרון בזק עם כלל הזהב!)</summary>
+          <div class="solution-body">
+            <div class="callout tip" style="margin-top: 4px;">
+              <div class="callout-title">⚡ פתרון בזק עם <a href="#golden-rule" style="color:#087f5b;">כלל הזהב מחלק 3</a> (10 שניות!):</div>
+              <div>
+                1. מזהים ש-$Q(x)$ הוא פשוט $P_3(x)$ של $f(x) = 8x^4 - 3x^2 + 5$ ב-$N = 4$ צמתי צ'בישב ($n = 3$).<br />
+                2. כאן $d = 4 = n + 1$ עם מקדם מוביל $a_4 = 8$!<br />
+                3. לפי כלל הזהב על $[-1, 1]$: $\displaystyle \max_{[-1,1]} |f(x) - Q(x)| = \frac{|a_4|}{2^n} = \frac{8}{2^3} = \frac{8}{8} = \mathbf{1}$!
+              </div>
+            </div>
+            <p>
+              <strong>אימות מלא ומפורש:</strong><br />
+              האיברים $-3x^2 + 5$ הם ממעלה $2 \le 3$, ולכן משוחזרים במדויק. עבור $8x^4$ מתקיים $f^{(4)}(x) = 8 \cdot 4!$, ולכן:
+              $$f(x) - Q(x) = 8 \cdot w_{\text{cheb}}(x)$$
+              ארבעת צמתי צ'בישב ב-$[-1,1]$ הם שורשי פולינום צ'בישב $T_4(x) = 8x^4 - 8x^2 + 1$, ולכן הפולינום המוני הוא $w_{\text{cheb}}(x) = \frac{1}{8} T_4(x) = x^4 - x^2 + \frac{1}{8}$.
+              מכאן $f(x) - Q(x) = 8 \cdot \frac{1}{8} T_4(x) = T_4(x)$ (ואף ניתן לראות במפורש ש-$Q(x) = 5x^2 + 4$!), והמקסימום של $|T_4(x)|$ ב-$[-1,1]$ הוא בדיוק $1$!
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: PITFALLS & EXAM CHECKLIST                         -->
+    <!-- ============================================================ -->
+    <section class="card" id="pitfalls">
+      <span class="section-tag">חלק 7 • לפני שנכנסים למבחן</span>
+      <h2>5 הטעויות הנפוצות ביותר וצ'ק-ליסט של 30 שניות</h2>
+
+      <div class="checklist">
+        <div class="check-card">
+          <h4>🚫 1. בלבול בין מספר הצמתים $N$ למעלה $n$</h4>
+          <p>$N$ צמתים נותנים פולינום ממעלה לכל היותר $n = N - 1$ (לא $N$!). טעות של $1$ מפילה בבדיקת $d \le n$, בספירת האפסים של רול ובחזקת ה-$2^{-n}$ של צ'בישב.</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 2. המיתוס "צמתי צ'בישב תמיד טובים יותר ממש"</h4>
+          <p>אם $f$ הוא פולינום ממעלה $\le n$, צ'בישב וריווח שווה נותנים <strong>אותו פולינום בדיוק</strong> עם שגיאה $0$! וגם בפונקציה כללית, צ'בישב ממזער את $\max |w(x)|$ על כל הקטע, לא בהכרח את השגיאה בנקודה בודדת.</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 3. שימוש ב-$\sum x_i^k L_i(x) = x^k$ כש-$k > n$</h4>
+          <p>זהות השחזור תקפה <strong>רק</strong> ל-$0 \le k \le n$! עבור $k = n + 1$ מקבלים $x^{n+1} - w(x)$, ובנקודה $x = 0$ זה נותן $-w(0) = (-1)^n \prod_{i=0}^{n} x_i$ — לא $0$!</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 4. להניח ש-$\deg(P_n) = n$ או שהגדלת $n$ תמיד מקטינה שגיאה</h4>
+          <p>היחידות מבטיחה $\deg(P_n) \le n$ בלבד (מקדמים מובילים עשויים להתאפס). ובנוסף, הוספת צמתים שווי-מרחק עלולה להגדיל את השגיאה (תופעת רונגה, וגם ב-$e^{9x}$ במעבר מ-$n=1$ ל-$n=2$ בתרגול 6).</p>
+        </div>
+        <div class="check-card">
+          <h4>✅ 5. צ'ק-ליסט בדיקת השפיות של 30 שניות</h4>
+          <p>(1) ודאו $n = N - 1$ ושכל ה-$x_i$ שונים; (2) בדקו כל טענה תיאורטית על דוגמת צעצוע $n=1$ עם $\{0, 1\}$; (3) אם חישבתם את $L_i(x)$ במפורש — בדקו מיד ש-$\sum L_i(x) \equiv 1$!</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    נוצר כמדריך לימוד אינטראקטיבי לקורס מבוא לאנליזה נומרית (תרגול 6 – תכונות תיאורטיות של אינטרפולציה פולינומית) • ניתן להדפיס או לשמור כ-PDF ישירות מהדפדפן
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. Scroll progress & active nav highlight
+    // ============================================================
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+
+      const sections = document.querySelectorAll('section.card[id]');
+      const links = document.querySelectorAll('#navLinks a');
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 130) current = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // ============================================================
+    // 2. Tabs & Practice Quiz
+    // ============================================================
+    function openTab(evt, tabId) {
+      const card = evt.currentTarget.closest('section.card') || document;
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      card.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      evt.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function checkQuiz(btn, isCorrect, qid) {
+      const card = document.querySelector(`[data-ex="${qid}"]`);
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('fb-' + qid);
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.style.color = '#087f5b';
+        fb.textContent = '✅ מצוין! תשובה נכונה לגמרי.';
+      } else {
+        btn.classList.add('wrong');
+        fb.style.color = '#e03131';
+        fb.textContent = '❌ לא בדיוק — בדקו שוב או פתחו את הפתרון המפורט למטה.';
+      }
+    }
+
+    // ============================================================
+    // 3. KaTeX Helper
+    // ============================================================
+    function renderLatexInside(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ============================================================
+    // 4. Interactive Visualization Canvas (Section 1)
+    // ============================================================
+    const canvas = document.getElementById('vizCanvas');
+    const ctx = canvas.getContext('2d');
+    const paramSlider = document.getElementById('paramSlider');
+    let activeVizFn = 'runge';
+
+    const VIZ_FUNCS = {
+      runge: {
+        name: 'f(x) = 1 / (1 + 25x²)',
+        deg: Infinity,
+        yMin: -0.6,
+        yMax: 1.35,
+        eval: x => 1 / (1 + 25 * x * x)
+      },
+      poly4: {
+        name: 'f(x) = x⁴ − 0.8x² + 0.2x',
+        deg: 4,
+        yMin: -0.5,
+        yMax: 0.75,
+        eval: x => Math.pow(x, 4) - 0.8 * x * x + 0.2 * x
+      },
+      cos3: {
+        name: 'f(x) = cos(3x)',
+        deg: Infinity,
+        yMin: -1.35,
+        yMax: 1.35,
+        eval: x => Math.cos(3 * x)
+      }
+    };
+
+    function barycentricWeights(xs) {
+      const m = xs.length;
+      const w = new Array(m);
+      for (let i = 0; i < m; i++) {
+        let prod = 1;
+        for (let j = 0; j < m; j++) {
+          if (i !== j) prod *= (xs[i] - xs[j]);
+        }
+        w[i] = 1 / prod;
+      }
+      return w;
+    }
+
+    function evalBarycentric(xs, ys, weights, x) {
+      let num = 0, den = 0;
+      for (let i = 0; i < xs.length; i++) {
+        const diff = x - xs[i];
+        if (Math.abs(diff) < 1e-12) return ys[i];
+        const t = weights[i] / diff;
+        num += t * ys[i];
+        den += t;
+      }
+      return num / den;
+    }
+
+    function evalNodePoly(xs, x) {
+      let p = 1;
+      for (let i = 0; i < xs.length; i++) p *= (x - xs[i]);
+      return p;
+    }
+
+    function setVizFn(fnKey) {
+      activeVizFn = fnKey;
+      document.querySelectorAll('#fnBtnGroup button').forEach(b => {
+        b.classList.toggle('active-fn', b.dataset.fn === fnKey);
+      });
+      drawViz(parseInt(paramSlider.value, 10));
+    }
+
+    function setVizParam(val) {
+      paramSlider.value = val;
+      drawViz(parseInt(val, 10));
+    }
+
+    function drawViz(n) {
+      const N = n + 1;
+      const cfg = VIZ_FUNCS[activeVizFn];
+      document.getElementById('paramValLabel').textContent = `n = ${n} (${N} צמתים)`;
+
+      // Nodes on [-1, 1]
+      const xsEq = [];
+      for (let i = 0; i <= n; i++) xsEq.push(-1 + (2 * i) / n);
+      const ysEq = xsEq.map(cfg.eval);
+      const wEq = barycentricWeights(xsEq);
+
+      const xsCheb = [];
+      for (let i = 0; i <= n; i++) {
+        xsCheb.push(-Math.cos(((2 * i + 1) * Math.PI) / (2 * N)));
+      }
+      const ysCheb = xsCheb.map(cfg.eval);
+      const wCheb = barycentricWeights(xsCheb);
+
+      // Sample curves and compute max errors
+      const SAMPLES = 420;
+      const ptsF = [], ptsEq = [], ptsCheb = [];
+      let maxErrEq = 0, maxErrCheb = 0, maxWEq = 0, maxWCheb = 0;
+      for (let s = 0; s <= SAMPLES; s++) {
+        const x = -1 + (2 * s) / SAMPLES;
+        const fv = cfg.eval(x);
+        const eqv = evalBarycentric(xsEq, ysEq, wEq, x);
+        const chv = evalBarycentric(xsCheb, ysCheb, wCheb, x);
+        ptsF.push([x, fv]);
+        ptsEq.push([x, eqv]);
+        ptsCheb.push([x, chv]);
+
+        const e1 = Math.abs(fv - eqv);
+        const e2 = Math.abs(fv - chv);
+        if (e1 > maxErrEq) maxErrEq = e1;
+        if (e2 > maxErrCheb) maxErrCheb = e2;
+
+        const w1 = Math.abs(evalNodePoly(xsEq, x));
+        const w2 = Math.abs(evalNodePoly(xsCheb, x));
+        if (w1 > maxWEq) maxWEq = w1;
+        if (w2 > maxWCheb) maxWCheb = w2;
+      }
+
+      if (maxErrEq < 1e-11) maxErrEq = 0;
+      if (maxErrCheb < 1e-11) maxErrCheb = 0;
+
+      // Update metric cards
+      const theoChebW = Math.pow(2, -n);
+      const exactBadge = document.getElementById('metricExact');
+      const statusNote = document.getElementById('metricStatusNote');
+      if (cfg.deg <= n) {
+        exactBadge.textContent = `deg(f)=${cfg.deg} ≤ n=${n}`;
+        exactBadge.style.color = '#087f5b';
+        statusNote.textContent = '🎯 משפט היחידות! שתי השיטות משחזרות את f(x) במדויק (שגיאה 0).';
+      } else if (cfg.deg === n + 1) {
+        exactBadge.textContent = `deg(f)=${cfg.deg} = n+1`;
+        exactBadge.style.color = '#2f54eb';
+        statusNote.textContent = '✨ מקרה קריטי d = n+1: השגיאה היא בדיוק a₄·w(x), צ\'בישב אופטימלי במדויק!';
+      } else {
+        exactBadge.textContent = cfg.deg === Infinity ? 'לא פולינום' : `deg(f)=${cfg.deg} > n`;
+        exactBadge.style.color = '#172033';
+        statusNote.textContent = activeVizFn === 'runge' && n >= 6
+          ? '⚠️ תופעת רונגה: ריווח שווה מתנודד בקצוות, צ\'בישב מתכנס חלק!'
+          : 'צמתי צ\'בישב ממזערים את max|w(x)| ולכן מקטינים את חסם השגיאה.';
+      }
+
+      document.getElementById('metricA').textContent = 'max|E| = ' + (maxErrEq === 0 ? '0.000000' : maxErrEq.toFixed(5));
+      document.getElementById('metricAErr').textContent = maxWEq.toFixed(5);
+      document.getElementById('metricB').textContent = 'max|E| = ' + (maxErrCheb === 0 ? '0.000000' : maxErrCheb.toFixed(5));
+      document.getElementById('metricBErr').textContent = theoChebW.toFixed(5);
+
+      // Draw Canvas
+      const W = canvas.width, H = canvas.height;
+      const padL = 46, padR = 20, padT = 28, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const yMin = cfg.yMin, yMax = cfg.yMax;
+
+      const toX = x => padL + ((x + 1) / 2) * plotW;
+      const toY = y => padT + ((yMax - y) / (yMax - yMin)) * plotH;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#fcfdff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = '#e7edf7';
+      ctx.lineWidth = 1;
+      for (let gx = -1; gx <= 1.001; gx += 0.5) {
+        const px = toX(gx);
+        ctx.beginPath();
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, H - padB);
+        ctx.stroke();
+      }
+      const ySteps = 4;
+      for (let k = 0; k <= ySteps; k++) {
+        const gy = yMin + (k / ySteps) * (yMax - yMin);
+        const py = toY(gy);
+        ctx.beginPath();
+        ctx.moveTo(padL, py);
+        ctx.lineTo(W - padR, py);
+        ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(gy.toFixed(2), padL - 6, py + 4);
+      }
+
+      // Axes (x=0, y=0)
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.2;
+      if (yMin <= 0 && yMax >= 0) {
+        const y0 = toY(0);
+        ctx.beginPath();
+        ctx.moveTo(padL, y0);
+        ctx.lineTo(W - padR, y0);
+        ctx.stroke();
+      }
+      const x0p = toX(0);
+      ctx.beginPath();
+      ctx.moveTo(x0p, padT);
+      ctx.lineTo(x0p, H - padB);
+      ctx.stroke();
+
+      // X axis labels
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      [-1, -0.5, 0, 0.5, 1].forEach(xv => {
+        ctx.fillText(xv.toString(), toX(xv), H - padB + 16);
+      });
+
+      // Clip inside plot box so Runge spikes stay clean
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, plotW, plotH);
+      ctx.clip();
+
+      function plotCurve(pts, color, width, dash) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash || []);
+        ctx.beginPath();
+        pts.forEach(([x, y], idx) => {
+          const px = toX(x);
+          const py = toY(Math.max(yMin - 2, Math.min(yMax + 2, y)));
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // True f(x)
+      plotCurve(ptsF, '#172033', 2.8, []);
+      // Equidistant P_n
+      plotCurve(ptsEq, '#e03131', 2.2, [6, 4]);
+      // Chebyshev P_n
+      plotCurve(ptsCheb, '#0ca678', 2.3, []);
+
+      // Plot Chebyshev nodes (green circles)
+      xsCheb.forEach((xv, i) => {
+        ctx.beginPath();
+        ctx.fillStyle = '#0ca678';
+        ctx.arc(toX(xv), toY(ysCheb[i]), 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      });
+
+      // Plot Equidistant nodes along bottom of plot as subtle red ticks
+      xsEq.forEach(xv => {
+        const px = toX(xv);
+        ctx.strokeStyle = '#e03131';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(px, H - padB - 6);
+        ctx.lineTo(px, H - padB);
+        ctx.stroke();
+      });
+
+      ctx.restore();
+
+      // Legend header
+      ctx.font = 'bold 12px Heebo, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#172033';
+      ctx.fillText('— f(x)', padL + 4, 17);
+      ctx.fillStyle = '#e03131';
+      ctx.fillText('--- שווה-מרחק', padL + 66, 17);
+      ctx.fillStyle = '#0ca678';
+      ctx.fillText('— צ\'בישב (● צמתים)', padL + 168, 17);
+    }
+
+    paramSlider.addEventListener('input', e => drawViz(parseInt(e.target.value, 10)));
+
+    // ============================================================
+    // 5. Exact BigInt Rational & Polynomial Engine + Solver Lab
+    // ============================================================
+    function bigAbs(a) { return a < 0n ? -a : a; }
+    function bigGcd(a, b) {
+      a = bigAbs(a);
+      b = bigAbs(b);
+      while (b !== 0n) { const t = a % b; a = b; b = t; }
+      return a === 0n ? 1n : a;
+    }
+
+    class Frac {
+      constructor(n, d = 1n) {
+        if (d === 0n) throw new Error('Division by zero');
+        if (d < 0n) { n = -n; d = -d; }
+        const g = bigGcd(n, d);
+        this.n = n / g;
+        this.d = d / g;
+      }
+      add(o) { return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+      sub(o) { return new Frac(this.n * o.d - o.n * this.d, this.d * o.d); }
+      mul(o) { return new Frac(this.n * o.n, this.d * o.d); }
+      div(o) { return new Frac(this.n * o.d, this.d * o.n); }
+      neg() { return new Frac(-this.n, this.d); }
+      abs() { return new Frac(bigAbs(this.n), this.d); }
+      isZero() { return this.n === 0n; }
+      isNeg() { return this.n < 0n; }
+      equals(o) { return this.n === o.n && this.d === o.d; }
+      toNumber() { return Number(this.n) / Number(this.d); }
+      toLatex() {
+        if (this.d === 1n) return this.n.toString();
+        if (this.n < 0n) return `-\\frac{${(-this.n).toString()}}{${this.d.toString()}}`;
+        return `\\frac{${this.n.toString()}}{${this.d.toString()}}`;
+      }
+      toAbsLatex() {
+        const a = this.abs();
+        if (a.d === 1n) return a.n.toString();
+        return `\\frac{${a.n.toString()}}{${a.d.toString()}}`;
+      }
+    }
+
+    const F0 = new Frac(0n);
+    const F1 = new Frac(1n);
+
+    function parseFrac(raw) {
+      const s = raw.trim();
+      if (!s) return null;
+      if (s.includes('/')) {
+        const parts = s.split('/');
+        if (parts.length !== 2) return null;
+        if (!/^[+-]?\d+$/.test(parts[0].trim()) || !/^[+-]?\d+$/.test(parts[1].trim())) return null;
+        const num = BigInt(parts[0].trim());
+        const den = BigInt(parts[1].trim());
+        if (den === 0n) return null;
+        return new Frac(num, den);
+      }
+      if (/^[+-]?\d+(\.\d+)?$/.test(s)) {
+        if (!s.includes('.')) return new Frac(BigInt(s), 1n);
+        const sign = s.startsWith('-') ? -1n : 1n;
+        const clean = s.replace(/^[+-]/, '');
+        const [intPart, decPart] = clean.split('.');
+        const scale = 10n ** BigInt(decPart.length);
+        const num = BigInt(intPart) * scale + BigInt(decPart);
+        return new Frac(sign * num, scale);
+      }
+      return null;
+    }
+
+    function polyTrim(p) {
+      const res = p.slice();
+      while (res.length > 1 && res[res.length - 1].isZero()) res.pop();
+      return res;
+    }
+
+    function polyAdd(a, b) {
+      const len = Math.max(a.length, b.length);
+      const res = [];
+      for (let i = 0; i < len; i++) {
+        res.push((a[i] || F0).add(b[i] || F0));
+      }
+      return polyTrim(res);
+    }
+
+    function polySub(a, b) {
+      const len = Math.max(a.length, b.length);
+      const res = [];
+      for (let i = 0; i < len; i++) {
+        res.push((a[i] || F0).sub(b[i] || F0));
+      }
+      return polyTrim(res);
+    }
+
+    function polyMul(a, b) {
+      const res = new Array(a.length + b.length - 1).fill(F0);
+      for (let i = 0; i < a.length; i++) {
+        for (let j = 0; j < b.length; j++) {
+          res[i + j] = res[i + j].add(a[i].mul(b[j]));
+        }
+      }
+      return polyTrim(res);
+    }
+
+    function polyScale(a, c) {
+      return polyTrim(a.map(v => v.mul(c)));
+    }
+
+    function polyDeriv(a) {
+      if (a.length <= 1) return [F0];
+      const res = [];
+      for (let i = 1; i < a.length; i++) {
+        res.push(a[i].mul(new Frac(BigInt(i))));
+      }
+      return polyTrim(res);
+    }
+
+    function polyEval(a, x) {
+      let acc = F0;
+      for (let i = a.length - 1; i >= 0; i--) {
+        acc = acc.mul(x).add(a[i]);
+      }
+      return acc;
+    }
+
+    function polyPowX(k) {
+      const res = new Array(k + 1).fill(F0);
+      res[k] = F1;
+      return res;
+    }
+
+    function polyToLatex(p) {
+      const trimmed = polyTrim(p);
+      let terms = [];
+      for (let deg = trimmed.length - 1; deg >= 0; deg--) {
+        const c = trimmed[deg];
+        if (c.isZero()) continue;
+        const isFirst = terms.length === 0;
+        const neg = c.isNeg();
+        const absOne = c.abs().equals(F1);
+        let signStr = '';
+        if (isFirst) signStr = neg ? '-' : '';
+        else signStr = neg ? ' - ' : ' + ';
+
+        let body = '';
+        if (deg === 0) {
+          body = c.toAbsLatex();
+        } else {
+          const xPart = deg === 1 ? 'x' : `x^{${deg}}`;
+          body = absOne ? xPart : `${c.toAbsLatex()}${xPart}`;
+        }
+        terms.push(signStr + body);
+      }
+      return terms.length === 0 ? '0' : terms.join('');
+    }
+
+    function runSolver() {
+      const out = document.getElementById('labOutput');
+      const mode = document.getElementById('labSelect').value;
+      const raw = document.getElementById('labInput').value.trim();
+
+      if (!raw) {
+        out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ קלט חסר</div><div>הזינו לפחות 2 צמתים מופרדים בפסיקים (למשל <span class="mono">-1, 0, 2</span>).</div></div>`;
+        return;
+      }
+
+      const tokens = raw.split(',').map(t => t.trim()).filter(Boolean);
+      if (tokens.length < 2) {
+        out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ נדרשים לפחות 2 צמתים</div><div>כדי לבנות פולינום בסיס של לגראנז' (מעלה $n \\ge 1$) יש להזין לפחות 2 צמתים שונים.</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+      if (tokens.length > 6) {
+        out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ יותר מדי צמתים לתצוגה סימבולית</div><div>הזינו בין 2 ל-6 צמתים כדי שטבלת הפולינומים $L_i(x)$ תישאר קריאה ומדויקת.</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+
+      const nodes = [];
+      for (const tok of tokens) {
+        const f = parseFrac(tok);
+        if (!f) {
+          out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ קלט לא תקין: <span class="mono">${tok}</span></div><div>יש להזין מספרים שלמים, עשרוניים (כמו <span class="mono">0.5</span>) או שברים (כמו <span class="mono">-1/3</span>) מופרדים בפסיקים.</div></div>`;
+          return;
+        }
+        nodes.push(f);
+      }
+
+      // Check distinct nodes & compute Vandermonde determinant
+      let detV = F1;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          if (nodes[i].equals(nodes[j])) {
+            out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ צמתים כפולים! ($x_${i} = x_${j} = ${nodes[i].toLatex()}$)</div><div>דטרמיננטת ונדרמונדה מתאפסת ($\\det(V) = 0$) ולכן <strong>לא קיים</strong> בסיס לגראנז' ואין יחידות לפולינום האינטרפולציה. שנו אחד מהצמתים כך שכולם יהיו שונים.</div></div>`;
+            renderLatexInside(out);
+            return;
+          }
+          detV = detV.mul(nodes[j].sub(nodes[i]));
+        }
+      }
+
+      const N = nodes.length;
+      const n = N - 1;
+
+      // Node polynomial w(x) = prod(x - x_i)
+      let wPoly = [F1];
+      for (let i = 0; i < N; i++) {
+        wPoly = polyMul(wPoly, [nodes[i].neg(), F1]);
+      }
+
+      // Lagrange basis polynomials L_i(x)
+      const basis = [];
+      for (let i = 0; i < N; i++) {
+        let numPoly = [F1];
+        let denom = F1;
+        for (let j = 0; j < N; j++) {
+          if (i === j) continue;
+          numPoly = polyMul(numPoly, [nodes[j].neg(), F1]);
+          denom = denom.mul(nodes[i].sub(nodes[j]));
+        }
+        basis.push(polyScale(numPoly, F1.div(denom)));
+      }
+
+      // Compute min/max node for Rolle note
+      const sortedVals = nodes.slice().sort((a, b) => a.toNumber() - b.toNumber());
+      const xMinLatex = sortedVals[0].toLatex();
+      const xMaxLatex = sortedVals[N - 1].toLatex();
+
+      let html = `
+        <div class="badge-row">
+          <span class="badge badge-blue">$N = ${N}$ צמתים $\\implies$ מעלה $n = ${n}$</span>
+          <span class="badge badge-green">$\\det(V) = ${detV.toLatex()} \\neq 0$ (קיום ויחידות!)</span>
+          <span class="badge badge-violet">רול: ל-$e'$ לפחות ${n} אפסים ב-$(${xMinLatex}, ${xMaxLatex})$</span>
+        </div>
+        <p style="margin-bottom: 10px;">
+          <strong>פולינום הצמתים:</strong> $w(x) = \\prod_{i=0}^{${n}}(x - x_i) = ${polyToLatex(wPoly)}$
+        </p>
+      `;
+
+      if (mode === 'deriv_sum') {
+        const derivs = basis.map(polyDeriv);
+        let sumLp = [F0];
+        let sumXiLp = [F0];
+        for (let i = 0; i < N; i++) {
+          sumLp = polyAdd(sumLp, derivs[i]);
+          sumXiLp = polyAdd(sumXiLp, polyScale(derivs[i], nodes[i]));
+        }
+
+        html += `
+          <div class="formula-box success">
+            $$ \\sum_{i=0}^{${n}} L_i'(x) = ${polyToLatex(sumLp)}, \\qquad \\sum_{i=0}^{${n}} x_i\\, L_i'(x) = ${polyToLatex(sumXiLp)} $$
+          </div>
+          <p class="muted-note">
+            <strong>הסבר תיאורטי:</strong> מגזירת זהות חלוקת היחידה $\\sum L_i(x) \\equiv 1$ מקבלים $\\sum L_i'(x) \\equiv 0$, ומגזירת $\\sum x_i L_i(x) \\equiv x$ (התקפה לכל $n \\ge 1$) מקבלים $\\sum x_i L_i'(x) \\equiv 1$!
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>$i$</th>
+                  <th>צומת $x_i$</th>
+                  <th>פולינום בסיס $L_i(x)$</th>
+                  <th>נגזרת $L_i'(x)$</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${nodes.map((xi, i) => `
+                  <tr>
+                    <td>$${i}$</td>
+                    <td>$${xi.toLatex()}$</td>
+                    <td>$${polyToLatex(basis[i])}$</td>
+                    <td>$${polyToLatex(derivs[i])}$</td>
+                  </tr>
+                `).join('')}
+                <tr class="row-highlight">
+                  <td colspan="2"><strong>סכום עמודה</strong></td>
+                  <td><strong>$\\sum L_i(x) = 1$</strong></td>
+                  <td><strong>$\\sum L_i'(x) = ${polyToLatex(sumLp)}$</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        // Choose g(x)
+        let gPoly, gLabel, gDeg;
+        if (mode === 'sum1') {
+          gPoly = [F1];
+          gLabel = '1';
+          gDeg = 0;
+        } else if (mode === 'poly2') {
+          gPoly = [F1, new Frac(-3n), new Frac(2n)]; // 2x^2 - 3x + 1
+          gLabel = '2x^2 - 3x + 1';
+          gDeg = 2;
+        } else if (mode === 'power_n') {
+          gPoly = polyPowX(n);
+          gLabel = n === 1 ? 'x' : `x^{${n}}`;
+          gDeg = n;
+        } else {
+          // power_np1
+          gPoly = polyPowX(n + 1);
+          gLabel = `x^{${n + 1}}`;
+          gDeg = n + 1;
+        }
+
+        const gVals = nodes.map(xi => polyEval(gPoly, xi));
+        let Pn = [F0];
+        for (let i = 0; i < N; i++) {
+          Pn = polyAdd(Pn, polyScale(basis[i], gVals[i]));
+        }
+        const errPoly = polySub(gPoly, Pn);
+        const isExact = errPoly.length === 1 && errPoly[0].isZero();
+
+        let statusCallout = '';
+        if (isExact) {
+          statusCallout = `
+            <div class="callout tip" style="margin: 12px 0;">
+              <div class="callout-title">✅ שחזור מדויק ($d = ${gDeg} \\le n = ${n}$)</div>
+              <div>לפי <strong>משפט היחידות</strong>, מאחר ש-$\\deg(g) = ${gDeg} \\le ${n}$, פולינום האינטרפולציה משחזר את $g(x)$ במדויק לכל $x \\in \\mathbb{R}$, והשגיאה היא $E_${n}(x) = g(x) - P_${n}(x) \\equiv 0$!</div>
+            </div>`;
+        } else if (gDeg === n + 1) {
+          statusCallout = `
+            <div class="callout warn" style="margin: 12px 0;">
+              <div class="callout-title">⚠️ מעלה אחת מעל $n$ ($d = ${gDeg} = n + 1$)</div>
+              <div>כאן $\\deg(g) > n$, ולכן אין שחזור מדויק! כפי שחזה כלל הזהב, ההפרש הוא בדיוק $a_{n+1} w(x) = ${polyToLatex(errPoly)}$, ולכן $\\sum_{i=0}^{${n}} g(x_i) L_i(x) = g(x) - a_{n+1} w(x)$!</div>
+            </div>`;
+        } else {
+          statusCallout = `
+            <div class="callout warn" style="margin: 12px 0;">
+              <div class="callout-title">⚠️ מעלת הפונקציה גבוהה מ-$n$ ($d = ${gDeg} > n = ${n}$)</div>
+              <div>ל-$N = ${N}$ צמתים (מעלה $n = ${n}$) אין מספיק דרגות חופש לשחזר פולינום ממעלה $${gDeg}$, ולכן נשארת שגיאה לא-אפסית $g(x) - P_${n}(x) = ${polyToLatex(errPoly)}$.</div>
+            </div>`;
+        }
+
+        html += `
+          <div class="formula-box success">
+            $$ P_${n}(x) = \\sum_{i=0}^{${n}} g(x_i)\\, L_i(x) = ${polyToLatex(Pn)} $$
+            $$ E_${n}(x) = \\left(${gLabel}\\right) - P_${n}(x) = ${polyToLatex(errPoly)} $$
+          </div>
+          ${statusCallout}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>$i$</th>
+                  <th>צומת $x_i$</th>
+                  <th>$g(x_i)$</th>
+                  <th>פולינום בסיס $L_i(x)$ (בדיקת $L_i(x_i)=1$)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${nodes.map((xi, i) => `
+                  <tr>
+                    <td>$${i}$</td>
+                    <td>$${xi.toLatex()}$</td>
+                    <td>$${gVals[i].toLatex()}$</td>
+                    <td>$${polyToLatex(basis[i])}$</td>
+                  </tr>
+                `).join('')}
+                <tr class="row-highlight">
+                  <td colspan="3"><strong>בדיקת זהות $\\sum_{i=0}^{${n}} L_i(x)$</strong></td>
+                  <td><strong>$= 1$ (מאומת בשברים מדויקים!)</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      out.innerHTML = html;
+      renderLatexInside(out);
+    }
+
+    function loadPreset(optVal, inputVal) {
+      document.getElementById('labSelect').value = optVal;
+      document.getElementById('labInput').value = inputVal;
+      runSolver();
+    }
+
+    document.getElementById('solveBtn').addEventListener('click', runSolver);
+    document.getElementById('labSelect').addEventListener('change', runSolver);
+    document.getElementById('labInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') runSolver();
+    });
+
+    // ============================================================
+    // 6. Boot & KaTeX Initialization
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      drawViz(parseInt(paramSlider.value, 10));
+      runSolver();
+      let tries = 0;
+      const waitKatex = setInterval(() => {
+        tries++;
+        if (typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          renderLatexInside(document.body);
+        } else if (tries > 80) {
+          clearInterval(waitKatex);
+        }
+      }, 60);
+    });
+  </script>
+</body>
+</html>

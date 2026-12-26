@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>המדריך המלא לשיטת ניוטון-רפסון (רגילה ומתוקנת) | מבוא לאנליזה נומרית</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5fd;
+      --ink: #172033;
+      --muted: #52607a;
+      --border: #dfe6f2;
+      --primary: #2f54eb;
+      --primary-dark: #1d39c4;
+      --primary-light: #eef2ff;
+      --emerald: #0ca678;
+      --emerald-bg: #e6fcf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e03131;
+      --rose-bg: #fff5f5;
+      --violet: #7048e8;
+      --violet-bg: #f3f0ff;
+      --shadow: 0 8px 28px rgba(23, 32, 51, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16.5px;
+    }
+
+    /* Ensure math is always LTR so signs never flip in Hebrew */
+    .katex, .katex-display, .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 4px;
+      margin: 14px 0;
+    }
+
+    /* Progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--violet), var(--emerald));
+      z-index: 1001;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Nav */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 7px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    nav.nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    nav.nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    nav.nav-links a:hover,
+    nav.nav-links a.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 45%, #3730a3 100%);
+      color: #fff;
+      padding: 54px 20px 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(99, 102, 241, 0.35), transparent 40%),
+        radial-gradient(circle at 82% 75%, rgba(16, 185, 129, 0.22), transparent 45%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.9rem, 3.8vw, 2.8rem);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .hero p.lead {
+      margin: 0 0 26px;
+      max-width: 760px;
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .stat-chip strong {
+      color: #a5f3fc;
+      margin-left: 4px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1020px;
+      margin: -28px auto 64px;
+      padding: 0 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 34px;
+      margin-bottom: 28px;
+      scroll-margin-top: 78px;
+    }
+
+    @media (max-width: 680px) {
+      section.card {
+        padding: 22px 18px;
+      }
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .muted-note {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 18px 0;
+      border-right: 4px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .callout.tip {
+      border-right-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .callout.warn {
+      border-right-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .callout.danger {
+      border-right-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .callout.violet {
+      border-right-color: var(--violet);
+      background: var(--violet-bg);
+    }
+
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    /* Formula Highlight Box */
+    .formula-box {
+      background: linear-gradient(180deg, #f8faff 0%, #eff4ff 100%);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .formula-box.success {
+      background: linear-gradient(180deg, #f2fdf9 0%, #e6fcf5 100%);
+      border-color: #96f2d7;
+    }
+
+    /* Golden Rule Highlight Box */
+    .golden-rule {
+      margin-top: 26px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+      border-radius: 14px;
+      padding: 22px 24px;
+      scroll-margin-top: 86px;
+    }
+
+    .golden-rule h3 {
+      margin-top: 0;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .golden-rule .formula-box {
+      background: #fff;
+      border-color: #fcd34d;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .var-card {
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .var-card .var-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5fd;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-highlight td {
+      background: #eef2ff;
+      font-weight: 600;
+    }
+
+    /* Recipe Steps */
+    .steps-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 16px;
+      background: #fbfcff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .step-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Interactive Canvas Section */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #fcfdff;
+    }
+
+    .controls-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .slider-row {
+      margin-bottom: 16px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .metric-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 3px;
+      gap: 8px;
+    }
+
+    .metric-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-left: 6px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(47, 84, 235, 0.25);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Solver Lab */
+    .lab-controls {
+      display: grid;
+      grid-template-columns: 1.4fr 1.2fr 0.75fr 0.65fr auto;
+      gap: 12px;
+      align-items: end;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .lab-controls {
+        grid-template-columns: 1fr 1fr;
+      }
+      .lab-controls .btn {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .lab-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .field select,
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"] {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .field select:focus,
+    .field input[type="text"]:focus,
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 84, 235, 0.14);
+    }
+
+    .field input:disabled {
+      background: #eef2f7;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(47, 84, 235, 0.28);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lab-output {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: #fff;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: var(--emerald-bg); color: #087f5b; }
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-amber { background: var(--amber-bg); color: #b45309; }
+    .badge-violet { background: var(--violet-bg); color: var(--violet); }
+
+    /* Practice Quiz Cards */
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      background: #fcfdff;
+      scroll-margin-top: 86px;
+    }
+
+    .exercise-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .exercise-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quiz-opt {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #087f5b;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
+    .quiz-feedback {
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin: 8px 0 10px;
+      min-height: 24px;
+    }
+
+    details.solution-toggle {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    details.solution-toggle summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f8faff;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.solution-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.solution-toggle summary::after {
+      content: "▼";
+      font-size: 0.78rem;
+      transition: transform 0.2s ease;
+    }
+
+    details.solution-toggle[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .solution-body {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Mistakes & Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .check-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .check-card h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 20px 40px;
+    }
+
+    @media print {
+      header.topbar, #scroll-progress, .presets, .btn, .btn-outline, input[type="range"] {
+        display: none !important;
+      }
+      body { background: #fff; }
+      section.card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">xₙ₊₁</span>
+        <span>שיטת ניוטון-רפסון</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#intuition">1. אינטואיציה</a>
+        <a href="#toolkit">2. ארגז הכלים</a>
+        <a href="#recipe">3. המתכון המלא</a>
+        <a href="#examples">4. דוגמאות פתורות</a>
+        <a href="#lab">5. מעבדה אינטראקטיבית</a>
+        <a href="#practice">6. תרגול עצמי</a>
+        <a href="#pitfalls">7. מלכודות למבחן</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-pill">מבוא לאנליזה נומרית • תרגולים 4–5 • הכנה מלאה למבחן</div>
+      <h1>איך פותרים כל תרגיל בשיטת ניוטון-רפסון (רגילה ומתוקנת) — מאפס עד מאה</h1>
+      <p class="lead">
+        מהמשיק הגיאומטרי ועד ניתוח סדר ההתכנסות ($R, A$), ריבוי שורשים, תיקון ניוטון וזיהוי מלכודות של התבדרות, מחזוריות וחלוקה באפס — כל הכלים להוציא 100 בכל שאלת ניוטון-רפסון במבחן.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-chip"><strong>9 מתוך 12 מבחנים</strong> (10 שאלות — הנושא ה-2 הכי נפוץ!)</div>
+        <div class="stat-chip"><strong>הכלי המרכזי:</strong> נקודת שבת $g_c(x) = x - c\frac{f(x)}{f'(x)}$ + ניתוח $g'(r)$</div>
+        <div class="stat-chip"><strong>כולל:</strong> הדמיית משיקים חיה + מעבדת רגיל מול מתוקן + 4 שאלות תרגול</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================================================ -->
+    <!-- SECTION 1: INTUITION & VISUAL LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="intuition">
+      <span class="section-tag">חלק 1 • האינטואיציה</span>
+      <h2>למה "לגלוש על המשיק" כל כך מהר — ומתי הכול משתבש?</h2>
+      <p>
+        אנחנו רוצים לפתור משוואה לא-ליניארית $f(x) = 0$. במקום לחלק קטע לחצי בכל צעד (שיטת החצייה), שיטת ניוטון-רפסון מנצלת גם את <strong>שיפוע</strong> הפונקציה: בנקודה הנוכחית $(x_n, f(x_n))$ מעבירים את קו המשיק $y - f(x_n) = f'(x_n)(x - x_n)$, וקובעים שהקירוב הבא $x_{n+1}$ הוא נקודת החיתוך של המשיק עם ציר $x$ ($y = 0$):
+      </p>
+
+      <div class="formula-box">
+        $$ x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}, \qquad\text{כלומר איטרציית נקודת שבת עם }\; g(x) = x - \frac{f(x)}{f'(x)} $$
+      </div>
+
+      <p>
+        כאשר הניחוש ההתחלתי $x_0$ קרוב מספיק לשורש <strong>פשוט</strong> ($f(r)=0$ ו-$f'(r)\neq 0$), המשיק "נצמד" לפונקציה כל כך טוב שמספר הספרות המדויקות <strong>מכפיל את עצמו בכל איטרציה</strong> (התכנסות ריבועית, $R \ge 2$).
+        <strong>אבל</strong> — בדיוק כפי שראינו בתרגול 5 — יש לשיטה 3 חולשות קריטיות שחוזרות שוב ושוב במבחנים:
+        (1) ניחוש רחוק שעלול להיכנס ל<strong>מחזוריות (אוסילציות)</strong> או לברוח;
+        (2) היתקלות בנקודת קיצון שבה $f'(x_n) = 0$ (משיק אופקי — <strong>חלוקה באפס</strong>);
+        (3) <strong>שורש מרובה</strong> ($f(r) = f'(r) = 0$), שבו ההתכנסות צונחת לליניארית ודורשת את <em>שיטת ניוטון המתוקנת</em>.
+      </p>
+
+      <h3>מעבדה ויזואלית: התכנסות ריבועית מול מחזוריות וקפיצה ליד קיצון</h3>
+      <p class="muted-note">
+        גררו את הסליידר של נקודת ההתחלה $x_0$ על הפונקציה הקלאסית $f(x) = x^3 - 2x + 2$ (בעלת שורש יחיד ב-$r \approx -1.7693$ ונקודות קיצון ב-$x = \pm\sqrt{2/3} \approx \pm 0.8165$). ראו איך הקפיצות לאורך המשיקים מתכנסות בבזק משמאל ל-$-0.85$, אך נלכדות במחזור $0 \leftrightarrow 1$ או עפות הרחק מהגרף ליד הקיצון!
+      </p>
+
+      <div class="viz-grid">
+        <div class="canvas-box">
+          <canvas id="vizCanvas" class="viz-canvas" width="560" height="350"></canvas>
+        </div>
+        <div class="controls-panel">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>ניחוש התחלתי $x_0$:</span>
+              <span class="mono" id="paramValLabel" style="color: var(--primary); font-size: 1.05rem;">-2.40</span>
+            </div>
+            <input type="range" id="paramSlider" min="-2.60" max="1.60" step="0.02" value="-2.40" />
+            <div class="btn-group">
+              <button class="btn-outline" onclick="setVizParam(-2.40)">התכנסות מהירה (-2.4)</button>
+              <button class="btn-outline" onclick="setVizParam(0.00)">מחזור 0↔1 (0.0)</button>
+              <button class="btn-outline" onclick="setVizParam(-0.82)">ליד קיצון (-0.82)</button>
+              <button class="btn-outline" onclick="setVizParam(1.20)">תנודות (1.2)</button>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#0ca678"></span>שורש מדויק $r$</span>
+              <span class="mono" id="metricExact">-1.769292</span>
+            </div>
+            <div class="metric-sub">מצב: <strong id="metricStatus"></strong></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#2f54eb"></span>אחרי 2 צעדים ($x_2$)</span>
+              <span class="mono" id="metricA"></span>
+            </div>
+            <div class="metric-sub">שגיאה $|x_2 - r|$: <span class="mono" id="metricAErr" style="color:#2f54eb; font-weight:700;"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#e03131"></span>אחרי 5 צעדים ($x_5$)</span>
+              <span class="mono" id="metricB"></span>
+            </div>
+            <div class="metric-sub">שגיאה $|x_5 - r|$: <span class="mono" id="metricBErr" style="color:#e03131; font-weight:700;"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: CORE TOOLKIT & REFERENCE TABLE                    -->
+    <!-- ============================================================ -->
+    <section class="card" id="toolkit">
+      <span class="section-tag">חלק 2 • ארגז הכלים</span>
+      <h2>ניתוח סדר ההתכנסות ($R, A$), שורש מרובה ושיטת ניוטון המתוקנת</h2>
+      <p>
+        מתרגול 4 זכור לנו שהשגיאה מוגדרת $e_n = x_n - r$, ושיטה איטרטיבית מתכנסת מסדר $R \ge 1$ עם קבוע שגיאה אסימפטוטי $A$ אם $\lim_{n\to\infty} \frac{|e_{n+1}|}{|e_n|^R} = A$ (כאשר עבור $R=1$ נדרש $A \in (0,1)$, ועבור $R>1$ נדרש $A \in (0,\infty)$).
+        מכיוון שניוטון-רפסון הוא <strong>מקרה פרטי של איטרציית נקודת שבת</strong> $x_{n+1} = g(x_n)$, סדר ההתכנסות $R$ שווה לסדר <strong>הנגזרת הראשונה של $g$ שאינה מתאפסת בשורש $r$</strong>, והקבוע האסימפטוטי הוא $A = \frac{|g^{(R)}(r)|}{R!}$.
+      </p>
+
+      <div class="formula-box">
+        $$ g(x) = x - \frac{f(x)}{f'(x)} \;\Longrightarrow\; g'(x) = \frac{f(x)f''(x)}{\big(f'(x)\big)^2}, \qquad \text{ובשורש מריבוי } m \ge 1:\;\; \lim_{x\to r} \frac{f(x)f''(x)}{\big(f'(x)\big)^2} = \frac{m-1}{m} $$
+      </div>
+
+      <p>
+        מכאן נובעת מיד ההבחנה הקריטית בין שורש פשוט לשורש מרובה:
+      </p>
+      <ul>
+        <li><strong>שורש פשוט ($m = 1$, כלומר $f(r)=0, f'(r)\neq 0$):</strong> מתקיים $g'(r) = 0$, ולכן ההתכנסות היא <strong>לפחות ריבועית ($R \ge 2$)</strong>! אם $f''(r) \neq 0$, אז $R = 2$ ו-$A = \frac{|g''(r)|}{2!} = \left|\frac{f''(r)}{2f'(r)}\right|$. אם גם $f''(r) = 0$ (נקודת פיתול בשורש), אז $g''(r)=0$ וההתכנסות היא <strong>מעוקבת ומעלה ($R \ge 3$)</strong>.</li>
+        <li><strong>שורש מרובה ($m \ge 2$, כלומר $f(r)=f'(r)=\dots=f^{(m-1)}(r)=0, \; f^{(m)}(r)\neq 0$):</strong> בשיטה הרגילה מתקיים $\lim_{x\to r} g'(x) = \frac{m-1}{m} \neq 0$, ולכן הסדר צונח ל<strong>ליניארי ($R=1$)</strong> עם $A = \frac{m-1}{m}$! כדי להחזיר התכנסות ריבועית ($R \ge 2$), עוברים ל<strong>שיטת ניוטון המתוקנת</strong> (בשתי דרכים שקולות: כש-$m$ ידוע, או דרך $u(x)=\frac{f(x)}{f'(x)}$ כש-$m$ לא ידוע).</li>
+      </ul>
+
+      <h3>טבלת השוואה מרכזית למבחן — כל גרסאות ניוטון-רפסון מול שיטת החצייה</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>שיטה / מקרה</th>
+              <th>פונקציית האיטרציה $g(x)$</th>
+              <th>סדר התכנסות $R$</th>
+              <th>קבוע אסימפטוטי $A$</th>
+              <th>הערה חשובה למבחן</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ניוטון רגיל — שורש פשוט ($m=1, f''(r)\neq 0$)</td>
+              <td>$x - \dfrac{f(x)}{f'(x)}$</td>
+              <td>$R = 2$ (ריבועי)</td>
+              <td>$\left|\dfrac{f''(r)}{2f'(r)}\right|$</td>
+              <td>מהיר מאוד; דורש ניחוש קרוב</td>
+            </tr>
+            <tr>
+              <td>ניוטון רגיל — שורש פשוט עם פיתול ($f''(r)=0$)</td>
+              <td>$x - \dfrac{f(x)}{f'(x)}$</td>
+              <td>$R \ge 3$ (מעוקב+)</td>
+              <td>$\dfrac{|g^{(R)}(r)|}{R!}$</td>
+              <td>למשל $f(x)=\cos(x)$ בשורש $\frac{\pi}{2}$</td>
+            </tr>
+            <tr>
+              <td>ניוטון רגיל — שורש מרובה ($m \ge 2$)</td>
+              <td>$x - \dfrac{f(x)}{f'(x)}$</td>
+              <td>$R = 1$ (ליניארי!)</td>
+              <td>$\dfrac{m-1}{m}$</td>
+              <td>ל-$m=2$ כמו חצייה ($0.5$); ל-$m\ge 3$ <strong>איטי מחצייה!</strong></td>
+            </tr>
+            <tr class="row-highlight">
+              <td>ניוטון מתוקן (כש-$m$ ידוע)</td>
+              <td>$x - m\cdot\dfrac{f(x)}{f'(x)}$</td>
+              <td>$R \ge 2$ (מחזיר ריבועי!)</td>
+              <td>$\left|\dfrac{h'(r)}{m\,h(r)}\right|$ *</td>
+              <td>$\lim_{x\to r} g_m'(x) = 1-m+m\frac{m-1}{m}=0$</td>
+            </tr>
+            <tr class="row-highlight">
+              <td>ניוטון מתוקן (כש-$m$ לא ידוע, דרך $u=\frac{f}{f'}$)</td>
+              <td>$x - \dfrac{f(x)f'(x)}{\big(f'(x)\big)^2 - f(x)f''(x)}$</td>
+              <td>$R \ge 2$ (מחזיר ריבועי!)</td>
+              <td>$\left|\dfrac{h'(r)}{m\,h(r)}\right|$ *</td>
+              <td>לא דורש לדעת $m$, אך דורש $f''(x)$</td>
+            </tr>
+            <tr>
+              <td>שיטת החצייה (נקודת ייחוס מתרגול 4)</td>
+              <td>חציית קטע $[a,b]$</td>
+              <td>$R = 1$ (ליניארי)</td>
+              <td>$\dfrac{1}{2} = 0.5$</td>
+              <td>שיטה ליניארית מהירה מחצייה $\iff A < 0.5$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted-note">* כאשר כותבים $f(x) = (x-r)^m h(x)$ עם $h(r)\neq 0$.</p>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 תנאי ההתכנסות המובטחת בקטע $[a,b]$ (משפט בנך מתרגול 4 + תרגול 5 שאלה 2)</div>
+        <div>
+          כדי להוכיח ששיטת ניוטון-רפסון מתכנסת לשורש <strong>מכל ניחוש התחלתי</strong> $x_0 \in [a,b]$, יש לבדוק שני תנאים (בנוסף לרציפות $g$ ו-$f'(x)\neq 0$ בקטע):
+          <strong>(1) תנאי כיווץ:</strong> $|g'(x)| = \left|\frac{f(x)f''(x)}{(f'(x))^2}\right| \le k < 1$ לכל $x \in [a,b]$.
+          <strong>(2) מיפוי "לתוך":</strong> $g(x) \in [a,b]$ לכל $x \in [a,b]$.
+          <br /><strong>קיצור דרך מתרגול 5:</strong> אם $g'(x)$ שומרת על סימן קבוע בקטע (כלומר $g$ מונוטונית), מספיק לבדוק שתנאי ה"לתוך" מתקיים <em>רק בקצוות</em> $g(a), g(b) \in [a,b]$!
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: STEP-BY-STEP RECIPE + GOLDEN RULE                 -->
+    <!-- ============================================================ -->
+    <section class="card" id="recipe">
+      <span class="section-tag">חלק 3 • המתכון המנצח</span>
+      <h2>אלגוריתם 5 השלבים לפתרון כל תרגיל בניוטון-רפסון (עובד ב-100% מהמקרים!)</h2>
+      <p>בין אם השאלה מבקשת לגזור נוסחה, לנתח סדר התכנסות, למצוא תחום התכנסות או לתקן שורש מרובה — עבדו לפי חמשת השלבים האלו:</p>
+
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>כתיבת $f(x)=0$, בניית $g(x)$ ופישוט אלגברי חובה</h4>
+            <p>
+              העבירו את המשוואה לצורה $f(x)=0$, גזרו בזהירות את $f'(x)$ (שימו לב לכלל המכפלה והשרשרת!), והציבו ב-$g(x) = x - \frac{f(x)}{f'(x)}$.
+              <strong>חוק ברזל:</strong> צמצמו מיד גורמים משותפים ($e^x$, חזקות של $(x-r)$ או $\sin x$) <em>לפני</em> שאתם גוזרים את $g(x)$!
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>זיהוי השורש $r$ וריבויו $m$ (או סדר שברי $p$)</h4>
+            <p>
+              מצאו את הנגזרת הראשונה שלא מתאפסת ב-$r$: אם $f(r)=f'(r)=\dots=f^{(m-1)}(r)=0$ ו-$f^{(m)}(r)\neq 0$, אז הריבוי הוא $m$.
+              אם הפונקציה אינה פולינומית/גזירה אינסוף פעמים (כמו $|\sin x|^{5/2}$ בתרגול 5), כתבו את ההתנהגות הדומיננטית $f(x) \sim K(x-r)^p$ סביב $r$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>חישוב $g'(r)$ לקביעת סדר ההתכנסות $R$ והקבוע $A$</h4>
+            <p>
+              חשבו $g'(r)$ (או $\lim_{x\to r} g'(x)$).
+              אם $0 < |g'(r)| < 1$: ההתכנסות <strong>ליניארית ($R=1$)</strong> עם $A = |g'(r)|$ — השוו ל-$0.5$ אם השאלה משווה לשיטת החצייה!
+              אם $g'(r) = 0$: ההתכנסות <strong>לפחות ריבועית ($R \ge 2$)</strong> — בדקו את $g''(r)$ (ועבור שורש פשוט: $g''(r)=\frac{f''(r)}{f'(r)}$, כך ש-$A=\left|\frac{f''(r)}{2f'(r)}\right|$).
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>תיקון לשורש מרובה או מציאת תחום התכנסות מובטח</h4>
+            <p>
+              <strong>נדרש להחזיר $R \ge 2$?</strong> אם הריבוי $m$ (או $p$) ידוע, הגדירו $g_m(x) = x - m\frac{f(x)}{f'(x)}$ והראו בעזרת לופיטל/גבול כי $\lim_{x\to r} g_m(x)=r$ ו-$\lim_{x\to r} g_m'(x)=0$. אם $m$ לא ידוע, הפעילו ניוטון על $u(x)=\frac{f(x)}{f'(x)}$.
+              <br /><strong>נדרש תחום התכנסות?</strong> פתרו $|g'(x)|<1$, ודאו ש-$f'(x)\neq 0$ בקטע, והוכיחו ש-$g$ ממפה את הקטע לתוך עצמו.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>בדיקת מקרי כשל + בדיקת שפיות (כולל בדיקת שפיות)</h4>
+            <p>
+              בדקו האם יש נקודות שבהן $f'(x)=0$ (קיצון), האם ניחוש נתון יוצר מחזור $g(g(x_0))=x_0$ (כאשר $g(x_0)\neq x_0$), או האם $x_1$ יוצא מתחום ההגדרה.
+              לבסוף עשו בדיקת שפיות: ודאו ש-$\lim_{x\to r}g(x)=r$, ושבדיקת צעד אחד מ-$x_0$ קרוב ל-$r$ אכן מקרבת אל השורש.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout violet">
+        <div class="callout-title">🔄 הווריאנט החוזר במבחנים: שיטת ניוטון מוכללת עם פרמטר $c$</div>
+        <div>
+          לעיתים קרובות במבחנים נותנים את האיטרציה $x_{n+1} = x_n - c\cdot\frac{f(x_n)}{f'(x_n)}$ עבור שורש מריבוי $m$ (או סדר שברי $p$) ושואלים עבור אילו ערכי $c$:
+          (א) השיטה מתכנסת מקומית; (ב) השיטה מהירה משיטת החצייה; (ג) ההתכנסות סופר-ליניארית ($R \ge 2$).
+          כלל הזהב שמתחת פותר את שלושת הסעיפים האלו בשורה אחת!
+        </div>
+      </div>
+
+      <!-- Golden Rule Box -->
+      <div class="golden-rule" id="golden-rule">
+        <h3>✨ כלל הזהב למבחן: נוסחת-העל $g_c'(r) = 1 - \dfrac{c}{p}$</h3>
+        <p>עבור כל פונקציה שבקרבת השורש $r$ מתנהגת כמו $f(x) \sim K(x-r)^p$ ($p > 0$, ובפרט $p=m$ עבור שורש מריבוי שלם $m$) ושיטת האיטרציה $g_c(x) = x - c\cdot\frac{f(x)}{f'(x)}$:</p>
+
+        <div class="var-grid">
+          <div class="var-card">
+            <strong style="color: var(--primary); font-size: 1.05rem;">$p$ (או $m$) — סדר/ריבוי השורש</strong>
+            <div class="var-desc">החזקה הדומיננטית של $(x-r)$ בפיתוח $f(x)$ סביב $r$. לדוגמה: $m=1$ בשורש פשוט, $m=3$ בשורש משולש, $p=\frac{5}{2}$ ב-$(\sin x)^{5/2}$.</div>
+          </div>
+          <div class="var-card">
+            <strong style="color: var(--violet); font-size: 1.05rem;">$c$ — מקדם הצעד באיטרציה</strong>
+            <div class="var-desc">הקבוע שכופל את $\frac{f(x)}{f'(x)}$. בשיטת ניוטון הרגילה $c = 1$; בשיטת ניוטון המתוקנת בוחרים $c = p$.</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          $$ g_c'(r) = \lim_{x\to r}\left(1 - c + c\cdot\frac{f(x)f''(x)}{\big(f'(x)\big)^2}\right) = 1 - c + c\cdot\frac{p-1}{p} = 1 - \frac{c}{p} $$
+        </div>
+
+        <div class="callout tip" style="margin: 14px 0; background: #fff;">
+          <div class="callout-title">🏆 תרגום מיידי לתשובה במבחן (תוך 5 שניות!)</div>
+          <div>
+            • <strong>התכנסות סופר-ליניארית ($R \ge 2$):</strong> $g_c'(r) = 0 \iff \mathbf{c = p}$ (כלומר ניוטון מתוקן!).<br />
+            • <strong>התכנסות מקומית ליניארית ($R = 1$):</strong> $|g_c'(r)| < 1 \iff \mathbf{0 < c < 2p}$ (עם $c \neq p$), והקבוע הוא $A = \left|1 - \frac{c}{p}\right|$.<br />
+            • <strong>מהירה משיטת החצייה ($A < \frac{1}{2}$ או $R > 1$):</strong> $\left|1 - \frac{c}{p}\right| < \frac{1}{2} \iff \mathbf{\frac{p}{2} < c < \frac{3p}{2}}$.<br />
+            • <strong>התבדרות מקומית:</strong> $c < 0$ או $c > 2p \implies |g_c'(r)| > 1$.
+          </div>
+        </div>
+
+        <p style="font-size: 0.92rem; color: #92400e; margin: 12px 0 0;">
+          <strong>⚠️ סייג חשוב למבחן:</strong> הנוסחה $g_c'(r)=1-\frac{c}{p}$ מבטיחה תכונות <em>מקומיות</em> בלבד (מניחוש $x_0$ קרוב מספיק לשורש $r$). היא אינה מונעת התבדרות או מחזוריות מניחוש רחוק, ואינה מחליפה את בדיקת $f''(r)=0$ כשרוצים לדעת האם בשורש פשוט הסדר הוא $R=2$ או $R=3$.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: WORKED EXAMPLES (3 TABS)                          -->
+    <!-- ============================================================ -->
+    <section class="card" id="examples">
+      <span class="section-tag">חלק 4 • דוגמאות פתורות מלאות</span>
+      <h2>3 דוגמאות מפתח — מהתרגול ומסגנון המבחנים</h2>
+      <p>עברו בין הטאבים כדי לראות איך אותו מתכון פותר בצורה חלקה כל סוג של שאלה — תחום התכנסות, שורש שברי, ושורש מרובה עם ניוטון מתוקן:</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" onclick="openTab(event, 'ex1')">דוגמה 1: תחום התכנסות ל-$\cos(x)$ (תרגול 5)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex2')">דוגמה 2: שורש שברי מול חצייה (תרגול 5)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex3')">דוגמה 3: שורש משולש ותיקון (סגנון מבחן)</button>
+      </div>
+
+      <!-- EXAMPLE 1 -->
+      <div class="tab-pane active" id="ex1">
+        <div class="callout">
+          <div class="callout-title">📌 שאלת ליבה (תרגול 5, שאלה 2): תחום ההתכנסות של $f(x)=\cos(x)$</div>
+          <div>
+            אנו מחפשים את שורשי הפונקציה $f(x) = \cos(x)$ בתחום $[0, 2\pi]$. מהן נקודות ההתחלה בטווח שמהן <strong>מובטח</strong> ששיטת ניוטון-רפסון תתכנס לאחד השורשים?
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: זיהוי השורשים ובניית $g(x)$</h3>
+        <p>
+          בתחום $[0, 2\pi]$ לפונקציה שני שורשים פשוטים: $r_1 = \frac{\pi}{2}$ ו-$r_2 = \frac{3\pi}{2}$.
+          הנגזרת היא $f'(x) = -\sin(x)$ (מתאפסת ב-$0, \pi, 2\pi$ — שם השיטה כלל לא מוגדרת!), ולכן פונקציית האיטרציה היא:
+          $$ g(x) = x - \frac{f(x)}{f'(x)} = x + \frac{\cos(x)}{\sin(x)} = x + \cot(x) $$
+        </p>
+
+        <h3>שלב 3 + 4א: תנאי הכיווץ $|g'(x)| < 1$</h3>
+        <p>
+          נחשב את הנגזרת של $g(x)$ (גם לפי $\frac{f\cdot f''}{(f')^2}$ וגם ישירות מגזירת $\cot x$):
+          $$ g'(x) = \frac{\cos(x)(-\cos(x))}{(-\sin(x))^2} = -\frac{\cos^2(x)}{\sin^2(x)} $$
+          נדרוש את תכונת הכיווץ $|g'(x)| < 1$:
+          $$ \frac{\cos^2(x)}{\sin^2(x)} < 1 \iff \cos^2(x) < \sin^2(x) \iff \cos^2(x) - \sin^2(x) = \cos(2x) < 0 $$
+          בתחום $[0, 2\pi]$, מתקיים $\cos(2x) < 0$ בדיוק בשני הקטעים:
+          $$ I_1 = \left(\frac{\pi}{4}, \frac{3\pi}{4}\right), \qquad I_2 = \left(\frac{5\pi}{4}, \frac{7\pi}{4}\right) $$
+        </p>
+
+        <h3>שלב 4ב: בדיקת תנאי "לתוך" ($g(I_k) \subseteq I_k$)</h3>
+        <p>
+          לא מספיק לבדוק כיווץ! עלינו לוודא שהאיטרציות לא "בורחות" החוצה מהקטע.
+          מכיוון ש-$g'(x) = -\frac{\cos^2(x)}{\sin^2(x)} \le 0$, הפונקציה $g(x)$ רציפה ו<strong>מונוטונית יורדת</strong> בכל אחד משני הקטעים (ואין בהם נקודות שבהן $\sin x = 0$). לכן מספיק לבדוק את הקצוות:
+          $$ g\!\left(\frac{\pi}{4}\right) = \frac{\pi}{4} + 1 \approx 1.785 \in \left(\frac{\pi}{4}, \frac{3\pi}{4}\right) \approx (0.785, 2.356) $$
+          $$ g\!\left(\frac{3\pi}{4}\right) = \frac{3\pi}{4} - 1 \approx 1.356 \in \left(\frac{\pi}{4}, \frac{3\pi}{4}\right) $$
+          באופן זהה (עקב המחזוריות ב-$\pi$ של $\cot x$) מתקיים $g\!\left(\frac{5\pi}{4}\right) = \frac{5\pi}{4}+1 \in I_2$ ו-$g\!\left(\frac{7\pi}{4}\right) = \frac{7\pi}{4}-1 \in I_2$.
+        </p>
+
+        <div class="formula-box success">
+          $$ \text{התכנסות מובטחת ל-}\; r_1=\frac{\pi}{2}\; \text{ מכל }\; x_0 \in \left(\frac{\pi}{4}, \frac{3\pi}{4}\right), \qquad \text{ול-}\; r_2=\frac{3\pi}{2}\; \text{ מכל }\; x_0 \in \left(\frac{5\pi}{4}, \frac{7\pi}{4}\right) $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות (שלב 5):</strong> בשורש $r_1=\frac{\pi}{2}$ מתקיים $g(\frac{\pi}{2})=\frac{\pi}{2}$ ו-$g'(\frac{\pi}{2})=0$ (ולמעשה גם $f''(\frac{\pi}{2})=0$, כך שההתכנסות אפילו מעוקבת $R=3$!). בין שני הקטעים, סביב $x=\pi$, קיים אזור שבו $f'(\pi)=0$ ומשיקים משגרים את הסדרה רחוק מאוד.
+        </p>
+      </div>
+
+      <!-- EXAMPLE 2 -->
+      <div class="tab-pane" id="ex2">
+        <div class="callout">
+          <div class="callout-title">📌 שורש מריבוי שברי (תרגול 5, שאלה 3): השוואה לשיטת החצייה</div>
+          <div>
+            נתונה הפונקציה בקטע $\left[-\frac{\pi}{4}, \frac{\pi}{4}\right)$:
+            $$ f(x) = \begin{cases} -|\sin(x)|^{5/2}, & -\frac{\pi}{4} \le x < 0 \\ (\sin(x))^{5/2}, & 0 \le x < \frac{\pi}{4} \end{cases} $$
+            מהו סדר ההתכנסות $R$ ומהו הקבוע האסימפטוטי $A$ של ניוטון-רפסון לשורש $r=0$? האם השיטה מהירה או איטית משיטת החצייה? ואיך נתקן אותה להחזרת $R \ge 2$?
+          </div>
+        </div>
+
+        <h3>שלב 1: ניצול סימטריה ובניית $g(x)$ מפושטת</h3>
+        <p>
+          $f(x)$ היא פונקציה <strong>אי-זוגית</strong>, ולכן נגזרתה $f'(x)$ היא <strong>זוגית</strong>. מכאן שלכל $x_0 \in (0, \frac{\pi}{4})$ מתקיים $g(-x_0) = -x_0 - \frac{-f(x_0)}{f'(x_0)} = -g(x_0)$ — סדרות הקירובים משני צדי $0$ סימטריות לחלוטין (בנוסף, הקמירות ב-$(0,\frac{\pi}{4})$ מבטיחה סדרה מונוטונית יורדת המתכנסת ל-$0$). לכן מספיק לנתח על $(0, \frac{\pi}{4})$:
+          $$ f'(x) = \frac{5}{2}(\sin x)^{3/2}\cos x $$
+          נבנה את $g(x)$ ונצמצם <strong>מיד</strong> את $(\sin x)^{3/2}$:
+          $$ g(x) = x - \frac{(\sin x)^{5/2}}{\frac{5}{2}(\sin x)^{3/2}\cos x} = x - \frac{2}{5}\cdot\frac{\sin x}{\cos x} = x - \frac{2}{5}\tan(x) $$
+        </p>
+
+        <h3>שלב 2 + 3: חישוב $g'(0)$ והשוואה לשיטת החצייה</h3>
+        <p>
+          נגזור את הביטוי המפושט (שימו לב כמה קל לגזור אחרי שפישטנו!):
+          $$ g'(x) = 1 - \frac{2}{5}\cdot\frac{1}{\cos^2(x)} \implies g'(0) = 1 - \frac{2}{5} = \frac{3}{5} = 0.6 $$
+          מכיוון ש-$g'(0) = 0.6 \neq 0$ וגם $0.6 \in (0,1)$, ההתכנסות היא <strong>ליניארית ($R = 1$)</strong> עם קבוע אסימפטוטי $A = 0.6$.
+          לעומת זאת, לשיטת החצייה יש $R = 1$ עם $A_{\text{bisection}} = 0.5$. כיוון ש-$0.6 > 0.5$, שיטת ניוטון-רפסון הרגילה במקרה זה <strong>איטית יותר משיטת החצייה</strong>!
+        </p>
+
+        <h3>שלב 4: תיקון השיטה להחזרת $R \ge 2$</h3>
+        <p>
+          סביב $x=0$ מתקיים $\sin x \sim x$, לכן $f(x) \sim x^{5/2}$, כלומר סדר השורש הוא $p = \frac{5}{2}$. לפי כלל הזהב, נבחר $c = \frac{5}{2}$:
+          $$ g_{\text{mod}}(x) = x - \frac{5}{2}\cdot\frac{f(x)}{f'(x)} = x - \tan(x) $$
+          ואכן $g_{\text{mod}}'(0) = 1 - \frac{1}{\cos^2(0)} = 0$ (ואפילו $g_{\text{mod}}''(0)=0, g_{\text{mod}}'''(0)=-2$, כך שההתכנסות המתוקנת היא מעוקבת, $R=3, A=\frac{1}{3}$!).
+        </p>
+
+        <div class="formula-box success">
+          $$ \text{ניוטון רגיל: }\; R=1,\; A = 0.6 > 0.5\;\text{(איטי מחצייה)} \quad\Big|\quad \text{ניוטון מתוקן } \left(c=\frac{5}{2}\right):\; R = 3,\; A = \frac{1}{3} $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות (שלב 5):</strong> הצבה בכלל הזהב: $g'(0) = 1 - \frac{1}{p} = 1 - \frac{1}{5/2} = 1 - \frac{2}{5} = 0.6$. זהה בדיוק!
+        </p>
+      </div>
+
+      <!-- EXAMPLE 3 -->
+      <div class="tab-pane" id="ex3">
+        <div class="callout">
+          <div class="callout-title">📌 שאלה בסגנון מבחן: שורש משולש נסתר, ניוטון מתוקן ופרמטר $c$</div>
+          <div>
+            נתונה הפונקציה $f(x) = e^{x-1} - x - \frac{1}{2}(x-1)^2$ בעלת שורש יחיד $r = 1$.
+            <br />(א) מצאו את ריבוי השורש $m$, ואת סדר ההתכנסות והקבוע האסימפטוטי של ניוטון-רפסון הרגיל.
+            <br />(ב) כתבו את נוסחת ניוטון המתוקנת המחזירה סדר התכנסות ריבועי ($R=2$), ומצאו את הקבוע האסימפטוטי שלה!
+            <br />(ג) עבור אילו ערכי $c$ בשיטה $x_{n+1} = x_n - c\frac{f(x_n)}{f'(x_n)}$ מתקבלת התכנסות מקומית מהירה משיטת החצייה?
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: זיהוי הריבוי $m$ בעזרת הנגזרות</h3>
+        <p>נחשב את ערכי הפונקציה ונגזרותיה בנקודה $r = 1$:</p>
+        <ul>
+          <li>$f(x) = e^{x-1} - x - \frac{1}{2}(x-1)^2 \implies f(1) = 1 - 1 - 0 = 0$.</li>
+          <li>$f'(x) = e^{x-1} - 1 - (x-1) = e^{x-1} - x \implies f'(1) = 1 - 1 = 0$. (שימו לב: לכל $x \neq 1$, $e^{x-1} > x$, לכן $f'(x) > 0$ בכל מקום פרט ל-$r=1$ — אין נקודות קיצון מפריעות!)</li>
+          <li>$f''(x) = e^{x-1} - 1 \implies f''(1) = 0$.</li>
+          <li>$f'''(x) = e^{x-1} \implies f'''(1) = 1 \neq 0$.</li>
+        </ul>
+        <p>לכן השורש $r = 1$ הוא שורש מ<strong>ריבוי $m = 3$</strong>.</p>
+
+        <h3>שלב 3: ניתוח ניוטון רגיל (סעיף א')</h3>
+        <p>
+          בניוטון רגיל ($c=1$):
+          $$ g(x) = x - \frac{e^{x-1} - x - \frac{1}{2}(x-1)^2}{e^{x-1} - x}, \qquad g'(1) = \lim_{x\to 1}\frac{f(x)f''(x)}{(f'(x))^2} = \frac{m-1}{m} = \frac{2}{3} $$
+          לכן ההתכנסות היא <strong>ליניארית ($R=1$)</strong> עם קבוע אסימפטוטי $A = \frac{2}{3} \approx 0.6667$ (איטית יותר משיטת החצייה!).
+        </p>
+
+        <h3>שלב 4: ניוטון מתוקן ומציאת $A$ המדויק (סעיף ב') + טווח $c$ (סעיף ג')</h3>
+        <p>
+          להחזרת סדר התכנסות ריבועי בוחרים $c = m = 3$:
+          $$ g_3(x) = x - 3\cdot\frac{e^{x-1} - x - \frac{1}{2}(x-1)^2}{e^{x-1} - x} $$
+          כדי למצוא את הקבוע האסימפטוטי $A$, נפתח בטור טיילור סביב $r=1$ עם $h = x - 1$:
+          $$ f(1+h) = \frac{h^3}{6} + \frac{h^4}{24} + O(h^5) = h^3\underbrace{\left(\frac{1}{6} + \frac{h}{24} + O(h^2)\right)}_{h_{\text{rem}}(1+h)}, \qquad f'(1+h) = \frac{h^2}{2} + \frac{h^3}{6} + O(h^4) $$
+          נציב ב-$e_{n+1} = g_3(1+h) - 1$:
+          $$ g_3(1+h) - 1 = h - 3\cdot\frac{\frac{h^3}{6}\left(1 + \frac{h}{4} + \dots\right)}{\frac{h^2}{2}\left(1 + \frac{h}{3} + \dots\right)} = h - h\left(1 + \frac{h}{4} - \frac{h}{3} + O(h^2)\right) = \frac{1}{12}h^2 + O(h^3) $$
+          לכן עבור השיטה המתוקנת מתקיים <strong>$R = 2$</strong> עם קבוע אסימפטוטי <strong>$A = \frac{1}{12} \approx 0.0833$</strong>!
+        </p>
+        <p>
+          <strong>לסעיף (ג):</strong> לפי כלל הזהב, $g_c'(1) = 1 - \frac{c}{3}$. השיטה מהירה מחצייה כאשר $|g_c'(1)| < \frac{1}{2}$:
+          $$ -\frac{1}{2} < 1 - \frac{c}{3} < \frac{1}{2} \iff \frac{1}{2} < \frac{c}{3} < \frac{3}{2} \iff \frac{3}{2} < c < \frac{9}{2} $$
+        </p>
+
+        <div class="formula-box success">
+          $$ \text{(א) } m=3,\; R=1,\; A=\frac{2}{3} \quad\Big|\quad \text{(ב) } c=3 \implies R=2,\; A=\frac{1}{12} \quad\Big|\quad \text{(ג) } \frac{3}{2} < c < \frac{9}{2} $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות (שלב 5):</strong> התחילו מ-$x_0 = 2$ ($e_0 = 1$). בניוטון רגיל מקבלים $x_1 \approx 1.6961$ ($e_1 \approx 0.696 \approx \frac{2}{3} e_0$). בניוטון מתוקן ($c=3$) מקבלים כבר בצעד הראשון $x_1 \approx 1.0883$ ($e_1 \approx 0.0883 \approx \frac{1}{12} e_0^2$), ובצעד השני $e_2 \approx 6.5 \times 10^{-4}$! תוכלו לראות זאת מיד במעבדה האינטראקטיבית למטה.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: INTERACTIVE SOLVER LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="lab">
+      <span class="section-tag">חלק 5 • מעבדה אינטראקטיבית</span>
+      <h2>סימולטור איטרציות: ניוטון רגיל מול ניוטון מתוקן + יחסי שגיאה בזמן אמת</h2>
+      <p>
+        בחרו פונקציה מהתרגול או מדוגמאות המבחן, בחרו מצב הרצה והזינו ניחוש התחלתי $x_0$ (אפשר גם ביטויים כמו <span class="mono">pi/3</span>).
+        המעבדה תריץ את האיטרציות, תבדוק אוטומטית חלוקה באפס או מחזוריות, ותציג טבלה חיה של השגיאות והיחסים $\frac{|e_n|}{|e_{n-1}|}$ ו-$\frac{|e_n|}{|e_{n-1}|^2}$ כדי שתראו את סדר ההתכנסות $R$ ואת $A$ בעיניים!
+      </p>
+
+      <div class="lab-controls">
+        <div class="field">
+          <label for="labFunc">פונקציה $f(x)$</label>
+          <select id="labFunc">
+            <option value="mult3_ex3" selected>e^(x-1) - x - 0.5(x-1)²  [m=3, r=1]</option>
+            <option value="sin52_t5">sign(x)·|sin(x)|^(5/2)  [תרגול 5 ש'3, p=2.5]</option>
+            <option value="cos_t5">cos(x)  [תרגול 5 ש'2, r=π/2, R=3]</option>
+            <option value="mult2">(x-1)²·eˣ  [m=2, r=1, קיצון ב-(-1)]</option>
+            <option value="cubic_cycle">x³ - 2x + 2  [m=1, מחזור ב-0↔1]</option>
+            <option value="simple_sqrt">x² - 2  [m=1, r=√2, קלאסי]</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="labMethod">שיטת חישוב</label>
+          <select id="labMethod">
+            <option value="compare" selected>השוואה: רגיל מול מתוקן (c=p)</option>
+            <option value="standard">ניוטון-רפסון רגיל (c=1)</option>
+            <option value="modified_c">ניוטון מוכלל (בחירת c)</option>
+            <option value="modified_u">ניוטון מתוקן ללא m (דרך u=f/f')</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="labX0">ניחוש $x_0$</label>
+          <input type="text" id="labX0" value="2" placeholder="למשל 2 או pi/3" />
+        </div>
+        <div class="field">
+          <label for="labC">מקדם $c$</label>
+          <input type="number" id="labC" value="3" step="0.5" />
+        </div>
+        <button class="btn" id="solveBtn">הרץ איטרציות</button>
+      </div>
+
+      <div class="presets">
+        <span class="presets-label">תרגילים מוכנים לבדיקה:</span>
+        <button class="btn-outline" onclick="loadPreset('mult3_ex3', 'compare', '2', 3)">דוגמה 3: שורש משולש (רגיל מול מתוקן)</button>
+        <button class="btn-outline" onclick="loadPreset('sin52_t5', 'compare', '0.6', 2.5)">תרגול 5 ש'3: sin^(5/2) (רגיל מול מתוקן)</button>
+        <button class="btn-outline" onclick="loadPreset('cos_t5', 'standard', '1.1', 1)">תרגול 5 ש'2: cos(x) התכנסות מעוקבת</button>
+        <button class="btn-outline" onclick="loadPreset('cubic_cycle', 'standard', '0', 1)">מלכודת מחזוריות: x³-2x+2 (x₀=0)</button>
+        <button class="btn-outline" onclick="loadPreset('mult2', 'standard', '-1', 1)">מלכודת f'(x)=0: (x-1)²eˣ (x₀=-1)</button>
+        <button class="btn-outline" onclick="loadPreset('mult2', 'modified_u', '2.2', 2)">שורש כפול: ניוטון דרך u=f/f'</button>
+      </div>
+
+      <div class="lab-output" id="labOutput">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: PRACTICE QUIZ (4 GRADED QUESTIONS)                -->
+    <!-- ============================================================ -->
+    <section class="card" id="practice">
+      <span class="section-tag">חלק 6 • תרגול עצמי</span>
+      <h2>4 שאלות מדורגות — בדקו את עצמכם!</h2>
+      <p>נסו לפתור קודם על דף בעזרת המתכון מחלק 3, בחרו תשובה, ופתחו את הפתרון המלא להשוואה.</p>
+
+      <!-- Exercise 1: Basic -->
+      <div class="exercise-card" data-ex="q1">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 1: בניית נוסחת ניוטון-רפסון וביצוע איטרציה ראשונה</span>
+          <span class="badge badge-green">רמה: בסיסית</span>
+        </div>
+        <p>
+          רוצים לקרב את $\sqrt[3]{5}$ על ידי פתרון המשוואה $f(x) = x^3 - 5 = 0$ בשיטת ניוטון-רפסון החל מניחוש התחלתי $x_0 = 2$.
+          מהי נוסחת האיטרציה המפושטת ומהו הערך המדויק של $x_1$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$x_{n+1} = \dfrac{2x_n^3 - 5}{3x_n^2}$, ו-$x_1 = \dfrac{11}{12}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q1')">$x_{n+1} = \dfrac{2x_n^3 + 5}{3x_n^2}$, ו-$x_1 = \dfrac{7}{4} = 1.75$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$x_{n+1} = \dfrac{4x_n^3 - 5}{3x_n^2}$, ו-$x_1 = \dfrac{9}{4} = 2.25$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$x_{n+1} = x_n - \dfrac{3x_n^2}{x_n^3 - 5}$, ו-$x_1 = -2$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q1"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p><strong>שלב 1:</strong> כאן $f(x) = x^3 - 5$ ונגזרתה $f'(x) = 3x^2$. נציב בנוסחת ניוטון-רפסון ונאחד למכנה משותף (זהירות עם המינוס על $-5$!):</p>
+            $$ x_{n+1} = x_n - \frac{x_n^3 - 5}{3x_n^2} = \frac{3x_n^3 - (x_n^3 - 5)}{3x_n^2} = \frac{2x_n^3 + 5}{3x_n^2} $$
+            <p><strong>שלב 2:</strong> נציב $x_0 = 2$:</p>
+            $$ x_1 = \frac{2 \cdot 2^3 + 5}{3 \cdot 2^2} = \frac{16 + 5}{12} = \frac{21}{12} = \frac{7}{4} = 1.75 $$
+            <p class="muted-note"><strong>בדיקת שפיות:</strong> $\sqrt[3]{5} \approx 1.710$, ואכן $2 \to 1.75$ כבר קרוב מאוד לשורש (בעוד $2.25$ מתרחק ו-$-2$ מהפך את $f/f'$).</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 2: Medium / Trap -->
+      <div class="exercise-card" data-ex="q2">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 2: ניוטון-רפסון רגיל מול שיטת החצייה בשורש מרובה</span>
+          <span class="badge badge-amber">רמה: בינונית (זהירות ממלכודת!)</span>
+        </div>
+        <p>
+          נתונה הפונקציה $f(x) = (x - 2)^4 \cos(x - 2)$. מפעילים את שיטת ניוטון-רפסון <strong>הרגילה</strong> מניחוש התחלתי $x_0$ הקרוב מאוד לשורש $r = 2$.
+          מה נכון לומר על ההתכנסות לשורש $r=2$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">התכנסות ריבועית ($R=2$), ולכן מהירה משמעותית מחצייה</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">התכנסות ליניארית ($R=1$) עם $A = 0.25$, ולכן מהירה מחצייה</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q2')">התכנסות ליניארית ($R=1$) עם $A = 0.75$, ולכן איטית יותר מחצייה</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">השיטה לא תתכנס כלל כיוון ש-$f'(2) = 0$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q2"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט והסבר למלכודת</summary>
+          <div class="solution-body">
+            <p><strong>שלב 1 (זיהוי הריבוי):</strong> בנקודה $r = 2$ מתקיים $\cos(2-2) = \cos(0) = 1 \neq 0$, ולכן $f(x) = (x-2)^4 h(x)$ עם $h(2)=1\neq 0$. מכאן שהשורש $r=2$ הוא מריבוי <strong>$m = 4$</strong>.</p>
+            <p><strong>שלב 2 (סדר וקבוע התכנסות):</strong> בשיטת ניוטון הרגילה ($c=1$) מתקיים:</p>
+            $$ g'(2) = \lim_{x\to 2}\frac{f(x)f''(x)}{(f'(x))^2} = \frac{m - 1}{m} = \frac{4 - 1}{4} = \frac{3}{4} = 0.75 $$
+            <p>כיוון ש-$0.75 \in (0,1)$, השיטה <strong>כן מתכנסת</strong> (למרות ש-$f'(2)=0$, האיטרציות רק שואפות ל-$2$ בלי לנחות בדיוק עליו), אך ההתכנסות צנחה ל<strong>ליניארית ($R=1$)</strong> עם $A = 0.75$.</p>
+            <p><strong>המלכודת:</strong> שתי טעויות נפוצות הן (1) לחשוב שניוטון תמיד ריבועי, ו-(2) להציב $\frac{1}{m}=0.25$ במקום $\frac{m-1}{m}=0.75$. מאחר שבשיטת החצייה $A=0.5 < 0.75$, ניוטון הרגיל <strong>איטי יותר מחצייה</strong> במקרה זה!</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 3: Exam Level -->
+      <div class="exercise-card" data-ex="q3">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 3: זיהוי מחזוריות (אוסילציות) בפונקציה פולינומית</span>
+          <span class="badge badge-blue">רמה: מבחן</span>
+        </div>
+        <p>
+          מפעילים את שיטת ניוטון-רפסון על המשוואה $f(x) = x^3 - 5x = 0$ (ששורשיה הם $0, \pm\sqrt{5}$) החל מניחוש התחלתי $x_0 = 1$.
+          מה יקרה לסדרת הקירובים $\{x_n\}$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">הסדרה תתכנס מעוקבת ($R=3$) לשורש הקרוב $r = 0$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">הסדרה תתכנס ריבועית ($R=2$) לשורש החיובי $r = \sqrt{5}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q3')">הסדרה תיכנס למחזור אינסופי $1 \to -1 \to 1 \to -1 \dots$ ולא תתכנס</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">השיטה תיכשל בצעד הראשון עקב חלוקה באפס ($f'(1) = 0$)</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q3"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p><strong>שלב 1 (בניית $g(x)$ מפושטת):</strong> $f(x) = x^3 - 5x \implies f'(x) = 3x^2 - 5$. לכן:</p>
+            $$ g(x) = x - \frac{x^3 - 5x}{3x^2 - 5} = \frac{3x^3 - 5x - x^3 + 5x}{3x^2 - 5} = \frac{2x^3}{3x^2 - 5} $$
+            <p><strong>שלב 2 (חישוב צעדים מ-$x_0 = 1$):</strong></p>
+            $$ x_1 = g(1) = \frac{2(1)^3}{3(1)^2 - 5} = \frac{2}{-2} = -1 $$
+            $$ x_2 = g(-1) = \frac{2(-1)^3}{3(-1)^2 - 5} = \frac{-2}{-2} = +1 = x_0 $$
+            <p>קיבלנו $x_0 = 1, x_1 = -1, x_2 = 1, x_3 = -1, \dots$ — <strong>מחזור באורך 2</strong> שאינו מתכנס לאף אחד מהשורשים! (שימו לב גם ש-$f'(1) = -2 \neq 0$, כך שאין כאן חלוקה באפס).</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 4: Exam Challenge -->
+      <div class="exercise-card" data-ex="q4" id="ex-q4">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 4: מציאת פרמטר $c$ לשיטת ניוטון מוכללת בפונקציה מורכבת</span>
+          <span class="badge badge-violet">רמה: אתגר מבחן</span>
+        </div>
+        <p>
+          נתונה הפונקציה $f(x) = \big(e^{2x} - 1 - 2x\big)\cdot\sin(x)$ בקרבת השורש $r = 0$, ומגדירים את שיטת האיטרציה:
+          $$ x_{n+1} = x_n - c\cdot\frac{f(x_n)}{f'(x_n)} $$
+          עבור איזה ערך של $c$ ההתכנסות המקומית היא <strong>לפחות ריבועית ($R \ge 2$)</strong>, ועבור אילו ערכים של $c$ השיטה מתכנסת מקומית <strong>מהר יותר משיטת החצייה</strong>?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$R \ge 2$ עבור $c = 2$, ומהירה מחצייה עבור $1 < c < 3$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$R \ge 2$ עבור $c = 3$, ומהירה מחצייה עבור $0 < c < 6$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q4')">$R \ge 2$ עבור $c = 3$, ומהירה מחצייה עבור $\frac{3}{2} < c < \frac{9}{2}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$R \ge 2$ עבור $c = 4$, ומהירה מחצייה עבור $2 < c < 6$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q4"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט (כולל פתרון בזק עם כלל הזהב!)</summary>
+          <div class="solution-body">
+            <div class="callout tip" style="margin-top: 0;">
+              <div class="callout-title">⚡ פתרון בזק בעזרת <a href="#golden-rule" style="color: var(--primary);">כלל הזהב</a></div>
+              <div>
+                נפתח כל גורם בטור טיילור סביב $r=0$ למציאת הריבוי $m$:
+                $$ e^{2x} - 1 - 2x = \frac{(2x)^2}{2!} + \frac{(2x)^3}{3!} + \dots = 2x^2 + \frac{4}{3}x^3 + O(x^4), \qquad \sin(x) = x - \frac{x^3}{6} + O(x^5) $$
+                מכפלתם נותנת $f(x) = 2x^3 + \frac{4}{3}x^4 + O(x^5)$, ולכן השורש $r=0$ הוא מ<strong>ריבוי $m = 3$</strong>!
+                <br />מכאן מיד לפי כלל הזהב: $g_c'(0) = 1 - \frac{c}{3}$.
+                <br />• עבור $R \ge 2$: נדרוש $g_c'(0) = 0 \implies \mathbf{c = 3}$.
+                <br />• מהירה מחצייה ($|g_c'(0)| < \frac{1}{2}$): $\left|1 - \frac{c}{3}\right| < \frac{1}{2} \iff \mathbf{\frac{3}{2} < c < \frac{9}{2}}$ (שימו לב ש-$0 < c < 6$ הוא תנאי ההתכנסות הכללי $|g_c'(0)|<1$, לא תנאי המהירות מול חצייה!).
+              </div>
+            </div>
+            <p><strong>אימות מלא באמצעות טור טיילור:</strong> $f'(x) = 6x^2 + \frac{16}{3}x^3 + O(x^4)$, לכן:</p>
+            $$ \frac{f(x)}{f'(x)} = \frac{2x^3\left(1+\frac{2}{3}x+\dots\right)}{6x^2\left(1+\frac{8}{9}x+\dots\right)} = \frac{x}{3} - \frac{2}{27}x^2 + O(x^3) \implies g_c(x) = \left(1 - \frac{c}{3}\right)x + \frac{2c}{27}x^2 + O(x^3) $$
+            <p>ואכן עבור $c=3$ האיבר הליניארי מתאפס ומקבלים $g_3(x) = \frac{2}{9}x^2 + O(x^3)$, כלומר $R=2$ עם $A=\frac{2}{9}$!</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: PITFALLS & EXAM CHECKLIST                         -->
+    <!-- ============================================================ -->
+    <section class="card" id="pitfalls">
+      <span class="section-tag">חלק 7 • לפני שנכנסים למבחן</span>
+      <h2>5 הטעויות הנפוצות ביותר וצ'ק-ליסט של 30 שניות</h2>
+
+      <div class="checklist">
+        <div class="check-card">
+          <h4>🚫 1. להניח שניוטון-רפסון תמיד ריבועי ($R=2$)</h4>
+          <p>בשורש מרובה ($m \ge 2$) או שברי ($p > 1$), ההתכנסות יורדת לליניארית ($R=1$) עם $A = \frac{p-1}{p}$. מצד שני, בשורש פשוט שבו גם $f''(r)=0$, הסדר הוא $R \ge 3$ ולא $2$!</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 2. לבלבל בין $\frac{1}{m}$ לבין $\frac{m-1}{m}$</h4>
+          <p>בניוטון רגיל על שורש מריבוי $m$, הקבוע האסימפטוטי הוא $A = 1 - \frac{1}{m} = \frac{m-1}{m}$ (ולא $\frac{1}{m}$!). לכן ככל ש-$m$ גדול יותר, השיטה <em>איטית</em> יותר ($A \to 1$).</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 3. לבדוק רק $|g'(x)| < 1$ בלי תנאי "לתוך"</h4>
+          <p>בשאלות תחום התכנסות (כמו $\cos x$ בתרגול 5), תנאי הכיווץ לבדו אינו מספיק: חייבים לוודא ש-$g([a,b]) \subseteq [a,b]$ וש-$f'(x) \neq 0$ בכל הקטע.</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 4. לגזור את $g(x)$ לפני שמצמצמים את $\frac{f(x)}{f'(x)}$</h4>
+          <p>גזירה עיוורת לפני פישוט גורמת לשברים מפלצתיים ולגבולות $\frac{0}{0}$. תמיד צמצמו גורמים משותפים ($e^x$, חזקות של $\sin x$ או $(x-r)$) לפני הגזירה!</p>
+        </div>
+        <div class="check-card">
+          <h4>✅ 5. הרגל בדיקת השפיות של 30 שניות</h4>
+          <p>לפני שמסמנים תשובה: (א) בדקו $\lim_{x\to r} g(x)=r$; (ב) אמתו את $g_c'(r)$ עם כלל הזהב $1-\frac{c}{p}$; (ג) בדקו צעד אחד מניחוש פשוט קרוב לשורש וודאו ש-$|e_1| < |e_0|$.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    נוצר כמדריך לימוד אינטראקטיבי לקורס מבוא לאנליזה נומרית (תרגולים 4–5) • ניתן להדפיס או לשמור כ-PDF ישירות מהדפדפן
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. Scroll progress & active nav highlight
+    // ============================================================
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+
+      const sections = document.querySelectorAll('section.card[id]');
+      const links = document.querySelectorAll('#navLinks a');
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 130) current = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // ============================================================
+    // 2. Tabs & Practice Quiz
+    // ============================================================
+    function openTab(evt, tabId) {
+      const card = evt.currentTarget.closest('section.card') || document;
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      card.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      evt.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function checkQuiz(btn, isCorrect, qid) {
+      const card = document.querySelector(`[data-ex="${qid}"]`);
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('fb-' + qid);
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.style.color = '#087f5b';
+        fb.textContent = '✅ מצוין! תשובה נכונה לגמרי.';
+      } else {
+        btn.classList.add('wrong');
+        fb.style.color = '#e03131';
+        fb.textContent = '❌ לא בדיוק — בדקו שוב או פתחו את הפתרון המפורט למטה.';
+      }
+    }
+
+    // ============================================================
+    // 3. KaTeX Helper
+    // ============================================================
+    function renderLatexInside(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ============================================================
+    // 4. Interactive Visualization Canvas: f(x) = x^3 - 2x + 2
+    // ============================================================
+    const canvas = document.getElementById('vizCanvas');
+    const ctx = canvas.getContext('2d');
+    const paramSlider = document.getElementById('paramSlider');
+
+    const VIZ_ROOT = -1.7692923542386314;
+    function vizF(x) { return x * x * x - 2 * x + 2; }
+    function vizDf(x) { return 3 * x * x - 2; }
+
+    function formatSci(num) {
+      if (!Number.isFinite(num)) return '∞';
+      if (Math.abs(num) === 0) return '0.000000';
+      if (Math.abs(num) < 1e-4 || Math.abs(num) >= 1e5) return num.toExponential(2);
+      return num.toFixed(6);
+    }
+
+    function drawViz(x0) {
+      document.getElementById('paramValLabel').textContent = x0.toFixed(2);
+
+      // Run 6 iterations of Newton-Raphson
+      const pts = [x0];
+      let divZero = false;
+      for (let i = 0; i < 6; i++) {
+        const x = pts[pts.length - 1];
+        const df = vizDf(x);
+        if (!Number.isFinite(x) || Math.abs(df) < 1e-12 || Math.abs(x) > 1e6) {
+          divZero = Math.abs(df) < 1e-12;
+          pts.push(NaN);
+          continue;
+        }
+        pts.push(x - vizF(x) / df);
+      }
+
+      // Determine status label
+      const e5 = Number.isFinite(pts[5]) ? Math.abs(pts[5] - VIZ_ROOT) : Infinity;
+      const e2 = Number.isFinite(pts[2]) ? Math.abs(pts[2] - VIZ_ROOT) : Infinity;
+      const statusEl = document.getElementById('metricStatus');
+      if (divZero || (Number.isFinite(pts[1]) && Math.abs(pts[1]) > 15)) {
+        statusEl.textContent = 'משיק כמעט אופקי! (f\'(x) ≈ 0 → קפיצה ענקית)';
+        statusEl.style.color = '#e03131';
+      } else if (Number.isFinite(pts[2]) && Math.abs(pts[2] - pts[0]) < 0.03 && Math.abs(pts[1] - pts[0]) > 0.2) {
+        statusEl.textContent = 'מחזור אינסופי (אוסילציה 0 ↔ 1)!';
+        statusEl.style.color = '#d97706';
+      } else if (e5 < 1e-4) {
+        statusEl.textContent = 'התכנסות ריבועית מהירה לשורש!';
+        statusEl.style.color = '#087f5b';
+      } else {
+        statusEl.textContent = 'תנודות סביב הקיצון (התכנסות לא מובטחת)';
+        statusEl.style.color = '#d97706';
+      }
+
+      document.getElementById('metricA').textContent = Number.isFinite(pts[2]) ? formatSci(pts[2]) : 'לא מוגדר';
+      document.getElementById('metricAErr').textContent = Number.isFinite(e2) ? formatSci(e2) : '—';
+      document.getElementById('metricB').textContent = Number.isFinite(pts[5]) ? formatSci(pts[5]) : 'לא מוגדר';
+      document.getElementById('metricBErr').textContent = Number.isFinite(e5) ? formatSci(e5) : '—';
+
+      // Canvas coordinate system
+      const W = canvas.width, H = canvas.height;
+      const padL = 44, padR = 20, padT = 22, padB = 34;
+      const xMin = -2.8, xMax = 2.0;
+      const yMin = -4.5, yMax = 5.5;
+      const toX = x => padL + ((x - xMin) / (xMax - xMin)) * (W - padL - padR);
+      const toY = y => H - padB - ((y - yMin) / (yMax - yMin)) * (H - padT - padB);
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle grid
+      ctx.strokeStyle = '#edf2f7';
+      ctx.lineWidth = 1;
+      for (let gx = -2.5; gx <= 2.0; gx += 0.5) {
+        const px = toX(gx);
+        ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, H - padB); ctx.stroke();
+      }
+      for (let gy = -4; gy <= 5; gy += 1) {
+        const py = toY(gy);
+        ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(W - padR, py); ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(padL, toY(0)); ctx.lineTo(W - padR, toY(0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(toX(0), padT); ctx.lineTo(toX(0), H - padB); ctx.stroke();
+
+      // Axis ticks & numbers
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      for (let gx = -2; gx <= 2; gx += 1) {
+        ctx.fillText(String(gx), toX(gx), H - padB + 15);
+      }
+      ctx.textAlign = 'right';
+      for (let gy = -4; gy <= 4; gy += 2) {
+        if (gy === 0) continue;
+        ctx.fillText(String(gy), padL - 6, toY(gy) + 4);
+      }
+
+      // Highlight extrema x = ±sqrt(2/3)
+      const ext = Math.sqrt(2 / 3);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(224, 49, 49, 0.35)';
+      ctx.lineWidth = 1.2;
+      [-ext, ext].forEach(ex => {
+        ctx.beginPath();
+        ctx.moveTo(toX(ex), padT);
+        ctx.lineTo(toX(ex), H - padB);
+        ctx.stroke();
+      });
+      ctx.restore();
+      ctx.fillStyle = '#e03131';
+      ctx.font = '10px "Heebo", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText("f'=0", toX(-ext), padT + 10);
+      ctx.fillText("f'=0", toX(ext), padT + 10);
+
+      // Curve f(x) = x^3 - 2x + 2
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, W - padL - padR, H - padT - padB);
+      ctx.clip();
+
+      ctx.strokeStyle = '#172033';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      let started = false;
+      for (let px = padL; px <= W - padR; px += 2) {
+        const x = xMin + ((px - padL) / (W - padL - padR)) * (xMax - xMin);
+        const y = vizF(x);
+        const py = toY(y);
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Draw first 3 tangent jumps
+      const stepColors = ['#2f54eb', '#7048e8', '#e03131'];
+      for (let i = 0; i < 3; i++) {
+        const xi = pts[i];
+        const xNext = pts[i + 1];
+        if (!Number.isFinite(xi) || !Number.isFinite(xNext)) break;
+        const yi = vizF(xi);
+        const col = stepColors[i];
+
+        // Vertical dashed line from (xi, 0) to (xi, f(xi))
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(toX(xi), toY(0));
+        ctx.lineTo(toX(xi), toY(yi));
+        ctx.stroke();
+        ctx.restore();
+
+        // Tangent line segment from (xi, yi) toward (xNext, 0)
+        // Clip safely if xNext is far outside canvas
+        let txEnd = xNext, tyEnd = 0;
+        if (Math.abs(xNext - xi) > 10) {
+          const dir = xNext > xi ? 1 : -1;
+          txEnd = xi + dir * 6;
+          tyEnd = yi + vizDf(xi) * (txEnd - xi);
+        }
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(toX(xi), toY(yi));
+        ctx.lineTo(toX(txEnd), toY(tyEnd));
+        ctx.stroke();
+
+        // Curve dot (xi, yi)
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(toX(xi), toY(yi), 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // X-axis dot (xi, 0)
+        ctx.beginPath();
+        ctx.arc(toX(xi), toY(0), 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // True root dot
+      ctx.fillStyle = '#0ca678';
+      ctx.beginPath();
+      ctx.arc(toX(VIZ_ROOT), toY(0), 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Labels for root & x0, x1, x2
+      ctx.fillStyle = '#087f5b';
+      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('r', toX(VIZ_ROOT), toY(0) + 18);
+
+      const labelColors = ['#2f54eb', '#7048e8', '#e03131'];
+      for (let i = 0; i < 3; i++) {
+        const xi = pts[i];
+        if (!Number.isFinite(xi) || xi < xMin + 0.1 || xi > xMax - 0.1) continue;
+        ctx.fillStyle = labelColors[i];
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        const yOff = (i % 2 === 0) ? -10 : 17;
+        ctx.fillText('x' + i, toX(xi), toY(0) + yOff);
+      }
+
+      // Legend badge inside top-left of canvas
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillRect(padL + 8, padT + 6, 152, 24);
+      ctx.strokeStyle = '#dfe6f2';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL + 8, padT + 6, 152, 24);
+      ctx.fillStyle = '#172033';
+      ctx.font = 'bold 11.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('f(x) = x³ - 2x + 2', padL + 16, padT + 22);
+    }
+
+    function setVizParam(val) {
+      paramSlider.value = val;
+      drawViz(parseFloat(val));
+    }
+
+    paramSlider.addEventListener('input', e => drawViz(parseFloat(e.target.value)));
+
+    // ============================================================
+    // 5. Interactive Solver Lab: Regular vs Modified Newton-Raphson
+    // ============================================================
+    const FUNCTIONS = {
+      mult3_ex3: {
+        nameLatex: 'f(x) = e^{x-1} - x - \\tfrac{1}{2}(x-1)^2',
+        p: 3,
+        root: 1.0,
+        f: x => {
+          const h = x - 1;
+          if (Math.abs(h) < 1e-3) {
+            return h*h*h*(1/6 + h*(1/24 + h*(1/120 + h/720)));
+          }
+          return Math.exp(h) - x - 0.5 * h * h;
+        },
+        df: x => {
+          const h = x - 1;
+          if (Math.abs(h) < 1e-3) {
+            return h*h*(0.5 + h*(1/6 + h*(1/24 + h/120)));
+          }
+          return Math.exp(h) - x;
+        },
+        d2f: x => {
+          const h = x - 1;
+          if (Math.abs(h) < 1e-3) {
+            return h*(1 + h*(0.5 + h*(1/6 + h/24)));
+          }
+          return Math.exp(h) - 1;
+        },
+        regOrder: 1,
+        regA: '2/3 \\approx 0.6667',
+        modOrder: 2,
+        modA: '1/12 \\approx 0.0833',
+        note: 'שורש משולש (m=3) ב-r=1: בניוטון רגיל A=2/3 (איטי מחצייה!), ובמתוקן (c=3) מתקבל R=2 עם A=1/12.'
+      },
+      sin52_t5: {
+        nameLatex: 'f(x) = \\operatorname{sign}(x)\\cdot|\\sin(x)|^{5/2}',
+        p: 2.5,
+        root: 0.0,
+        f: x => {
+          if (x === 0) return 0;
+          return Math.sign(x) * Math.pow(Math.abs(Math.sin(x)), 2.5);
+        },
+        df: x => {
+          if (x === 0) return 0;
+          return 2.5 * Math.pow(Math.abs(Math.sin(x)), 1.5) * Math.cos(x);
+        },
+        d2f: x => {
+          if (x === 0) return 0;
+          const s = Math.abs(Math.sin(x));
+          const c = Math.cos(x);
+          return Math.sign(x) * (3.75 * Math.sqrt(s) * c * c - 2.5 * Math.pow(s, 2.5));
+        },
+        regOrder: 1,
+        regA: '0.6',
+        modOrder: 3,
+        modA: '1/3 \\approx 0.3333',
+        note: 'תרגול 5 שאלה 3: סדר השורש הוא p=5/2. בניוטון רגיל g(x)=x-0.4tan(x) נותן R=1, A=0.6; בתיקון c=2.5 מקבלים g(x)=x-tan(x) עם R=3!'
+      },
+      cos_t5: {
+        nameLatex: 'f(x) = \\cos(x)',
+        p: 1,
+        root: Math.PI / 2,
+        dynamicRoot: x => Math.round((x - Math.PI / 2) / Math.PI) * Math.PI + Math.PI / 2,
+        f: x => Math.cos(x),
+        df: x => -Math.sin(x),
+        d2f: x => -Math.cos(x),
+        regOrder: 3,
+        regA: '1/3 \\approx 0.3333',
+        modOrder: 3,
+        modA: '1/3 \\approx 0.3333',
+        note: 'תרגול 5 שאלה 2: שורש פשוט עם נקודת פיתול (f\'\'(r)=0) ⇒ התכנסות מעוקבת R=3! שימו לב ש-f\'(0)=f\'(π)=0.'
+      },
+      mult2: {
+        nameLatex: 'f(x) = (x - 1)^2 e^x',
+        p: 2,
+        root: 1.0,
+        f: x => (x - 1) * (x - 1) * Math.exp(x),
+        df: x => (x - 1) * (x + 1) * Math.exp(x),
+        d2f: x => (x * x + 2 * x - 1) * Math.exp(x),
+        regOrder: 1,
+        regA: '0.5',
+        modOrder: 2,
+        modA: '0.5',
+        note: 'שורש כפול (m=2) ב-r=1: ניוטון רגיל נותן R=1, A=0.5 (כמו חצייה). תיקון c=2 או u=f/f\' מחזיר R=2, A=0.5. שימו לב למלכודת הקיצון ב-x=-1!'
+      },
+      cubic_cycle: {
+        nameLatex: 'f(x) = x^3 - 2x + 2',
+        p: 1,
+        root: VIZ_ROOT,
+        f: x => x * x * x - 2 * x + 2,
+        df: x => 3 * x * x - 2,
+        d2f: x => 6 * x,
+        regOrder: 2,
+        regA: '\\left|\\frac{f\'\'(r)}{2f\'(r)}\\right| \\approx 0.7181',
+        modOrder: 2,
+        modA: '0.7181',
+        note: 'שורש פשוט יחיד ב-r≈-1.7693. נסו x₀=0 (מחזור 0↔1!), x₀=-0.8165 (קיצון) או x₀=-2 (התכנסות ריבועית מהירה).'
+      },
+      simple_sqrt: {
+        nameLatex: 'f(x) = x^2 - 2',
+        p: 1,
+        root: Math.SQRT2,
+        dynamicRoot: x => (x >= 0 ? Math.SQRT2 : -Math.SQRT2),
+        f: x => x * x - 2,
+        df: x => 2 * x,
+        d2f: () => 2,
+        regOrder: 2,
+        regA: '\\frac{1}{2\\sqrt{2}} \\approx 0.3536',
+        modOrder: 2,
+        modA: '0.3536',
+        note: 'דוגמת הדגל למציאת √2: שורש פשוט m=1, התכנסות ריבועית R=2 עם A ≈ 0.3536. שימו לב למלכודת ב-x₀=0 (חלוקה באפס).'
+      }
+    };
+
+    function parseExpr(str) {
+      const cleaned = str.trim().toLowerCase().replace(/\s+/g, '');
+      if (!cleaned) return NaN;
+      // Allow safe simple math expressions: numbers, +, -, *, /, parentheses, pi
+      if (!/^[0-9.+\-*/()pi]+$/.test(cleaned)) return NaN;
+      const jsExpr = cleaned.replace(/pi/g, `(${Math.PI})`);
+      try {
+        const val = Function('"use strict"; return (' + jsExpr + ');')();
+        return (typeof val === 'number' && Number.isFinite(val)) ? val : NaN;
+      } catch {
+        return NaN;
+      }
+    }
+
+    function runNewtonTrace(fnObj, x0, mode, cVal, maxIter = 12) {
+      const rows = [];
+      let x = x0;
+      let status = 'ok';
+      let statusMsg = '';
+      const targetRoot = fnObj.dynamicRoot ? fnObj.dynamicRoot(x0) : fnObj.root;
+
+      for (let n = 0; n <= maxIter; n++) {
+        const fx = fnObj.f(x);
+        const dfx = fnObj.df(x);
+        const err = Math.abs(x - targetRoot);
+
+        let r1 = null, r2 = null, r3 = null;
+        if (n > 0) {
+          const prevErr = rows[n - 1].err;
+          if (prevErr > 1e-12 && err > 1e-14) {
+            r1 = err / prevErr;
+            r2 = err / (prevErr * prevErr);
+            r3 = err / (prevErr * prevErr * prevErr);
+          }
+        }
+        rows.push({ n, x, fx, err, r1, r2, r3 });
+
+        if (err < 1e-13) {
+          status = 'converged';
+          statusMsg = `התכנסות מלאה לדיוק מכונה תוך ${n} איטרציות!`;
+          break;
+        }
+
+        // Cycle check
+        for (let k = 0; k < n - 1; k++) {
+          if (Math.abs(x - rows[k].x) < 1e-8 && Math.abs(fx) > 1e-6) {
+            status = 'cycle';
+            statusMsg = `זוהתה מחזוריות! הסדרה חזרה ל-$x_{${k}} \\approx ${rows[k].x.toFixed(4)}$ (מחזור באורך ${n - k}) ולא תתכנס לשורש.`;
+            return { rows, status, statusMsg, targetRoot };
+          }
+        }
+
+        if (n === maxIter) break;
+
+        let xNext;
+        if (mode === 'modified_u') {
+          const d2fx = fnObj.d2f(x);
+          const denom = dfx * dfx - fx * d2fx;
+          if (Math.abs(denom) < 1e-26) {
+            status = 'divzero';
+            statusMsg = `עצירה באיטרציה $n=${n}$: המכנה $(f'(x_n))^2 - f(x_n)f''(x_n)$ התאפס (חלוקה באפס!).`;
+            break;
+          }
+          xNext = x - (fx * dfx) / denom;
+        } else {
+          if (Math.abs(dfx) < 1e-22) {
+            status = 'divzero';
+            statusMsg = `חלוקה באפס באיטרציה $n=${n}$! בנקודה $x_{${n}} = ${x.toFixed(4)}$ מתקיים $f'(x_{${n}}) = 0$ (נקודת קיצון).`;
+            break;
+          }
+          xNext = x - cVal * (fx / dfx);
+        }
+
+        if (!Number.isFinite(xNext) || Math.abs(xNext) > 1e6) {
+          status = 'diverge';
+          statusMsg = `הסדרה התבדרה באיטרציה $n=${n+1}$ (קפיצה לערכים עצומים).`;
+          break;
+        }
+        x = xNext;
+      }
+
+      if (status === 'ok') {
+        const last = rows[rows.length - 1];
+        if (last.err < 1e-6) {
+          status = 'converged';
+          statusMsg = `מתכנסת בהצלחה (שגיאה אחרונה $|e_{${last.n}}| \\approx ${last.err.toExponential(2)}$).`;
+        } else if (last.err < rows[0].err) {
+          status = 'slow';
+          statusMsg = `התכנסות איטית (עדיין בשגיאה $|e_{${last.n}}| \\approx ${last.err.toExponential(2)}$ אחרי ${last.n} צעדים).`;
+        } else {
+          status = 'diverge';
+          statusMsg = `הסדרה אינה מתקרבת לשורש תוך ${last.n} צעדים (תנודות או התבדרות).`;
+        }
+      }
+      return { rows, status, statusMsg, targetRoot };
+    }
+
+    function fmtNum(v, digits = 8) {
+      if (v === null || !Number.isFinite(v)) return '—';
+      if (Math.abs(v) === 0) return '0';
+      if (Math.abs(v) < 1e-4 || Math.abs(v) >= 1e5) return v.toExponential(2);
+      return v.toFixed(digits);
+    }
+
+    function updateCFieldState() {
+      const method = document.getElementById('labMethod').value;
+      const fnObj = FUNCTIONS[document.getElementById('labFunc').value];
+      const cInput = document.getElementById('labC');
+      if (method === 'modified_c') {
+        cInput.disabled = false;
+      } else {
+        cInput.disabled = true;
+        cInput.value = method === 'standard' ? 1 : fnObj.p;
+      }
+    }
+
+    function runSolver() {
+      const out = document.getElementById('labOutput');
+      const fnKey = document.getElementById('labFunc').value;
+      const method = document.getElementById('labMethod').value;
+      const x0Raw = document.getElementById('labX0').value;
+      const cRaw = parseFloat(document.getElementById('labC').value);
+      const fnObj = FUNCTIONS[fnKey];
+
+      const x0 = parseExpr(x0Raw);
+      if (!Number.isFinite(x0)) {
+        out.innerHTML = `
+          <div class="callout danger">
+            <div class="callout-title">❌ קלט לא תקין בניחוש ההתחלתי $x_0$</div>
+            <div>אנא הזינו מספר חוקי או ביטוי פשוט (למשל <span class="mono">2</span>, <span class="mono">-1.5</span> או <span class="mono">pi/3</span>).</div>
+          </div>`;
+        renderLatexInside(out);
+        return;
+      }
+
+      if (method === 'modified_c' && (!Number.isFinite(cRaw) || cRaw === 0)) {
+        out.innerHTML = `
+          <div class="callout warn">
+            <div class="callout-title">⚠️ מקדם $c$ לא תקין</div>
+            <div>אנא הזינו מספר ממשי שונה מאפס עבור מקדם הצעד $c$ (מומלץ $0 < c < ${2 * fnObj.p}$ להתכנסות מקומית).</div>
+          </div>`;
+        renderLatexInside(out);
+        return;
+      }
+
+      // Domain notice for sin^(5/2)
+      let domainWarn = '';
+      if (fnKey === 'sin52_t5' && Math.abs(x0) >= Math.PI / 2) {
+        domainWarn = `
+          <div class="callout warn">
+            <div class="callout-title">⚠️ שימו לב לתחום ההגדרה בתרגול 5</div>
+            <div>בתרגול 5 שאלה 3 הפונקציה מוגדרת בקטע $\\left[-\\frac{\\pi}{4}, \\frac{\\pi}{4}\\right) \\approx [-0.785, 0.785)$. בחרתם $x_0 = ${x0.toFixed(3)}$ מחוץ לקטע זה (המחשבון ימשיך עם הנוסחה הכללית).</div>
+          </div>`;
+      }
+
+      if (method === 'compare') {
+        const trReg = runNewtonTrace(fnObj, x0, 'standard', 1, 10);
+        const trMod = runNewtonTrace(fnObj, x0, 'modified_c', fnObj.p, 10);
+        const maxRows = Math.max(trReg.rows.length, trMod.rows.length);
+
+        let tableRows = '';
+        for (let i = 0; i < maxRows; i++) {
+          const rr = trReg.rows[i];
+          const rm = trMod.rows[i];
+          const modRatio = rm ? (fnObj.modOrder === 3 ? rm.r3 : rm.r2) : null;
+          tableRows += `
+            <tr>
+              <td class="mono">${i}</td>
+              <td class="mono">${rr ? fmtNum(rr.x, 7) : '—'}</td>
+              <td class="mono">${rr ? fmtNum(rr.err, 6) : '—'}</td>
+              <td class="mono" style="color:#d97706; font-weight:600;">${rr ? fmtNum(fnObj.regOrder === 1 ? rr.r1 : rr.r2, 4) : '—'}</td>
+              <td class="mono" style="background:#f2fdf9;">${rm ? fmtNum(rm.x, 7) : '—'}</td>
+              <td class="mono" style="background:#f2fdf9;">${rm ? fmtNum(rm.err, 6) : '—'}</td>
+              <td class="mono" style="background:#f2fdf9; color:#087f5b; font-weight:700;">${rm ? fmtNum(modRatio, 4) : '—'}</td>
+            </tr>`;
+        }
+
+        const regRatioHead = fnObj.regOrder === 1 ? '$\\frac{|e_n|}{|e_{n-1}|}$' : '$\\frac{|e_n|}{|e_{n-1}|^2}$';
+        const modRatioHead = fnObj.modOrder === 3 ? '$\\frac{|e_n|}{|e_{n-1}|^3}$' : '$\\frac{|e_n|}{|e_{n-1}|^2}$';
+
+        let alerts = domainWarn;
+        if (trReg.status === 'divzero' || trReg.status === 'cycle' || trReg.status === 'diverge') {
+          alerts += `<div class="callout danger"><div class="callout-title">🚫 ניוטון רגיל:</div><div>${trReg.statusMsg}</div></div>`;
+        }
+        if (trMod.status === 'divzero' || trMod.status === 'cycle' || trMod.status === 'diverge') {
+          alerts += `<div class="callout danger"><div class="callout-title">🚫 ניוטון מתוקן:</div><div>${trMod.statusMsg}</div></div>`;
+        }
+
+        out.innerHTML = `
+          ${alerts}
+          <div class="badge-row">
+            <span class="badge badge-blue">ריבוי / סדר שורש: $p = ${fnObj.p}$</span>
+            <span class="badge badge-amber">רגיל: $R=${fnObj.regOrder},\\; A=${fnObj.regA}$</span>
+            <span class="badge badge-green">מתוקן ($c=${fnObj.p}$): $R=${fnObj.modOrder},\\; A=${fnObj.modA}$</span>
+          </div>
+          <div class="formula-box success">
+            $$ ${fnObj.nameLatex} \\quad\\Big|\\quad g_{\\text{reg}}(x) = x - \\frac{f(x)}{f'(x)} \\quad\\text{מול}\\quad g_{\\text{mod}}(x) = x - ${fnObj.p}\\cdot\\frac{f(x)}{f'(x)} $$
+          </div>
+          <p class="muted-note">${fnObj.note}</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>$n$</th>
+                  <th>רגיל: $x_n$</th>
+                  <th>רגיל: $|e_n|$</th>
+                  <th>רגיל: ${regRatioHead}</th>
+                  <th>מתוקן: $x_n$</th>
+                  <th>מתוקן: $|e_n|$</th>
+                  <th>מתוקן: ${modRatioHead}</th>
+                </tr>
+              </thead>
+              <tbody>${tableRows}</tbody>
+            </table>
+          </div>
+          <p class="muted-note">שימו לב לעמודת היחסים: בניוטון רגיל היחס מתכנס ל-$A$ הליניארי ($${fnObj.regA}$), ואילו בניוטון מתוקן היחס הריבועי/מעוקב מתכנס ל-$A$ ($${fnObj.modA}$) והשגיאה צונחת ל-$10^{-14}$ תוך צעדים בודדים!</p>
+        `;
+        renderLatexInside(out);
+        return;
+      }
+
+      // Single-method execution
+      const effectiveC = method === 'standard' ? 1 : (method === 'modified_c' ? cRaw : fnObj.p);
+      const tr = runNewtonTrace(fnObj, x0, method, effectiveC, 12);
+
+      let formulaTex = `x_{n+1} = x_n - \\frac{f(x_n)}{f'(x_n)}`;
+      let theoryBadge = '';
+      if (method === 'modified_c') {
+        formulaTex = `x_{n+1} = x_n - ${effectiveC}\\cdot\\frac{f(x_n)}{f'(x_n)}`;
+        const gPrime = 1 - effectiveC / fnObj.p;
+        if (Math.abs(gPrime) < 1e-9) {
+          theoryBadge = `<span class="badge badge-green">כלל הזהב: $g_c'(r) = 0 \\implies R \\ge 2$!</span>`;
+        } else if (Math.abs(gPrime) < 1) {
+          theoryBadge = `<span class="badge badge-amber">כלל הזהב: $R = 1,\\; A = |1 - ${effectiveC}/${fnObj.p}| = ${Math.abs(gPrime).toFixed(4)}$</span>`;
+        } else {
+          theoryBadge = `<span class="badge badge-violet">כלל הזהב: $|g_c'(r)| = ${Math.abs(gPrime).toFixed(4)} \\ge 1$ (התבדרות מקומית!)</span>`;
+        }
+      } else if (method === 'modified_u') {
+        formulaTex = `x_{n+1} = x_n - \\frac{f(x_n)f'(x_n)}{(f'(x_n))^2 - f(x_n)f''(x_n)}`;
+        theoryBadge = `<span class="badge badge-green">ללא ידיעת $m$: $R = ${fnObj.modOrder},\\; A = ${fnObj.modA}$</span>`;
+      } else {
+        theoryBadge = `<span class="badge badge-blue">תיאורטי: $R = ${fnObj.regOrder},\\; A = ${fnObj.regA}$</span>`;
+      }
+
+      let statusCallout = '';
+      if (tr.status === 'divzero' || tr.status === 'diverge') {
+        statusCallout = `<div class="callout danger"><div class="callout-title">🚫 כשל / התבדרות</div><div>${tr.statusMsg}</div></div>`;
+      } else if (tr.status === 'cycle') {
+        statusCallout = `<div class="callout warn"><div class="callout-title">🔄 מחזוריות (אוסילציה)</div><div>${tr.statusMsg}</div></div>`;
+      } else if (tr.status === 'slow') {
+        statusCallout = `<div class="callout warn"><div class="callout-title">🐢 התכנסות איטית</div><div>${tr.statusMsg}</div></div>`;
+      }
+
+      const showCubic = (method === 'standard' && fnObj.regOrder === 3) ||
+        (method === 'modified_u' && fnObj.modOrder === 3) ||
+        (method === 'modified_c' && Math.abs(effectiveC - fnObj.p) < 1e-9 && fnObj.modOrder === 3);
+
+      let rowsHtml = '';
+      tr.rows.forEach(r => {
+        rowsHtml += `
+          <tr>
+            <td class="mono">${r.n}</td>
+            <td class="mono">${fmtNum(r.x, 8)}</td>
+            <td class="mono">${fmtNum(r.fx, 6)}</td>
+            <td class="mono">${fmtNum(r.err, 6)}</td>
+            <td class="mono">${fmtNum(r.r1, 4)}</td>
+            <td class="mono">${fmtNum(r.r2, 4)}</td>
+            ${showCubic ? `<td class="mono" style="color:#087f5b; font-weight:700;">${fmtNum(r.r3, 4)}</td>` : ''}
+          </tr>`;
+      });
+
+      out.innerHTML = `
+        ${domainWarn}
+        ${statusCallout}
+        <div class="badge-row">
+          <span class="badge badge-blue">שורש מטרה: $r \\approx ${tr.targetRoot.toFixed(6)}$ ($p = ${fnObj.p}$)</span>
+          ${theoryBadge}
+          <span class="badge ${tr.status === 'converged' ? 'badge-green' : 'badge-amber'}">${tr.status === 'converged' ? 'התכנס בהצלחה' : 'שימו לב למצב ההתכנסות'}</span>
+        </div>
+        <div class="formula-box success">
+          $$ ${fnObj.nameLatex} \\qquad\\Longrightarrow\\qquad ${formulaTex} $$
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>$n$</th>
+                <th>$x_n$</th>
+                <th>$f(x_n)$</th>
+                <th>$|e_n| = |x_n - r|$</th>
+                <th>$\\frac{|e_n|}{|e_{n-1}|}$ (ליניארי)</th>
+                <th>$\\frac{|e_n|}{|e_{n-1}|^2}$ (ריבועי)</th>
+                ${showCubic ? `<th>$\\frac{|e_n|}{|e_{n-1}|^3}$ (מעוקב)</th>` : ''}
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <p class="muted-note">${fnObj.note}</p>
+      `;
+      renderLatexInside(out);
+    }
+
+    function loadPreset(fnKey, method, x0, cVal) {
+      document.getElementById('labFunc').value = fnKey;
+      document.getElementById('labMethod').value = method;
+      document.getElementById('labX0').value = x0;
+      document.getElementById('labC').value = cVal;
+      updateCFieldState();
+      runSolver();
+    }
+
+    document.getElementById('labFunc').addEventListener('change', () => {
+      updateCFieldState();
+      runSolver();
+    });
+    document.getElementById('labMethod').addEventListener('change', () => {
+      updateCFieldState();
+      runSolver();
+    });
+    document.getElementById('solveBtn').addEventListener('click', runSolver);
+    document.getElementById('labX0').addEventListener('keydown', e => {
+      if (e.key === 'Enter') runSolver();
+    });
+    document.getElementById('labC').addEventListener('keydown', e => {
+      if (e.key === 'Enter') runSolver();
+    });
+
+    // ============================================================
+    // 6. Boot & KaTeX Initialization
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCFieldState();
+      drawViz(parseFloat(paramSlider.value));
+      runSolver();
+      let tries = 0;
+      const waitKatex = setInterval(() => {
+        tries++;
+        if (typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          renderLatexInside(document.body);
+        } else if (tries > 80) {
+          clearInterval(waitKatex);
+        }
+      }, 60);
+    });
+  </script>
+</body>
+</html>

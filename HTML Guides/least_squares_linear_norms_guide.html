@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>המדריך המלא לריבועים פחותים — התאמה ליניארית, סיווג מודלים ונורמות | מבוא לאנליזה נומרית</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5fd;
+      --ink: #172033;
+      --muted: #52607a;
+      --border: #dfe6f2;
+      --primary: #2f54eb;
+      --primary-dark: #1d39c4;
+      --primary-light: #eef2ff;
+      --emerald: #0ca678;
+      --emerald-bg: #e6fcf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e03131;
+      --rose-bg: #fff5f5;
+      --violet: #7048e8;
+      --violet-bg: #f3f0ff;
+      --shadow: 0 8px 28px rgba(23, 32, 51, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16.5px;
+    }
+
+    /* Ensure math is always LTR so signs never flip in Hebrew */
+    .katex, .katex-display, .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 4px;
+      margin: 14px 0;
+    }
+
+    /* Progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--violet), var(--emerald));
+      z-index: 1001;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Nav */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      min-width: 38px;
+      height: 34px;
+      padding: 0 7px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    nav.nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    nav.nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    nav.nav-links a:hover,
+    nav.nav-links a.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 45%, #3730a3 100%);
+      color: #fff;
+      padding: 54px 20px 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(99, 102, 241, 0.35), transparent 40%),
+        radial-gradient(circle at 82% 75%, rgba(16, 185, 129, 0.22), transparent 45%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.85rem, 3.6vw, 2.65rem);
+      line-height: 1.25;
+      font-weight: 800;
+    }
+
+    .hero p.lead {
+      margin: 0 0 26px;
+      max-width: 760px;
+      font-size: 1.08rem;
+      color: rgba(255, 255, 255, 0.89);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .stat-chip strong {
+      color: #a5f3fc;
+      margin-left: 4px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1020px;
+      margin: -28px auto 64px;
+      padding: 0 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 34px;
+      margin-bottom: 28px;
+      scroll-margin-top: 78px;
+    }
+
+    @media (max-width: 680px) {
+      section.card {
+        padding: 22px 18px;
+      }
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .muted-note {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 18px 0;
+      border-right: 4px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .callout.tip {
+      border-right-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .callout.warn {
+      border-right-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .callout.danger {
+      border-right-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .callout.violet {
+      border-right-color: var(--violet);
+      background: var(--violet-bg);
+    }
+
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    /* Formula Highlight Box */
+    .formula-box {
+      background: linear-gradient(180deg, #f8faff 0%, #eff4ff 100%);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .formula-box.success {
+      background: linear-gradient(180deg, #f2fdf9 0%, #e6fcf5 100%);
+      border-color: #96f2d7;
+    }
+
+    /* Golden Rule Highlight Box */
+    .golden-rule {
+      margin-top: 26px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+      border-radius: 14px;
+      padding: 22px 24px;
+      scroll-margin-top: 86px;
+    }
+
+    .golden-rule h3 {
+      margin-top: 0;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .golden-rule .formula-box {
+      background: #fff;
+      border-color: #fcd34d;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .var-card {
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .var-card .var-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5fd;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-highlight td {
+      background: #eef2ff;
+      font-weight: 600;
+    }
+
+    /* Recipe Steps */
+    .steps-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 16px;
+      background: #fbfcff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .step-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Interactive Canvas Section */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #fcfdff;
+    }
+
+    .controls-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .slider-row {
+      margin-bottom: 16px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .metric-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 3px;
+      gap: 8px;
+    }
+
+    .metric-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-left: 6px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(47, 84, 235, 0.25);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Solver Lab */
+    .lab-controls {
+      display: grid;
+      grid-template-columns: 240px 1fr auto;
+      gap: 14px;
+      align-items: end;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .lab-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .field select,
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"] {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .field select:focus,
+    .field input[type="text"]:focus,
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 84, 235, 0.14);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(47, 84, 235, 0.28);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lab-output {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: #fff;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: var(--emerald-bg); color: #087f5b; }
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-amber { background: var(--amber-bg); color: #b45309; }
+    .badge-violet { background: var(--violet-bg); color: var(--violet); }
+
+    /* Practice Quiz Cards */
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      background: #fcfdff;
+      scroll-margin-top: 86px;
+    }
+
+    .exercise-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .exercise-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quiz-opt {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #087f5b;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
+    .quiz-feedback {
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin: 8px 0 10px;
+      min-height: 24px;
+    }
+
+    details.solution-toggle {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    details.solution-toggle summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f8faff;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.solution-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.solution-toggle summary::after {
+      content: "▼";
+      font-size: 0.78rem;
+      transition: transform 0.2s ease;
+    }
+
+    details.solution-toggle[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .solution-body {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Mistakes & Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .check-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .check-card h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 20px 40px;
+    }
+
+    @media print {
+      header.topbar, #scroll-progress, .presets, .btn, .btn-outline, input[type="range"] {
+        display: none !important;
+      }
+      body { background: #fff; }
+      section.card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">‖E‖₂</span>
+        <span>ריבועים פחותים ונורמות</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#intuition">1. אינטואיציה</a>
+        <a href="#toolkit">2. ארגז הכלים</a>
+        <a href="#recipe">3. המתכון המלא</a>
+        <a href="#examples">4. דוגמאות פתורות</a>
+        <a href="#lab">5. מעבדה אינטראקטיבית</a>
+        <a href="#practice">6. תרגול עצמי</a>
+        <a href="#pitfalls">7. מלכודות למבחן</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-pill">מבוא לאנליזה נומרית • תרגול 8 (חלק ראשון ושאלה 1) • הכנה מלאה למבחן</div>
+      <h1>איך פותרים כל תרגיל בריבועים פחותים — התאמה ליניארית בדידה, סיווג מודלים ונורמות ($L_2$ מול $L_4$)</h1>
+      <p class="lead">
+        מדריך שלם מהאינטואיציה ועד לשליטה מוחלטת במבחן: למה אינטרפולציה נכשלת כשיש רעש מדידה, איך מזהים בשנייה מודל ליניארי מול לא-ליניארי <strong>בפרמטרים</strong>, איך גוזרים ופותרים משוואות נורמליות בגישה סקלרית ומטריציונית, ואיך משווים ופותרים מזעור בנורמת $L_2$ לעומת $L_4$.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-chip"><strong>6 מתוך 12 מבחנים</strong> (ועוד 6 בליניאריזציה — סה"כ 12 שאלות מ-תרגול 8)</div>
+        <div class="stat-chip"><strong>הכלי המרכזי:</strong> משוואות נורמליות $A^T A \vec{a} = A^T \vec{y}$, מבחן ליניאריות ו-$L_2$ מול $L_4$</div>
+        <div class="stat-chip"><strong>כולל:</strong> מעבדת גרף $L_2$ מול $L_4$ עם חריג נע, מחשבון שברים מדויק + 4 שאלות מבחן</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================================================ -->
+    <!-- SECTION 1: INTUITION & VISUAL LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="intuition">
+      <span class="section-tag">חלק 1 • האינטואיציה</span>
+      <h2>למה לא פשוט להעביר פולינום דרך כל הנקודות?</h2>
+      <p>
+        כשלמדנו <strong>אינטרפולציה פולינומית</strong>, דרשנו פולינום יחיד ממעלה $n$ העובר במדויק דרך כל $n+1$ נקודות הדגימה. הבעיה במציאות המדעית כפולה: ראשית, כשיש הרבה דגימות ($n$ גדול), מקבלים פולינום ממעלה גבוהה מאוד שהוא גם יקר לייצוג וגם <strong>תנודתי ביותר</strong> בין הנקודות. שנית, מדידות מעבדה תמיד כוללות <strong>רעש ושגיאות מדידה</strong> — לכן אנחנו <em>לא רוצים</em> שהמודל יעבור בדיוק דרך כל נקודה רועשת, אלא שימצא את המבנה האמיתי הפשוט שמקרב את כל הנקודות בצורה הטובה ביותר.
+      </p>
+      <p>
+        עבור אוסף דגימות $\{(x_i, y_i)\}_{i=1}^n$ ומודל $f(x)$ התלוי בוקטור פרמטרים $\vec{a} = (a_1, \dots, a_k)^T$, נגדיר לכל נקודה את <strong>השגיאה (השארית)</strong> $E_i = f(x_i) - y_i$. בשיטת <strong>הריבועים הפחותים (Least Squares)</strong> ממזערים את סכום ריבועי השאריות — כלומר את ריבוע נורמת $L_2$ של וקטור השגיאה:
+      </p>
+
+      <div class="formula-box">
+        $$ E(\vec{a}) = \|E\|_2^2 = \sum_{i=1}^{n} E_i^2 = \sum_{i=1}^{n} \big(f(x_i) - y_i\big)^2 = \|A\vec{a} - \vec{y}\|_2^2 $$
+      </div>
+
+      <p>
+        ומה קורה אם מחליפים את החזקה $2$ בחזקה $4$ — כלומר ממזערים את נורמת $L_4$ (ששקול למזעור $E_4(\vec{a}) = \sum_{i=1}^n (f(x_i)-y_i)^4$)? כל שגיאה גדולה "נענשת" כעת בחזקה <strong>רביעית</strong> במקום שנייה! לכן קו ההתאמה ב-$L_4$ ממהר "לרוץ" לכיוון נקודות חריגות (Outliers) כדי להקטין את השארית הגדולה ביותר — גם במחיר הגדלת השאריות הקטנות של שאר הנקודות.
+      </p>
+
+      <h3>מעבדה ויזואלית: התאמת ישר ב-$L_2$ מול $L_4$ — והשפעת נקודה חריגה</h3>
+      <p class="muted-note">
+        ארבע הנקודות הכחולות $(1, 1.5), (2, 2), (3, 2.5), (4, 3)$ יושבות בדיוק על הקו האמיתי $y = 0.5x + 1$. גררו את הסליידר כדי להזיז את גובה הנקודה החמישית $(5, y_5)$ וראו בזמן אמת איך ישר ה-$L_4$ (אדום מקווקו) נמשך חזק יותר אל החריג לעומת ישר ה-$L_2$ (ירוק רציף).
+      </p>
+
+      <div class="viz-grid">
+        <div class="canvas-box">
+          <canvas id="vizCanvas" class="viz-canvas" width="560" height="340"></canvas>
+        </div>
+        <div class="controls-panel">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>גובה הנקודה החריגה $y_5$ (ב-$x_5=5$):</span>
+              <span class="mono" id="paramValLabel" style="color: var(--primary); font-size: 1.05rem;">6.5</span>
+            </div>
+            <input type="range" id="paramSlider" min="1.0" max="9.0" step="0.1" value="6.5" />
+            <div class="btn-group">
+              <button class="btn-outline" onclick="setVizParam(3.5)">ללא רעש (3.5)</button>
+              <button class="btn-outline" onclick="setVizParam(4.5)">סטייה קלה (4.5)</button>
+              <button class="btn-outline" onclick="setVizParam(6.5)">חריג חזק (6.5)</button>
+              <button class="btn-outline" onclick="setVizParam(8.5)">חריג קיצוני (8.5)</button>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#172033"></span>קו המגמה האמיתי (ללא חריג)</span>
+              <span class="mono" id="metricExact">0.500x + 1.000</span>
+            </div>
+            <div class="metric-sub">סטייה של $y_5$ מהמגמה: <span class="mono" id="metricDelta"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#0ca678"></span>התאמת $L_2$ (ריבועים פחותים)</span>
+              <span class="mono" id="metricL2"></span>
+            </div>
+            <div class="metric-sub">
+              $\|E\|_2 =$ <span class="mono" id="metricL2Norm" style="color:#087f5b; font-weight:700;"></span>
+              • שארית בחריג $|r_5| =$ <span class="mono" id="metricL2R5" style="color:#087f5b; font-weight:700;"></span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#e03131"></span>התאמת $L_4$ (חזקה רביעית)</span>
+              <span class="mono" id="metricL4"></span>
+            </div>
+            <div class="metric-sub">
+              $\|E\|_4 =$ <span class="mono" id="metricL4Norm" style="color:#e03131; font-weight:700;"></span>
+              • שארית בחריג $|r_5| =$ <span class="mono" id="metricL4R5" style="color:#e03131; font-weight:700;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: CORE TOOLKIT & REFERENCE TABLES                   -->
+    <!-- ============================================================ -->
+    <section class="card" id="toolkit">
+      <span class="section-tag">חלק 2 • ארגז הכלים</span>
+      <h2>שלוש הגישות למשוואות הנורמליות, סיווג מודלים ונורמות</h2>
+      <p>
+        עבור כל <strong>מודל ליניארי בנעלמים</strong> מהצורה $f(x) = g_1(x)a_1 + g_2(x)a_2 + \dots + g_k(x)a_k$, וקטור השגיאות נכתב כ-$E = A\vec{a} - \vec{y}$, כאשר העמודה ה-$j$ של $A \in \mathbb{R}^{n \times k}$ היא $\big(g_j(x_1),\dots,g_j(x_n)\big)^T$. שלוש גישות שונות (בתרגול 8) מובילות לאותן <strong>משוואות נורמליות</strong> בדיוק:
+      </p>
+
+      <div class="formula-box">
+        $$ \vec{a}^* = \arg\min_{\vec{a}} \|A\vec{a} - \vec{y}\|_2^2 \;\Longleftrightarrow\; A^T A \vec{a}^* = A^T \vec{y} \quad \Big(\text{וכאשר } A^T A \text{ הפיכה: } \vec{a}^* = (A^T A)^{-1} A^T \vec{y}\Big) $$
+      </div>
+
+      <p>
+        <strong>1. הגישה הסקלרית (חדו"א):</strong> משווים את הגרדיאנט ל-$\vec{0}$: $\frac{\partial E}{\partial a_j} = \sum_{i=1}^n 2(f(x_i)-y_i)g_j(x_i) = 0$. עבור קו ישר $f(x) = ax + b$ מקבלים מיד:
+      </p>
+      <div class="formula-box">
+        $$ \begin{pmatrix} \sum_{i=1}^n x_i^2 & \sum_{i=1}^n x_i \\ \sum_{i=1}^n x_i & n \end{pmatrix} \begin{pmatrix} a \\ b \end{pmatrix} = \begin{pmatrix} \sum_{i=1}^n x_i y_i \\ \sum_{i=1}^n y_i \end{pmatrix} $$
+      </div>
+      <p>
+        <strong>2. הגישה הווקטורית:</strong> גזירה ישירה של $\|A\vec{a}-\vec{y}\|_2^2$ נותנת $\nabla(\|A\vec{a}-\vec{y}\|_2^2) = 2A^T A\vec{a} - 2A^T\vec{y} = \vec{0}$. שימו לב שהמטריצה $A^T A$ היא תמיד <strong>סימטרית</strong> וגודלה רק $k \times k$ (מספר הפרמטרים, לא מספר הנקודות!).<br />
+        <strong>3. הגישה האלגברית-גאומטרית (למה השם "נורמליות"?):</strong> כש-$\vec{y} \notin \operatorname{col}(A)$, אנו מחפשים את ההטלה האורתוגונלית $A\vec{a}^* \in \operatorname{col}(A)$ כך שווקטור השארית $A\vec{a}^* - \vec{y}$ יהיה <strong>מאונך (נורמלי)</strong> לכל $A\vec{w} \in \operatorname{col}(A)$:
+        $\langle A\vec{a}^* - \vec{y}, A\vec{w}\rangle = \vec{w}^T A^T(A\vec{a}^* - \vec{y}) = 0 \;\forall\vec{w} \implies A^T(A\vec{a}^* - \vec{y}) = \vec{0}$.
+      </p>
+
+      <h3>טבלה 1: סיווג מודלים — ליניארי בפרמטרים מול לא-ליניארי בפרמטרים</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>דוגמת מודל $f(x)$</th>
+              <th>הפרמטרים הנעלמים</th>
+              <th>ליניארי בפרמטרים?</th>
+              <th>הסבר / עמודות מטריצת $A$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>$f(x) = a x + b$</td>
+              <td>$a, b$</td>
+              <td><span class="badge badge-green">כן — ליניארי</span></td>
+              <td>עמודות $A$: $\big[x_i, \; 1\big]$</td>
+            </tr>
+            <tr>
+              <td>$f(x) = a x + b + c\sin(x)$</td>
+              <td>$a, b, c$</td>
+              <td><span class="badge badge-green">כן — ליניארי!</span></td>
+              <td>לא-ליניארי ב-$x$, אך ליניארי ב-$a,b,c$. עמודות: $\big[x_i, \; 1, \; \sin(x_i)\big]$</td>
+            </tr>
+            <tr>
+              <td>$f(x) = \alpha x + \beta \frac{x^2}{2} + \gamma e^x$</td>
+              <td>$\alpha, \beta, \gamma$</td>
+              <td><span class="badge badge-green">כן — ליניארי!</span></td>
+              <td>צירוף ליניארי של פונקציות ידועות של $x$: $\big[x_i, \; \frac{x_i^2}{2}, \; e^{x_i}\big]$</td>
+            </tr>
+            <tr>
+              <td>$f(x) = a x^2 + \ln(x)$</td>
+              <td>$a$ בלבד</td>
+              <td><span class="badge badge-green">כן (אפיני ב-$a$)</span></td>
+              <td>מעבירים $\ln(x_i)$ ל-$\tilde{y}_i = y_i - \ln(x_i)$; עמודה יחידה: $\big[x_i^2\big]$</td>
+            </tr>
+            <tr class="row-highlight">
+              <td>$f(x) = (x - A)^3$ (פולינום עם שורש מריבוי 3)</td>
+              <td>$A$</td>
+              <td><span class="badge badge-amber">❌ לא ליניארי!</span></td>
+              <td><strong>מלכודת מבחן!</strong> בפתיחה: $x^3 - 3Ax^2 + 3A^2x - A^3$ — יש $A^2, A^3$!</td>
+            </tr>
+            <tr>
+              <td>$f(x) = a e^{bx}$ או $f(x) = \frac{a}{b + x}$</td>
+              <td>$a, b$</td>
+              <td><span class="badge badge-amber">❌ לא ליניארי</span></td>
+              <td>הפרמטר $b$ מופיע במעריך או במכנה (מצריך ליניאריזציה)</td>
+            </tr>
+            <tr>
+              <td>$f(x) = a\sin(bx)$ או $f(x) = ab\,x + c$</td>
+              <td>$a, b\;(,c)$</td>
+              <td><span class="badge badge-amber">❌ לא ליניארי</span></td>
+              <td>פרמטר בתוך פונקציה לא-ליניארית או מכפלת שני פרמטרים ($a\cdot b$)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>טבלה 2: השוואת נורמות קירוב ($L_1, L_2, L_4, L_\infty$) — במיוחד למודל קבוע $f(x) = c$</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>נורמה</th>
+              <th>מה ממזערים?</th>
+              <th>פתרון למודל קבוע $f(x)=c$</th>
+              <th>אופי המשוואה והרגישות לחריגים</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>$L_1$</td>
+              <td>$\sum_{i=1}^n |f(x_i) - y_i|$</td>
+              <td><strong>חציון</strong> של $\{y_i\}$</td>
+              <td>לא גזירה בכל נקודה; עמידה מאוד לחריגים (לא תמיד יחידה כש-$n$ זוגי)</td>
+            </tr>
+            <tr class="row-highlight">
+              <td>$L_2$ (LS)</td>
+              <td>$\sum_{i=1}^n (f(x_i) - y_i)^2$</td>
+              <td><strong>ממוצע חשבוני:</strong> $c_{L_2}^* = \bar{y} = \frac{1}{n}\sum_{i=1}^n y_i$</td>
+              <td>נגזרת <strong>ליניארית</strong> $\sum(c-y_i)=0$; פתרון סגור ויחיד (כשעמודות $A$ בת"ל)</td>
+            </tr>
+            <tr class="row-highlight">
+              <td>$L_4$</td>
+              <td>$\sum_{i=1}^n (f(x_i) - y_i)^4$</td>
+              <td>השורש היחיד של $\sum_{i=1}^n (c - y_i)^3 = 0$</td>
+              <td>משוואה <strong>לא-ליניארית (מעלה 3)</strong>; פתרון יחיד; נמשך חזק יותר לחריגים מ-$L_2$</td>
+            </tr>
+            <tr>
+              <td>$L_\infty$</td>
+              <td>$\max_{1\le i\le n} |f(x_i) - y_i|$</td>
+              <td><strong>אמצע הטווח:</strong> $\frac{\min y_i + \max y_i}{2}$</td>
+              <td>קירוב צ'בישב/מינימקס — נשלט אך ורק על-ידי שני ערכי הקיצון</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 מבחן הנגזרת החלקית לזיהוי ליניאריות בשנייה</div>
+        <div>
+          מודל $f(x;\vec{a})$ הוא <strong>ליניארי בפרמטרים</strong> אמ"ם אף אחת מהנגזרות החלקיות $\frac{\partial f}{\partial a_j}$ <strong>אינה מכילה אף פרמטר נעלם</strong> (כל $\frac{\partial f}{\partial a_j}$ תלויה ב-$x$ בלבד)!<br />
+          דוגמה: עבור $f(x) = a\sin(x) + b e^x$, הנגזרות הן $\sin(x)$ ו-$e^x$ (אין בהן $a$ או $b$) $\implies$ <strong>ליניארי</strong>. לעומת זאת עבור $f(x) = (x - A)^3$, הנגזרת היא $\frac{\partial f}{\partial A} = -3(x-A)^2$ ש<em>כן</em> תלויה ב-$A$ $\implies$ <strong>לא ליניארי!</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: STEP-BY-STEP RECIPE + GOLDEN RULE                 -->
+    <!-- ============================================================ -->
+    <section class="card" id="recipe">
+      <span class="section-tag">חלק 3 • המתכון המנצח</span>
+      <h2>אלגוריתם 5 השלבים לפתרון כל תרגיל (עובד ב-100% מהמקרים!)</h2>
+      <p>בין אם התרגיל מבקש סיווג מודל, פתרון משוואות נורמליות ב-$L_2$, או השוואה בין $L_2$ ל-$L_4$ — עקבו אחרי 5 השלבים הבאים:</p>
+
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>סיווג המודל וזיהוי הנעלמים (לפני כל חישוב!)</h4>
+            <p>
+              רשמו בבירור מי הם הפרמטרים הנעלמים $\vec{a} = (a_1,\dots,a_k)^T$ ומי הן פונקציות הבסיס $g_j(x)$. הפעילו את <strong>מבחן הנגזרת החלקית</strong>: אם יש אילוץ אלגברי (כגון שורש מרובה $(x-A)^m$), פתחו סוגריים ובדקו אם $\frac{\partial f}{\partial a_j}$ תלויה בפרמטרים. אם יש איבר חופשי ידוע $g_0(x)$ ללא פרמטר, העבירו אותו לצד ימין: $\tilde{y}_i = y_i - g_0(x_i)$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>בניית מטריצת העיצוב $A$ (ב-$L_2$) או פונקציית המטרה $E_4$ (ב-$L_4$)</h4>
+            <p>
+              בנורמת $L_2$ למודל ליניארי: בנו את $A \in \mathbb{R}^{n \times k}$ כך ש-$A_{ij} = g_j(x_i)$ ואת $\vec{y} = (y_1,\dots,y_n)^T$. היזהרו לא לשכוח את עמודת ה-$1$-ים אם יש איבר חופשי $b$, ולא להוסיף אותה אם אין! בנורמת $L_4$: וותרו על השורש הרביעי (כי $t \mapsto t^{1/4}$ עולה ממש עבור $t \ge 0$) וכתבו ישירות $E_4(\vec{a}) = \sum_{i=1}^n (f(x_i)-y_i)^4$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>הרכבת משוואות האופטימליות ($\nabla E = \vec{0}$)</h4>
+            <p>
+              ב-$L_2$: חשבו את המטריצה הסימטרית $A^T A$ ($k\times k$) ואת $A^T \vec{y}$ ($k\times 1$), ורשמו $A^T A \vec{a} = A^T \vec{y}$. (עבור $k$ קטן אפשר גם לגזור סקלרית ישירות $\frac{\partial E}{\partial a_j}=0$ ולקבל בדיוק את אותה מערכת).<br />
+              ב-$L_4$: גזרו לפי כל פרמטר והשוו ל-$0$ (צמצמו את הקבוע $4$): $\sum_{i=1}^n (f(x_i)-y_i)^3 \frac{\partial f(x_i)}{\partial a_j} = 0$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>פתרון המערכת וחישוב הפרמטרים והשגיאה</h4>
+            <p>
+              ב-$L_2$: עבור $2\times 2$ השתמשו בנוסחת קרמר / מטריצה הופכית $\begin{pmatrix}p & q\\ q & r\end{pmatrix}^{-1} = \frac{1}{pr-q^2}\begin{pmatrix}r & -q\\ -q & p\end{pmatrix}$; עבור $3\times 3$ בצעו דירוג גאוס. ב-$L_4$: בדקו קודם <strong>סימטריה</strong> (כלל הזהב למטה!); אם אין סימטריה, חפשו קיבוץ של ערכים שווים (המאפשר הוצאת שורש שלישי!) או פשטו את הפולינום ממעלה $3$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>בדיקת שפיות ואורתוגונליות (כולל בדיקת שפיות)</h4>
+            <p>
+              חשבו את וקטור השאריות $\vec{r} = A\vec{a}^* - \vec{y}$. ב-$L_2$ חייב להתקיים <strong>$A^T \vec{r} = \vec{0}$</strong> (ובפרט אם יש איבר חופשי $b$, אז <strong>סכום השאריות שווה בדיוק $0$</strong>: $\sum r_i = 0$!). אם $E = \sum r_i^2 = 0$, כל הנקודות יושבות בדיוק על המודל. ב-$L_4$ (מודל קבוע): בדקו ש-$\sum (c_{L_4}^* - y_i)^3 = 0$, ש-$c_{L_4}^* \in [\min y_i, \max y_i]$, ושנוכחות חריג מושכת אותו חזק יותר מ-$c_{L_2}^*$.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout violet">
+        <div class="callout-title">🔄 וריאנטים נפוצים במבחן: בחירה בין מועמדים והוספת נקודה</div>
+        <div>
+          <p style="margin-bottom:8px;">
+            <strong>1. "מי מבין האפשרויות הנתונות היא המתאימה ביותר ב-$L_2$?":</strong> שימו לב לניסוח! כששואלים במבחן אמריקאי רק <em>מי מבין 4–5 זוגות $(a,b)$ נתונים</em> מתאים ביותר, אין שום חובה לפתור את המשוואות הנורמליות (וגם ייתכן שהפתרון האופטימלי הגלובלי בכלל לא מופיע בין האפשרויות!). פשוט מחשבים ישירות $E = \sum_{i=1}^n (f(x_i) - y_i)^2$ למועמדים הסבירים (ופוסלים מועמדים רחוקים בהצבה של נקודה אחת!) ובוחרים את בעל ה-$E$ המינימלי.
+          </p>
+          <p style="margin-bottom:0;">
+            <strong>2. הוספת נקודה שיושבת בדיוק על המודל האופטימלי:</strong> אם מוסיפים דגימה $(x_{n+1}, y_{n+1})$ המקיימת $f^*(x_{n+1}) = y_{n+1}$, השארית שלה היא $0$, ולכן היא תורמת $0$ לגרדיאנט — הפתרון האופטימלי $\vec{a}^*$ <strong>אינו משתנה</strong> (גם ב-$L_2$ וגם ב-$L_4$!).
+          </p>
+        </div>
+      </div>
+
+      <!-- Golden Rule Box -->
+      <div class="golden-rule" id="golden-rule">
+        <h3>✨ כלל הזהב למבחן: השוואה בזק בין $L_2$ ל-$L_4$ במודל קבוע $f(x) = c$</h3>
+        <p>
+          בשאלות רבות במבחן נתונה סדרת מדידות $y_1, \dots, y_n$ למודל קבוע $f(x) = c$, ושואלים על $c_{L_2}^*$ (ממזער $L_2$) מול $c_{L_4}^*$ (ממזער $L_4$). הפונקציה $h(c) = \sum_{i=1}^n (c - y_i)^3$ היא רציפה ו<strong>עולה ממש</strong> לכל $c \in \mathbb{R}$ (כי $h'(c) = 3\sum (c-y_i)^2 > 0$ כל עוד לא כל ה-$y_i$ שווים), ולכן ל-$h(c) = 0$ קיים תמיד <strong>פתרון ממשי יחיד</strong>!
+        </p>
+
+        <div class="var-grid">
+          <div class="var-card">
+            <strong style="color: var(--primary); font-size: 1.05rem;">$c_{L_2}^* = \bar{y} = \frac{1}{n}\sum_{i=1}^n y_i$</strong>
+            <div class="var-desc">הממוצע החשבוני — מאפס את סכום השאריות ממעלה ראשונה: $\sum (c_{L_2}^* - y_i) = 0$.</div>
+          </div>
+          <div class="var-card">
+            <strong style="color: var(--violet); font-size: 1.05rem;">$S_3(\bar{y}) := \sum_{i=1}^n (\bar{y} - y_i)^3$</strong>
+            <div class="var-desc">ערך נגזרת $L_4$ (עד כדי פקטור $4$) בנקודת הממוצע — קובע מיד את היחס בין $c_{L_4}^*$ ל-$c_{L_2}^*$!</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          $$ \text{אם } \{y_i\} \text{ סימטרית סביב } m \;\Longrightarrow\; c_{L_4}^* = c_{L_2}^* = m \quad (\text{בפרט תמיד עבור } n = 2 \text{ נקודות!}) $$
+          $$ \text{באופן כללי: } \quad S_3(\bar{y}) = 0 \iff c_{L_4}^* = c_{L_2}^*, \qquad S_3(\bar{y}) < 0 \iff c_{L_4}^* > c_{L_2}^*, \qquad S_3(\bar{y}) > 0 \iff c_{L_4}^* < c_{L_2}^* $$
+        </div>
+
+        <div class="callout tip" style="margin: 14px 0; background: #fff;">
+          <div class="callout-title">🏆 טריק השורש השלישי לפתרון סגור מדויק ב-$L_4$!</div>
+          <div>
+            כאשר במדידות יש רק <strong>שני ערכים שונים</strong> — למשל $m_1$ מדידות שוות ל-$u$ ו-$m_2$ מדידות שוות ל-$v$ (כמו $m_1$ מדידות נקיות וחריג אחד) — משוואת הנגזרת של $L_4$ הופכת למשוואה פתירה ביד בשני צעדים:
+            $$ m_1 (c - u)^3 + m_2 (c - v)^3 = 0 \;\Longrightarrow\; m_1^{1/3}(c - u) = -m_2^{1/3}(c - v) \;\Longrightarrow\; c_{L_4}^* = \frac{m_1^{1/3} u + m_2^{1/3} v}{m_1^{1/3} + m_2^{1/3}} $$
+          </div>
+        </div>
+
+        <p style="font-size: 0.92rem; color: #92400e; margin: 12px 0 0;">
+          <strong>⚠️ סייג חשוב למבחן:</strong> במודל קבוע $f(x) = c$, ערכי הזמן/מקום $x_i$ <strong>אינם משפיעים כלל</strong> על $c_{L_2}^*$ או $c_{L_4}^*$ — הסימטריה הנבדקת היא של ערכי $y_i$ בלבד! לעומת זאת במודל התלוי ב-$x$ כמו $f(x) = a\cdot g(x)$, הגזירה היא $\sum (a g(x_i)-y_i)^3 g(x_i) = 0$ ולכן משקל כל נקודה תלוי גם ב-$g(x_i)$.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: WORKED EXAMPLES (3 TABS)                          -->
+    <!-- ============================================================ -->
+    <section class="card" id="examples">
+      <span class="section-tag">חלק 4 • דוגמאות פתורות מלאות</span>
+      <h2>3 דוגמאות מפתח — מהתרגול ומסגנון המבחנים</h2>
+      <p>עברו בין הטאבים כדי לראות איך המתכון מחלק 3 פותר כל אחד מ-3 הסגנונות המרכזיים של השאלה:</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" onclick="openTab(event, 'ex1')">דוגמה 1: תרגול 8 שאלה 1 (מודל מעורב)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex2')">דוגמה 2: פרבולה ללא קבוע (שברים מדויקים)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex3')">דוגמה 3: $L_2$ מול $L_4$ + מלכודת סיווג</button>
+      </div>
+
+      <!-- EXAMPLE 1 -->
+      <div class="tab-pane active" id="ex1">
+        <div class="callout">
+          <div class="callout-title">📌 שאלת ליבה מתרגול 8 (שאלה 1) — מודל ליניארי בפרמטרים עם $\sin(x)$</div>
+          <div>
+            בניסוי מעבדה נמדדו 4 הדגימות הבאות: $(2, 4),\; (3, 4.5),\; (6, 6),\; (8, 7)$.<br />
+            המדען מאמין כי המודל המתאים ביותר הוא מהצורה $f(x) = a x + b + c\sin(x)$.<br />
+            מצאו את הפונקציה המקרבת בצורה הטובה ביותר במובן ריבועים פחותים ($L_2$), וחשבו את השגיאה.
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: סיווג המודל והרכבת ביטוי השגיאה / מטריצת $A$</h3>
+        <p>
+          למרות ש-$\sin(x)$ אינה פונקציה ליניארית ב-$x$, המודל הוא <strong>ליניארי לגמרי בנעלמים</strong> $\vec{a} = (a, b, c)^T$! הנגזרות החלקיות הן $g_1(x)=x,\; g_2(x)=1,\; g_3(x)=\sin(x)$ (אף אחת לא תלויה ב-$a,b,c$).<br />
+          ביטוי השגיאה (בגישה הסקלרית, כמו בתרגול 8):
+          $$ E(a,b,c) = \sum_{i=1}^{4} \big(a x_i + b + c\sin(x_i) - y_i\big)^2 $$
+          ובצורה המטריציונית: $A = \begin{pmatrix} 2 & 1 & \sin 2 \\ 3 & 1 & \sin 3 \\ 6 & 1 & \sin 6 \\ 8 & 1 & \sin 8 \end{pmatrix}$, $\vec{y} = \begin{pmatrix} 4 \\ 4.5 \\ 6 \\ 7 \end{pmatrix}$.
+        </p>
+
+        <h3>שלב 3: גזירה והרכבת המשוואות הנורמליות $A^T A \vec{a} = A^T \vec{y}$</h3>
+        <p>
+          נשווה $\frac{\partial E}{\partial a} = 0$, $\frac{\partial E}{\partial b} = 0$, $\frac{\partial E}{\partial c} = 0$ (כאשר $x_i$ ברדיאנים!):
+          $$ \begin{cases}
+          \left(\sum x_i^2\right) a + \left(\sum x_i\right) b + \left(\sum x_i \sin x_i\right) c = \sum x_i y_i \\
+          \left(\sum x_i\right) a + 4 b + \left(\sum \sin x_i\right) c = \sum y_i \\
+          \left(\sum x_i \sin x_i\right) a + \left(\sum \sin x_i\right) b + \left(\sum \sin^2 x_i\right) c = \sum y_i \sin x_i
+          \end{cases} $$
+          נחשב את הסכומים (בדיוק של 4 ספרות, וברדיאנים: $\sin 2 \approx 0.9093,\; \sin 3 \approx 0.1411,\; \sin 6 \approx -0.2794,\; \sin 8 \approx 0.9894$):
+        </p>
+        <ul style="margin-top:0;">
+          <li>$\sum x_i^2 = 4 + 9 + 36 + 64 = 113$, $\quad \sum x_i = 2 + 3 + 6 + 8 = 19$</li>
+          <li>$\sum x_i y_i = 8 + 13.5 + 36 + 56 = 113.5$, $\quad \sum y_i = 4 + 4.5 + 6 + 7 = 21.5$</li>
+          <li>$\sum \sin x_i \approx 1.7604$, $\quad \sum x_i \sin x_i \approx 8.4803$, $\quad \sum \sin^2 x_i \approx 1.9036$, $\quad \sum y_i \sin x_i \approx 9.5212$</li>
+        </ul>
+        <p>מתקבלת מערכת המשוואות הנורמליות הסימטרית (במעוגל לשתי ספרות כמו בתרגול 8):</p>
+        $$ \begin{cases} 113a + 19b + 8.48c = 113.5 \\ 19a + 4b + 1.76c = 21.5 \\ 8.48a + 1.76b + 1.90c = 9.52 \end{cases} $$
+
+        <h3>שלב 4 + 5: פתרון וחישוב השגיאה</h3>
+        <p>
+          פתרון המערכת נותן בדיוק $\vec{a}^* = (a, b, c) = (0.5,\; 3,\; 0)$! (אפילו עם ערכי $\sin$ מדויקים לחלוטין: $113(0.5)+19(3) = 56.5+57 = 113.5$, $19(0.5)+4(3) = 21.5$, ו-$0.5\sum x_i\sin x_i + 3\sum\sin x_i = \sum (0.5x_i + 3)\sin x_i = \sum y_i\sin x_i$!).
+        </p>
+
+        <div class="formula-box success">
+          $$ f(x) = \frac{1}{2}x + 3 + 0\cdot\sin(x) = \frac{x}{2} + 3, \qquad E = \sum_{i=1}^{4} \left(\frac{x_i}{2} + 3 - y_i\right)^2 = 0 $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות:</strong> קיבלנו $E = 0$! המשמעות הגאומטרית היא ש-$\vec{y} \in \operatorname{col}(A)$ — כל 4 הנקודות שנמדדו יושבות בדיוק על הקו הישר $y = 0.5x + 3$, ולכן מקדם הסינוס מתאפס והשארית היא וקטור האפס!
+        </p>
+      </div>
+
+      <!-- EXAMPLE 2 -->
+      <div class="tab-pane" id="ex2">
+        <div class="callout">
+          <div class="callout-title">📌 דוגמה בסגנון מבחן — פרבולה ללא איבר חופשי $f(x) = ax + bx^2$ בגישה המטריציונית</div>
+          <div>
+            נתונות 3 נקודות דגימה: $(-1, 1),\; (1, 5),\; (2, 5)$.<br />
+            מצאו באמצעות המשוואות הנורמליות $A^T A \vec{a} = A^T \vec{y}$ את הפונקציה מהצורה $f(x) = ax + bx^2$ המקרבת אותן בצורה הטובה ביותר ב-$L_2$, חשבו את השגיאה $E$, ובדקו אורתוגונליות של השארית.
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: סיווג ובניית $A$ ו-$\vec{y}$</h3>
+        <p>
+          המודל ליניארי בפרמטרים $\vec{a} = (a, b)^T$ עם בסיס $g_1(x) = x$, $g_2(x) = x^2$. <strong>שימו לב:</strong> אין איבר חופשי קבוע במודל, ולכן <em>אין עמודת אחדות</em> ב-$A$!
+          $$ A = \begin{pmatrix} -1 & 1 \\ 1 & 1 \\ 2 & 4 \end{pmatrix}, \qquad \vec{y} = \begin{pmatrix} 1 \\ 5 \\ 5 \end{pmatrix} $$
+        </p>
+
+        <h3>שלב 3: הרכבת $A^T A \vec{a} = A^T \vec{y}$</h3>
+        $$ A^T A = \begin{pmatrix} -1 & 1 & 2 \\ 1 & 1 & 4 \end{pmatrix} \begin{pmatrix} -1 & 1 \\ 1 & 1 \\ 2 & 4 \end{pmatrix} = \begin{pmatrix} 1+1+4 & -1+1+8 \\ -1+1+8 & 1+1+16 \end{pmatrix} = \begin{pmatrix} 6 & 8 \\ 8 & 18 \end{pmatrix} $$
+        $$ A^T \vec{y} = \begin{pmatrix} -1 & 1 & 2 \\ 1 & 1 & 4 \end{pmatrix} \begin{pmatrix} 1 \\ 5 \\ 5 \end{pmatrix} = \begin{pmatrix} -1 + 5 + 10 \\ 1 + 5 + 20 \end{pmatrix} = \begin{pmatrix} 14 \\ 26 \end{pmatrix} $$
+        <p>המערכת הנורמלית (שימו לב לסימטריה של $A^T A$ ולדטרמיננטה $\det(A^T A) = 6\cdot 18 - 8^2 = 108 - 64 = 44 \ne 0$):</p>
+        $$ \begin{cases} 6a + 8b = 14 \;\;(\div 2 \Rightarrow 3a + 4b = 7) \\ 8a + 18b = 26 \;\;(\div 2 \Rightarrow 4a + 9b = 13) \end{cases} $$
+
+        <h3>שלב 4: פתרון המערכת וחישוב השגיאה</h3>
+        <p>
+          לפי נוסחת קרמר (או אלימינציה: $4(3a+4b) - 3(4a+9b) = 28 - 39 \implies -11b = -11 \implies b = 1$):
+          $$ b^* = 1, \qquad 3a^* + 4(1) = 7 \implies a^* = 1 $$
+          וקטור השאריות $\vec{r} = A\vec{a}^* - \vec{y}$:
+          $$ f(-1) = 0 \implies r_1 = 0 - 1 = -1, \qquad f(1) = 2 \implies r_2 = 2 - 5 = -3, \qquad f(2) = 6 \implies r_3 = 6 - 5 = 1 $$
+          $$ E = \|A\vec{a}^* - \vec{y}\|_2^2 = (-1)^2 + (-3)^2 + 1^2 = 1 + 9 + 1 = 11 $$
+        </p>
+
+        <div class="formula-box success">
+          $$ f(x) = x + x^2, \qquad E = 11 $$
+        </div>
+
+        <p class="muted-note">
+          <strong>שלב 5 — בדיקת שפיות ואורתוגונליות (תובנת זהב!):</strong>
+          נבדוק $A^T \vec{r} = \begin{pmatrix} -1 & 1 & 2 \\ 1 & 1 & 4 \end{pmatrix} \begin{pmatrix} -1 \\ -3 \\ 1 \end{pmatrix} = \begin{pmatrix} 1 - 3 + 2 \\ -1 - 3 + 4 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix}$ ✅ — השארית אכן מאונכת בדיוק לעמודות $A$!
+          שימו לב שסכום השאריות $\sum r_i = -1 - 3 + 1 = -3 \ne 0$, וזה <strong>תקין לחלוטין</strong> כאן כיוון שהווקטור $(1,1,1)^T$ אינו שייך ל-$\operatorname{col}(A)$ (אין איבר חופשי $c$ במודל).
+        </p>
+      </div>
+
+      <!-- EXAMPLE 3 -->
+      <div class="tab-pane" id="ex3">
+        <div class="callout">
+          <div class="callout-title">📌 דוגמה בסגנון מבחן — השוואת $L_2$ מול $L_4$ (אסימטריה וסימטריה) + מלכודת סיווג מודל</div>
+          <div>
+            <strong>חלק א':</strong> מדען מודד גודל קבוע $f(t) = c$ בארבע מדידות: $y = (0,\; 0,\; 0,\; 4)$. מצאו את $c_{L_2}^*$ (ממזער $L_2$) ואת $c_{L_4}^*$ (ממזער $L_4$). כיצד תשתנה התשובה אם המדידות הן $y = (-3,\; -1,\; 1,\; 3)$?<br />
+            <strong>חלק ב':</strong> מהנדס מבקש להתאים מבין כל הפולינומים ממעלה $2$ בעלי מקדם מוביל $1$ ושורש כפול אחד את הפולינום הקרוב ביותר ב-$L_2$. האם זהו מודל ליניארי?
+          </div>
+        </div>
+
+        <h3>פתרון חלק א': $L_2$ מול $L_4$ על $y = (0, 0, 0, 4)$</h3>
+        <p>
+          <strong>1. בנורמת $L_2$:</strong> ממזערים $E_2(c) = 3(c - 0)^2 + (c - 4)^2$:
+          $$ E_2'(c) = 6c + 2(c - 4) = 8c - 8 = 0 \;\Longrightarrow\; c_{L_2}^* = \frac{0+0+0+4}{4} = 1 $$
+        </p>
+        <p>
+          <strong>2. חיזוי מוקדם לפי כלל הזהב:</strong> נבדוק את סימן $S_3(\bar{y})$ ב-$\bar{y} = 1$:
+          $$ S_3(1) = 3(1 - 0)^3 + (1 - 4)^3 = 3 - 27 = -24 < 0 \;\Longrightarrow\; \text{בוודאות } c_{L_4}^* > 1 $$
+          <strong>3. פתרון מדויק ב-$L_4$:</strong> ממזערים $E_4(c) = 3c^4 + (c - 4)^4$. נגזור ונשווה ל-$0$:
+          $$ E_4'(c) = 12c^3 + 4(c - 4)^3 = 0 \;\Longrightarrow\; 3c^3 = (4 - c)^3 $$
+          נוציא <strong>שורש שלישי</strong> (פונקציה חד-חד-ערכית על כל $\mathbb{R}$!):
+          $$ \sqrt[3]{3}\cdot c = 4 - c \;\Longrightarrow\; c\big(1 + \sqrt[3]{3}\big) = 4 \;\Longrightarrow\; c_{L_4}^* = \frac{4}{1 + \sqrt[3]{3}} \approx \frac{4}{2.44225} \approx 1.6378 $$
+          ואכן $c_{L_4}^* \approx 1.6378 > 1 = c_{L_2}^*$ — נורמת $L_4$ נמשכת חזק יותר אל החריג $y_4 = 4$ (וכך מקטינה את השארית הגדולה ביותר מ-$3$ ל-$2.3622$).
+        </p>
+        <p>
+          <strong>ומה עבור $y = (-3, -1, 1, 3)$?</strong> המדידות <strong>סימטריות</strong> סביב $m = 0$! לכן לפי כלל הזהב, בלי שום חישוב ארוך:
+          $c_{L_2}^* = 0$, וגם $\sum (0 - y_i)^3 = 3^3 + 1^3 + (-1)^3 + (-3)^3 = 0 \implies c_{L_4}^* = 0$!
+        </p>
+
+        <h3>פתרון חלק ב': סיווג פולינום עם שורש כפול</h3>
+        <p>
+          פולינום ממעלה $2$ בעל מקדם מוביל $1$ ושורש כפול $\alpha$ הוא מהצורה $f(x) = (x - \alpha)^2$. <strong>זהירות מהמלכודת!</strong> אף ש-$f(x)$ הוא פולינום ב-$x$, בפתיחת סוגריים מקבלים:
+          $$ f(x) = x^2 - 2\alpha x + \alpha^2 $$
+          הפרמטר הנעלם $\alpha$ מופיע בחזקה שנייה ($\alpha^2$), והנגזרת $\frac{\partial f}{\partial \alpha} = -2(x - \alpha)$ תלויה ב-$\alpha$! לכן זהו <strong>מודל לא-ליניארי בפרמטר $\alpha$</strong> (אי-אפשר לפתור אותו ע"י משוואות נורמליות ליניאריות $A^T A \vec{a} = A^T \vec{y}$).
+        </p>
+
+        <div class="formula-box success">
+          $$ \text{חלק א': } c_{L_2}^* = 1, \; c_{L_4}^* = \frac{4}{1 + \sqrt[3]{3}} \approx 1.6378 \quad (\text{ובמקרה הסימטרי: } c_{L_2}^* = c_{L_4}^* = 0) $$
+          $$ \text{חלק ב': } f(x) = (x - \alpha)^2 \text{ הוא מודל לא-ליניארי ב-}\alpha $$
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: INTERACTIVE SOLVER LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="lab">
+      <span class="section-tag">חלק 5 • מעבדה אינטראקטיבית</span>
+      <h2>מחשבון משוואות נורמליות (בשברים מדויקים!) והשוואת $L_2$ מול $L_4$</h2>
+      <p>
+        בחרו מודל, הזינו כל רשימת נקודות בפורמט <span class="mono">(x1,y1), (x2,y2), ...</span> (תומך במספרים שלמים, עשרוניים ושברים כמו <span class="mono">1/2</span>), וקבלו את מטריצת $A$, המשוואות הנורמליות $A^T A \vec{a} = A^T \vec{y}$, הפתרון המדויק, בדיקת האורתוגונליות וטבלת השאריות — ובמודלים החד-פרמטריים גם השוואה מלאה מול נורמת $L_4$!
+      </p>
+
+      <div class="lab-controls">
+        <div class="field">
+          <label for="labSelect">בחרו מודל התאמה:</label>
+          <select id="labSelect">
+            <option value="line">קו ישר: f(x) = ax + b (L₂)</option>
+            <option value="quad0" selected>פרבולה דרך הראשית: ax + bx² (L₂)</option>
+            <option value="quad">פרבולה מלאה: ax² + bx + c (L₂)</option>
+            <option value="sinmix">מודל תרגול 8: ax + b + c·sin(x) (L₂)</option>
+            <option value="const">מודל קבוע f(x) = c (השוואת L₂ מול L₄)</option>
+            <option value="prop">מודל פרופורציונלי f(x) = ax (L₂ מול L₄)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="labInput">נקודות דגימה <span class="mono">(x,y)</span> מופרדות בפסיק:</label>
+          <input type="text" id="labInput" value="(-1,1), (1,5), (2,5)" placeholder="(0,1), (1,3), (2,2), (3,5)" />
+        </div>
+        <button class="btn" id="solveBtn">חשב והצג שלבים</button>
+      </div>
+
+      <div class="presets">
+        <span class="presets-label">תרגילים מוכנים לבדיקה:</span>
+        <button class="btn-outline" onclick="loadPreset('sinmix', '(2,4), (3,4.5), (6,6), (8,7)')">תרגול 8 שאלה 1</button>
+        <button class="btn-outline" onclick="loadPreset('quad0', '(-1,1), (1,5), (2,5)')">דוגמה 2 (ax+bx²)</button>
+        <button class="btn-outline" onclick="loadPreset('line', '(-1,1), (0,2), (1,2), (2,5)')">קו ישר (שאלה 1)</button>
+        <button class="btn-outline" onclick="loadPreset('const', '(1,0), (2,0), (3,0), (4,4)')">L₂ מול L₄ (חריג)</button>
+        <button class="btn-outline" onclick="loadPreset('const', '(1,-3), (2,-1), (3,1), (4,3)')">L₂ מול L₄ (סימטרי)</button>
+        <button class="btn-outline" onclick="loadPreset('prop', '(1,1), (2,2), (3,9)')">f(x)=ax ב-L₂ מול L₄</button>
+      </div>
+
+      <div class="lab-output" id="labOutput"></div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: PRACTICE QUIZ (4 GRADED QUESTIONS)                -->
+    <!-- ============================================================ -->
+    <section class="card" id="practice">
+      <span class="section-tag">חלק 6 • תרגול עצמי</span>
+      <h2>4 שאלות מדורגות בסגנון המבחן — בדקו את עצמכם!</h2>
+      <p>פתרו קודם על דף בעזרת המתכון מחלק 3, בחרו תשובה, ופתחו את הפתרון המפורט להשוואה.</p>
+
+      <!-- Exercise 1: Basic -->
+      <div class="exercise-card" data-ex="q1">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 1: התאמת קו ישר ב-$L_2$ באמצעות המשוואות הנורמליות</span>
+          <span class="badge badge-green">רמה: בסיסית</span>
+        </div>
+        <p>
+          נתונות 4 נקודות הדגימה: $(-1, 1),\; (0, 2),\; (1, 2),\; (2, 5)$.<br />
+          מהו הקו הישר $f(x) = ax + b$ הממזער את שגיאת הריבועים הפחותים $E = \sum_{i=1}^4 (ax_i + b - y_i)^2$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$f(x) = 1.5x + 1.75$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q1')">$f(x) = 1.2x + 1.9$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$f(x) = 1.2x + 2.5$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$f(x) = x + 2$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q1"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>נחשב את הסכומים הדרושים עבור $n = 4$:</p>
+            $$ \sum x_i = -1 + 0 + 1 + 2 = 2, \qquad \sum x_i^2 = 1 + 0 + 1 + 4 = 6 $$
+            $$ \sum y_i = 1 + 2 + 2 + 5 = 10, \qquad \sum x_i y_i = -1 + 0 + 2 + 10 = 11 $$
+            <p>המשוואות הנורמליות:</p>
+            $$ \begin{cases} 6a + 2b = 11 \\ 2a + 4b = 10 \;\;(\div 2 \Rightarrow a + 2b = 5) \end{cases} $$
+            <p>נחסר את המשוואה השנייה המצומצמת מהראשונה: $5a = 6 \implies a = \frac{6}{5} = 1.2$, ומכאן $2b = 5 - 1.2 = 3.8 \implies b = \frac{19}{10} = 1.9$.</p>
+            <p><strong>בדיקת שפיות:</strong> השאריות $f(x_i) - y_i$ הן $(-0.3,\; -0.1,\; +1.1,\; -0.7)$. סכומן $-0.3 - 0.1 + 1.1 - 0.7 = 0$ ✅, והשגיאה $E = 0.09 + 0.01 + 1.21 + 0.49 = 1.8$.</p>
+            <p class="muted-note"><em>מאיפה באו המסיחים?</em> מסיח $1.2x+2.5$ מתקבל כששוכחים להציב את $a$ ב-$2a+4b=10$ ומחלקים $10/4=2.5$; מסיח $x+2$ הוא הקו המחבר את הנקודה השנייה והרביעית בלבד.</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 2: Medium / Trap -->
+      <div class="exercise-card" data-ex="q2">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 2: סיווג מודלים — מי באמת ליניארי בפרמטרים?</span>
+          <span class="badge badge-amber">רמה: בינונית (זהירות ממלכודת!)</span>
+        </div>
+        <p>
+          איזה מבין 4 המודלים הבאים הוא <strong>מודל ליניארי בפרמטרים</strong>, כך שניתן למצוא את הפרמטרים האופטימליים שלו ב-$L_2$ ישירות באמצעות המשוואות הנורמליות $A^T A \vec{a} = A^T \vec{y}$ (ללא שום טרנספורמציה)?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$f(x) = (x - a)^2$ (פרמטר יחיד $a$)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q2')">$f(x) = a\,e^{x^2} + b\cos(3x) + c$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$f(x) = a\ln(b x)$ (פרמטרים $a, b$)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$f(x) = a\sin(b x) + c$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q2"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט והסבר למלכודת</summary>
+          <div class="solution-body">
+            <p>נפעיל את <strong>מבחן הנגזרת החלקית</strong> על כל אפשרות:</p>
+            <ul>
+              <li><strong>$f(x) = (x - a)^2 = x^2 - 2ax + a^2$:</strong> המלכודת המפורסמת! אמנם זהו פולינום ב-$x$, אך $\frac{\partial f}{\partial a} = -2(x-a)$ תלויה ב-$a$ (קיים איבר $a^2$) $\implies$ <strong>לא ליניארי!</strong></li>
+              <li><strong>$f(x) = a\,e^{x^2} + b\cos(3x) + c$:</strong> הנגזרות החלקיות לפי $(a,b,c)$ הן $\big(e^{x^2},\; \cos(3x),\; 1\big)$ — אף אחת אינה תלויה בפרמטרים! זהו צירוף ליניארי מדויק של פונקציות של $x$ $\implies$ <strong>✅ מודל ליניארי בפרמטרים!</strong></li>
+              <li><strong>$f(x) = a\ln(bx) = a\ln b + a\ln x$:</strong> מופיעה המכפלה $a\ln b$, ו-$\frac{\partial f}{\partial b} = \frac{a}{b}$ תלויה ב-$a$ וב-$b$ $\implies$ <strong>לא ליניארי!</strong></li>
+              <li><strong>$f(x) = a\sin(bx) + c$:</strong> הפרמטר $b$ נמצא בתוך $\sin$, ו-$\frac{\partial f}{\partial b} = ax\cos(bx)$ תלויה ב-$a,b$ $\implies$ <strong>לא ליניארי!</strong></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 3: Exam Level -->
+      <div class="exercise-card" data-ex="q3">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 3: התאמה בדידה עם פונקציית בסיס לא-ליניארית ב-$x$</span>
+          <span class="badge badge-blue">רמה: מבחן</span>
+        </div>
+        <p>
+          נמדדו 3 דגימות: $(0, 1),\; (1, 5),\; (2, 6)$. רוצים להתאים להן מודל מהצורה $f(x) = a + b\cdot 2^x$ בשיטת הריבועים הפחותים ($L_2$).<br />
+          מהם הפרמטרים האופטימליים $(a^*, b^*)$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$a^* = 1, \;\; b^* = 1.5$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q3')">$a^* = 0.5, \;\; b^* = 1.5$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$a^* = -0.5, \;\; b^* = 2$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">לא ניתן לפתור ב-$L_2$ ישירות כי $2^x$ לא-ליניארית</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q3"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>
+              <strong>שלב 1:</strong> המודל $f(x) = a\cdot 1 + b\cdot 2^x$ הוא <strong>ליניארי לגמרי ב-$a, b$</strong>! (למרות ש-$2^x$ היא פונקציה מעריכית של $x$, אין פרמטר במעריך!).<br />
+              <strong>שלב 2:</strong> נציב $x \in \{0, 1, 2\} \implies 2^x \in \{1, 2, 4\}$ ונבנה את $A$ ו-$\vec{y}$:
+            </p>
+            $$ A = \begin{pmatrix} 1 & 1 \\ 1 & 2 \\ 1 & 4 \end{pmatrix}, \qquad \vec{y} = \begin{pmatrix} 1 \\ 5 \\ 6 \end{pmatrix} $$
+            <p><strong>שלב 3:</strong> נרכיב את המשוואות הנורמליות $A^T A \vec{a} = A^T \vec{y}$:</p>
+            $$ A^T A = \begin{pmatrix} 1+1+1 & 1+2+4 \\ 1+2+4 & 1+4+16 \end{pmatrix} = \begin{pmatrix} 3 & 7 \\ 7 & 21 \end{pmatrix}, \qquad A^T \vec{y} = \begin{pmatrix} 1+5+6 \\ 1+10+24 \end{pmatrix} = \begin{pmatrix} 12 \\ 35 \end{pmatrix} $$
+            <p><strong>שלב 4:</strong> נחלק את המשוואה השנייה $7a + 21b = 35$ ב-$7$ ונקבל $a + 3b = 5$. נכפול ב-$3$: $3a + 9b = 15$, ונחסר ממנה את המשוואה הראשונה $3a + 7b = 12$:</p>
+            $$ 2b = 3 \implies b^* = \frac{3}{2} = 1.5, \qquad a^* = 5 - 3(1.5) = \frac{1}{2} = 0.5 $$
+            <p><strong>שלב 5 (בדיקת שפיות):</strong> ערכי המודל הם $f(0) = 2,\; f(1) = 3.5,\; f(2) = 6.5$, השאריות הן $(+1,\; -1.5,\; +0.5)$. בדקו אורתוגונליות: $1 - 1.5 + 0.5 = 0$ ✅ וגם $1(1) - 1.5(2) + 0.5(4) = 0$ ✅!</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 4: Exam Challenge -->
+      <div class="exercise-card" data-ex="q4" id="ex-q4">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 4: אתגר השוואת נורמות — $L_2$ מול $L_4$ (ומסיחי $L_1, L_\infty$!)</span>
+          <span class="badge badge-violet">רמה: אתגר מבחן</span>
+        </div>
+        <p>
+          חוקר מודד $9$ דגימות של גודל קבוע $f(t) = c$ ומקבל $8$ מדידות השוות ל-$1$ ומדידה חריגה אחת השווה ל-$10$:
+          $$ y = (1,\; 1,\; 1,\; 1,\; 1,\; 1,\; 1,\; 1,\; 10) $$
+          נסמן ב-$c_2^*$ את הערך הממזער את $\sum_{i=1}^9 (y_i - c)^2$ (נורמת $L_2$), וב-$c_4^*$ את הערך הממזער את $\sum_{i=1}^9 (y_i - c)^4$ (נורמת $L_4$). מהם $c_2^*$ ו-$c_4^*$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$c_2^* = 2, \;\; c_4^* = 2$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$c_2^* = 2, \;\; c_4^* = 1$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q4')">$c_2^* = 2, \;\; c_4^* = 4$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$c_2^* = 2, \;\; c_4^* = 5.5$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q4"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט (כולל פתרון בזק עם כלל הזהב!)</summary>
+          <div class="solution-body">
+            <div class="callout tip" style="margin-top:0;">
+              <div class="callout-title">⚡ פסילה מהירה ופתרון בזק בעזרת <a href="#golden-rule" style="color:#087f5b;">כלל הזהב</a></div>
+              <div>
+                <strong>1.</strong> ב-$L_2$: הממוצע הוא $c_2^* = \frac{8\cdot 1 + 10}{9} = \frac{18}{9} = 2$.<br />
+                <strong>2.</strong> כיוון שיש חריג חיובי חזק ($10$) ואין סימטריה, $S_3(2) = 8(2-1)^3 + (2-10)^3 = 8 - 512 = -504 < 0$, ולכן <strong>חייב להתקיים $c_4^* > c_2^* = 2$</strong> (פוסל מיד את $c_4^* = 2$ ואת $c_4^* = 1$, שהוא בכלל פתרון $L_1$ — החציון!).<br />
+                <strong>3.</strong> כמו כן $c_4^*$ תמיד קטן ממש מפתרון $L_\infty$ (אמצע הטווח $\frac{1+10}{2} = 5.5$, שמתקבל רק בגבול $p\to\infty$). לכן מבין האפשרויות, רק $c_4^* = 4$ יכול להיות נכון!
+              </div>
+            </div>
+            <p><strong>אימות אלגברי מלא (טריק השורש השלישי):</strong></p>
+            $$ E_4(c) = 8(c - 1)^4 + (c - 10)^4 $$
+            $$ E_4'(c) = 32(c - 1)^3 + 4(c - 10)^3 = 0 \;\Longrightarrow\; 8(c - 1)^3 = (10 - c)^3 $$
+            <p>כיוון ש-$8 = 2^3$, נוציא שורש שלישי משני האגפים ונקבל משוואה ליניארית פשוטה:</p>
+            $$ 2(c - 1) = 10 - c \;\Longrightarrow\; 2c - 2 = 10 - c \;\Longrightarrow\; 3c = 12 \;\Longrightarrow\; c_4^* = 4 $$
+            <p><strong>בדיקת שפיות:</strong> נציב $c = 4$ בנגזרת: $8(4-1)^3 + (4-10)^3 = 8\cdot 27 + (-216) = 216 - 216 = 0$ ✅! שימו לב לסדר היפה של כל ארבע הנורמות על הנתונים הללו: $c_{L_1}^* = 1 < c_{L_2}^* = 2 < c_{L_4}^* = 4 < c_{L_\infty}^* = 5.5$.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: PITFALLS & EXAM CHECKLIST                         -->
+    <!-- ============================================================ -->
+    <section class="card" id="pitfalls">
+      <span class="section-tag">חלק 7 • לפני שנכנסים למבחן</span>
+      <h2>5 הטעויות הנפוצות ביותר וצ'ק-ליסט של 30 שניות</h2>
+
+      <div class="checklist">
+        <div class="check-card">
+          <h4>🚫 1. בלבול בין "ליניארי ב-$x$" ל"ליניארי בפרמטרים"</h4>
+          <p>
+            $f(x) = a\sin(x) + b\,2^x$ הוא <strong>ליניארי</strong> בפרמטרים ($a,b$) ופותרים אותו ישירות במשוואות נורמליות! לעומת זאת פולינום עם שורש מרובה $f(x)=(x-A)^3$ הוא <strong>לא-ליניארי</strong> ב-$A$ (כי יש $A^2, A^3$). תמיד הפעילו את מבחן הנגזרת החלקית!
+          </p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 2. שכחת עמודת ה-$1$-ים (או הוספתה בטעות)</h4>
+          <p>
+            במודל $f(x)=ax+b$ הפינה התחתונה-ימנית של $A^T A$ היא <strong>$n$ (מספר הנקודות)</strong>, לא $1$! מנגד, במודל ללא קבוע חופשי (כמו $ax+bx^2$) אסור להוסיף עמודת אחדות — ובמקרה כזה סכום השאריות $\sum r_i$ לא חייב להיות $0$.
+          </p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 3. להניח ש-$c_{L_4}^*$ תמיד שווה ל-$c_{L_2}^*$</h4>
+          <p>
+            הם שווים כשהמדידות $\{y_i\}$ <strong>סימטריות</strong> (או $n=2$ במודל קבוע, או $E=0$). כשיש אסימטריה או חריג, $c_{L_4}^* \ne c_{L_2}^*$ — נורמת $L_4$ נמשכת חזק יותר אל החריג, ופותרים $\sum (c-y_i)^3 = 0$ (לא את הממוצע!).
+          </p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 4. פתיחת מערכת שלמה כששואלים "מי מבין האפשרויות?"</h4>
+          <p>
+            אם שאלה אמריקאית נותנת 4–5 זוגות $(a,b)$ ושואלת מי מהם מתאים ביותר ב-$L_2$, אל תבזבזו זמן על פתרון מערכת $A^T A \vec{a} = A^T \vec{y}$ (האופטימום הגלובלי אף עשוי לא להופיע באפשרויות!). פשוט הציבו וחישבו $\sum (f(x_i)-y_i)^2$ למועמדים.
+          </p>
+        </div>
+        <div class="check-card">
+          <h4>✅ 5. צ'ק-ליסט של 30 שניות לפני שמסמנים תשובה</h4>
+          <p>
+            ב-$L_2$: ודאו ש-$A^T A$ סימטרית עם אלכסון חיובי, וש-$A^T(A\vec{a}^* - \vec{y}) = \vec{0}$ (ואם יש איבר חופשי $b$, בדקו ש-$\sum (f(x_i)-y_i) = 0$). ב-$L_4$: הציבו את הפתרון ב-$\sum (c-y_i)^3$ וודאו שמתאפס ושהערך נמצא בין $c_{L_2}^*$ ל-$c_{L_\infty}^*$ בכיוון החריג.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    נוצר כמדריך לימוד אינטראקטיבי לקורס מבוא לאנליזה נומרית (תרגול 8 — ריבועים פחותים, חלק ראשון ושאלה 1) • ניתן להדפיס או לשמור כ-PDF ישירות מהדפדפן
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. Scroll progress & active nav highlight
+    // ============================================================
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+
+      const sections = document.querySelectorAll('section.card[id]');
+      const links = document.querySelectorAll('#navLinks a');
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 130) current = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // ============================================================
+    // 2. Tabs & Practice Quiz
+    // ============================================================
+    function openTab(evt, tabId) {
+      const card = evt.currentTarget.closest('section.card') || document;
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      card.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      evt.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function checkQuiz(btn, isCorrect, qid) {
+      const card = document.querySelector(`[data-ex="${qid}"]`);
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('fb-' + qid);
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.style.color = '#087f5b';
+        fb.textContent = '✅ מצוין! תשובה נכונה לגמרי.';
+      } else {
+        btn.classList.add('wrong');
+        fb.style.color = '#e03131';
+        fb.textContent = '❌ לא בדיוק — בדקו שוב או פתחו את הפתרון המפורט למטה.';
+      }
+    }
+
+    // ============================================================
+    // 3. KaTeX Helper
+    // ============================================================
+    function renderLatexInside(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ============================================================
+    // 4. Interactive Visualization Canvas: L2 vs L4 Line Fit
+    // ============================================================
+    const canvas = document.getElementById('vizCanvas');
+    const ctx = canvas.getContext('2d');
+    const paramSlider = document.getElementById('paramSlider');
+
+    function fitL2Line(pts) {
+      const n = pts.length;
+      let sx = 0, sy = 0, sx2 = 0, sxy = 0;
+      for (const [x, y] of pts) {
+        sx += x; sy += y; sx2 += x * x; sxy += x * y;
+      }
+      const det = sx2 * n - sx * sx;
+      const a = (sxy * n - sy * sx) / det;
+      const b = (sx2 * sy - sx * sxy) / det;
+      return [a, b];
+    }
+
+    function evalE4Line(pts, a, b) {
+      let s = 0;
+      for (const [x, y] of pts) {
+        const r = a * x + b - y;
+        s += r * r * r * r;
+      }
+      return s;
+    }
+
+    function fitL4Line(pts) {
+      let [a, b] = fitL2Line(pts);
+      // If L2 fit is already exact (residual ~ 0), L4 fit is identical
+      let maxR = 0;
+      for (const [x, y] of pts) maxR = Math.max(maxR, Math.abs(a * x + b - y));
+      if (maxR < 1e-11) return [a, b];
+
+      for (let it = 0; it < 60; it++) {
+        let g0 = 0, g1 = 0, h00 = 0, h01 = 0, h11 = 0;
+        for (const [x, y] of pts) {
+          const r = a * x + b - y;
+          const r2 = r * r;
+          const r3 = r2 * r;
+          g0 += 4 * r3 * x;
+          g1 += 4 * r3;
+          h00 += 12 * r2 * x * x;
+          h01 += 12 * r2 * x;
+          h11 += 12 * r2;
+        }
+        const det = h00 * h11 - h01 * h01;
+        if (Math.abs(det) < 1e-18) break;
+        const da = (h11 * g0 - h01 * g1) / det;
+        const db = (-h01 * g0 + h00 * g1) / det;
+        // Backtracking line search to guarantee monotone descent
+        const curE = evalE4Line(pts, a, b);
+        let step = 1.0;
+        while (step > 1e-6 && evalE4Line(pts, a - step * da, b - step * db) > curE + 1e-14) {
+          step *= 0.5;
+        }
+        a -= step * da;
+        b -= step * db;
+        if (Math.abs(step * da) + Math.abs(step * db) < 1e-12) break;
+      }
+      return [a, b];
+    }
+
+    function fmtLineEq(a, b) {
+      const aStr = a.toFixed(3);
+      const bAbs = Math.abs(b).toFixed(3);
+      const sign = b >= 0 ? ' + ' : ' - ';
+      return `${aStr}x${sign}${bAbs}`;
+    }
+
+    function drawViz(y5) {
+      document.getElementById('paramValLabel').textContent = y5.toFixed(1);
+      const pts = [[1, 1.5], [2, 2.0], [3, 2.5], [4, 3.0], [5, y5]];
+      const [a2, b2] = fitL2Line(pts);
+      const [a4, b4] = fitL4Line(pts);
+
+      let sum2 = 0, sum4 = 0;
+      for (const [x, y] of pts) {
+        const r2 = a2 * x + b2 - y;
+        const r4 = a4 * x + b4 - y;
+        sum2 += r2 * r2;
+        sum4 += r4 * r4 * r4 * r4;
+      }
+      const norm2 = Math.sqrt(sum2);
+      const norm4 = Math.pow(sum4, 0.25);
+      const r5L2 = Math.abs(a2 * 5 + b2 - y5);
+      const r5L4 = Math.abs(a4 * 5 + b4 - y5);
+      const deltaTrue = y5 - 3.5;
+
+      document.getElementById('metricDelta').textContent = (deltaTrue >= 0 ? '+' : '') + deltaTrue.toFixed(1);
+      document.getElementById('metricL2').textContent = fmtLineEq(a2, b2);
+      document.getElementById('metricL2Norm').textContent = norm2.toFixed(3);
+      document.getElementById('metricL2R5').textContent = r5L2.toFixed(3);
+      document.getElementById('metricL4').textContent = fmtLineEq(a4, b4);
+      document.getElementById('metricL4Norm').textContent = norm4.toFixed(3);
+      document.getElementById('metricL4R5').textContent = r5L4.toFixed(3);
+
+      // Canvas setup (Retina crispness)
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 48, padR = 24, padT = 26, padB = 38;
+      const xMin = 0, xMax = 6, yMin = 0, yMax = 9.8;
+      const toX = x => padL + ((x - xMin) / (xMax - xMin)) * (W - padL - padR);
+      const toY = y => H - padB - ((y - yMin) / (yMax - yMin)) * (H - padT - padB);
+
+      // Light grid
+      ctx.strokeStyle = '#edf1f7';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= 6; gx++) {
+        ctx.beginPath();
+        ctx.moveTo(toX(gx), padT);
+        ctx.lineTo(toX(gx), H - padB);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy <= 9; gy += 1) {
+        ctx.beginPath();
+        ctx.moveTo(padL, toY(gy));
+        ctx.lineTo(W - padR, toY(gy));
+        ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(padL, toY(0));
+      ctx.lineTo(W - padR, toY(0));
+      ctx.moveTo(toX(0), padT);
+      ctx.lineTo(toX(0), H - padB);
+      ctx.stroke();
+
+      // Axis ticks & labels
+      ctx.fillStyle = '#52607a';
+      ctx.font = '12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      for (let gx = 0; gx <= 6; gx++) {
+        ctx.fillText(String(gx), toX(gx), H - padB + 18);
+      }
+      ctx.textAlign = 'right';
+      for (let gy = 0; gy <= 9; gy += 2) {
+        ctx.fillText(String(gy), padL - 8, toY(gy) + 4);
+      }
+
+      // Residual vertical bars for L2 (soft emerald) and L4 (soft rose offset slightly)
+      for (let i = 0; i < pts.length; i++) {
+        const [x, y] = pts[i];
+        const yL2 = a2 * x + b2;
+        const yL4 = a4 * x + b4;
+
+        ctx.strokeStyle = 'rgba(12, 166, 120, 0.35)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(toX(x) - 2, toY(y));
+        ctx.lineTo(toX(x) - 2, toY(yL2));
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(224, 49, 49, 0.35)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(toX(x) + 2, toY(y));
+        ctx.lineTo(toX(x) + 2, toY(yL4));
+        ctx.stroke();
+      }
+
+      // Helper to draw line clipped to plot area
+      function drawClippedLine(slope, intercept, color, width, dash) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, W - padL - padR, H - padT - padB);
+        ctx.clip();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(toX(xMin), toY(slope * xMin + intercept));
+        ctx.lineTo(toX(xMax), toY(slope * xMax + intercept));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // True trend line (dotted dark gray)
+      drawClippedLine(0.5, 1.0, '#64748b', 1.6, [4, 5]);
+      // L2 line (solid emerald)
+      drawClippedLine(a2, b2, '#0ca678', 2.8, []);
+      // L4 line (dashed crimson)
+      drawClippedLine(a4, b4, '#e03131', 2.6, [8, 5]);
+
+      // Plot data points
+      for (let i = 0; i < pts.length; i++) {
+        const [x, y] = pts[i];
+        const isOutlier = i === 4;
+        ctx.beginPath();
+        ctx.arc(toX(x), toY(y), isOutlier ? 7 : 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = isOutlier ? '#d97706' : '#2f54eb';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (isOutlier) {
+          ctx.fillStyle = '#b45309';
+          ctx.font = 'bold 12px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          const labelY = toY(y) > padT + 24 ? toY(y) - 13 : toY(y) + 20;
+          ctx.fillText(`(5, ${y.toFixed(1)})`, toX(x) - 12, labelY);
+        }
+      }
+
+      // Legend inside canvas top-left
+      const lx = padL + 12, ly = padT + 10;
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.strokeStyle = '#dfe6f2';
+      ctx.lineWidth = 1;
+      ctx.fillRect(lx, ly, 166, 66);
+      ctx.strokeRect(lx, ly, 166, 66);
+
+      ctx.font = '600 12px "Heebo", sans-serif';
+      ctx.textAlign = 'left';
+
+      // Legend item 1: L2
+      ctx.strokeStyle = '#0ca678'; ctx.lineWidth = 2.8; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(lx + 10, ly + 16); ctx.lineTo(lx + 34, ly + 16); ctx.stroke();
+      ctx.fillStyle = '#172033'; ctx.fillText('L₂ (ריבועים פחותים)', lx + 42, ly + 20);
+
+      // Legend item 2: L4
+      ctx.strokeStyle = '#e03131'; ctx.lineWidth = 2.6; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(lx + 10, ly + 36); ctx.lineTo(lx + 34, ly + 36); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#172033'; ctx.fillText('L₄ (חזקה רביעית)', lx + 42, ly + 40);
+
+      // Legend item 3: True line
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(lx + 10, ly + 55); ctx.lineTo(lx + 34, ly + 55); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#52607a'; ctx.fillText('מגמה ללא רעש', lx + 42, ly + 59);
+    }
+
+    function setVizParam(val) {
+      paramSlider.value = val;
+      drawViz(parseFloat(val));
+    }
+
+    paramSlider.addEventListener('input', e => drawViz(parseFloat(e.target.value)));
+
+    // ============================================================
+    // 5. Exact BigInt Fraction Engine & Interactive Solver Lab
+    // ============================================================
+    function bigAbs(a) { return a < 0n ? -a : a; }
+    function bigGcd(a, b) {
+      a = bigAbs(a); b = bigAbs(b);
+      while (b !== 0n) { const t = a % b; a = b; b = t; }
+      return a === 0n ? 1n : a;
+    }
+
+    class Frac {
+      constructor(n, d = 1n) {
+        if (d === 0n) throw new Error('Division by zero');
+        if (d < 0n) { n = -n; d = -d; }
+        const g = bigGcd(n, d);
+        this.n = n / g;
+        this.d = d / g;
+      }
+      static fromString(s) {
+        s = s.trim();
+        if (s.includes('/')) {
+          const parts = s.split('/');
+          if (parts.length !== 2) throw new Error('Bad fraction');
+          const a = Frac.fromString(parts[0]);
+          const b = Frac.fromString(parts[1]);
+          return a.div(b);
+        }
+        if (!/^[+-]?\d+(\.\d+)?$/.test(s)) throw new Error('Bad number');
+        const neg = s.startsWith('-');
+        const clean = s.replace(/^[+-]/, '');
+        if (!clean.includes('.')) {
+          const val = BigInt(clean);
+          return new Frac(neg ? -val : val, 1n);
+        }
+        const [intPart, decPart] = clean.split('.');
+        const scale = 10n ** BigInt(decPart.length);
+        const val = BigInt(intPart) * scale + BigInt(decPart);
+        return new Frac(neg ? -val : val, scale);
+      }
+      add(o) { return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+      sub(o) { return new Frac(this.n * o.d - o.n * this.d, this.d * o.d); }
+      mul(o) { return new Frac(this.n * o.n, this.d * o.d); }
+      div(o) { return new Frac(this.n * o.d, this.d * o.n); }
+      neg() { return new Frac(-this.n, this.d); }
+      isZero() { return this.n === 0n; }
+      toNumber() { return Number(this.n) / Number(this.d); }
+      toLatex() {
+        if (this.d === 1n) return this.n.toString();
+        if (this.n < 0n) return `-\\frac{${(-this.n).toString()}}{${this.d.toString()}}`;
+        return `\\frac{${this.n.toString()}}{${this.d.toString()}}`;
+      }
+      toPretty() {
+        if (this.d === 1n) return this.n.toString();
+        return `${this.toLatex()} \\approx ${this.toNumber().toFixed(4)}`;
+      }
+    }
+
+    function solveLinearFrac(M, rhs) {
+      const k = M.length;
+      const A = M.map((row, i) => [...row.map(v => v), rhs[i]]);
+      let det = new Frac(1n);
+      for (let col = 0; col < k; col++) {
+        let piv = -1;
+        for (let r = col; r < k; r++) {
+          if (!A[r][col].isZero()) { piv = r; break; }
+        }
+        if (piv === -1) return { singular: true, det: new Frac(0n) };
+        if (piv !== col) {
+          [A[col], A[piv]] = [A[piv], A[col]];
+          det = det.neg();
+        }
+        const pivotVal = A[col][col];
+        det = det.mul(pivotVal);
+        for (let c = col; c <= k; c++) A[col][c] = A[col][c].div(pivotVal);
+        for (let r = 0; r < k; r++) {
+          if (r === col || A[r][col].isZero()) continue;
+          const f = A[r][col];
+          for (let c = col; c <= k; c++) A[r][c] = A[r][c].sub(f.mul(A[col][c]));
+        }
+      }
+      return { singular: false, det, sol: A.map(row => row[k]) };
+    }
+
+    function solveLinearFloat(M, rhs) {
+      const k = M.length;
+      const A = M.map((row, i) => [...row, rhs[i]]);
+      let det = 1;
+      for (let col = 0; col < k; col++) {
+        let piv = col;
+        for (let r = col + 1; r < k; r++) {
+          if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+        }
+        if (Math.abs(A[piv][col]) < 1e-12) return { singular: true, det: 0 };
+        if (piv !== col) {
+          [A[col], A[piv]] = [A[piv], A[col]];
+          det = -det;
+        }
+        const pv = A[col][col];
+        det *= pv;
+        for (let c = col; c <= k; c++) A[col][c] /= pv;
+        for (let r = 0; r < k; r++) {
+          if (r === col) continue;
+          const f = A[r][col];
+          for (let c = col; c <= k; c++) A[r][c] -= f * A[col][c];
+        }
+      }
+      return { singular: false, det, sol: A.map(row => row[k]) };
+    }
+
+    function parsePoints(raw) {
+      const cleaned = raw.trim();
+      if (!cleaned) return { error: 'אנא הזינו לפחות 2 נקודות דגימה בפורמט (x,y), למשל: (-1,1), (1,5), (2,5).' };
+      const regex = /\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)/g;
+      const pts = [];
+      let match;
+      let consumed = cleaned;
+      while ((match = regex.exec(cleaned)) !== null) {
+        try {
+          const xf = Frac.fromString(match[1]);
+          const yf = Frac.fromString(match[2]);
+          pts.push({ xf, yf, x: xf.toNumber(), y: yf.toNumber() });
+        } catch (e) {
+          return { error: `הערך "${match[0]}" אינו מספר או שבר תקין. השתמשו במספרים שלמים, עשרוניים או שברים כמו 1/2.` };
+        }
+      }
+      // Verify no stray garbage characters outside parentheses & separators
+      const leftover = cleaned.replace(regex, '').replace(/[\s,;]+/g, '');
+      if (pts.length === 0 || leftover.length > 0) {
+        return { error: 'פורמט הקלט אינו תקין. כתבו זוגות בסוגריים מופרדים בפסיק, למשל: (1,2), (2,5), (4,15).' };
+      }
+      return { pts };
+    }
+
+    function fmtNum(v, digits = 4) {
+      if (Math.abs(v) < 1e-10) return '0';
+      const rounded = Number(v.toFixed(digits));
+      return rounded.toString();
+    }
+
+    function fmtTermLatex(coefFrac, basisLatex, isFirst) {
+      if (coefFrac.isZero()) return '';
+      const neg = coefFrac.n < 0n;
+      const absF = neg ? coefFrac.neg() : coefFrac;
+      const sign = isFirst ? (neg ? '-' : '') : (neg ? ' - ' : ' + ');
+      if (basisLatex === '') return sign + absF.toLatex();
+      if (absF.n === 1n && absF.d === 1n) return sign + basisLatex;
+      return sign + absF.toLatex() + basisLatex;
+    }
+
+    function matrixToLatexFrac(M) {
+      return '\\begin{pmatrix}' + M.map(r => r.map(v => v.toLatex()).join(' & ')).join(' \\\\ ') + '\\end{pmatrix}';
+    }
+
+    function vecToLatexFrac(v) {
+      return '\\begin{pmatrix}' + v.map(x => x.toLatex()).join(' \\\\ ') + '\\end{pmatrix}';
+    }
+
+    function solve1DL4Const(ys) {
+      const n = ys.length;
+      const mean = ys.reduce((s, v) => s + v, 0) / n;
+      const allEq = ys.every(v => Math.abs(v - ys[0]) < 1e-12);
+      if (allEq) return ys[0];
+      let c = mean;
+      let lo = Math.min(...ys), hi = Math.max(...ys);
+      for (let it = 0; it < 60; it++) {
+        let h = 0, hp = 0;
+        for (const y of ys) {
+          const d = c - y;
+          h += d * d * d;
+          hp += 3 * d * d;
+        }
+        if (Math.abs(h) < 1e-13) break;
+        if (h < 0) lo = c; else hi = c;
+        let next = hp > 1e-15 ? c - h / hp : 0.5 * (lo + hi);
+        if (next <= lo || next >= hi) next = 0.5 * (lo + hi);
+        if (Math.abs(next - c) < 1e-13) { c = next; break; }
+        c = next;
+      }
+      return c;
+    }
+
+    function solve1DL4Prop(pts) {
+      let num = 0, den = 0;
+      for (const p of pts) { num += p.x * p.y; den += p.x * p.x; }
+      let a = num / den;
+      const maxR = Math.max(...pts.map(p => Math.abs(a * p.x - p.y)));
+      if (maxR < 1e-12) return a;
+      for (let it = 0; it < 60; it++) {
+        let h = 0, hp = 0;
+        for (const p of pts) {
+          const r = a * p.x - p.y;
+          h += r * r * r * p.x;
+          hp += 3 * r * r * p.x * p.x;
+        }
+        if (Math.abs(h) < 1e-13 || hp < 1e-15) break;
+        const step = h / hp;
+        a -= step;
+        if (Math.abs(step) < 1e-13) break;
+      }
+      return a;
+    }
+
+    function runSolver() {
+      const out = document.getElementById('labOutput');
+      const model = document.getElementById('labSelect').value;
+      const raw = document.getElementById('labInput').value;
+      const parsed = parsePoints(raw);
+
+      if (parsed.error) {
+        out.innerHTML = `<div class="callout danger"><div class="callout-title">⚠️ שגיאת קלט</div><div>${parsed.error}</div></div>`;
+        return;
+      }
+
+      const pts = parsed.pts;
+      const n = pts.length;
+      const minPts = (model === 'quad' || model === 'sinmix') ? 3 : (model === 'line' || model === 'quad0') ? 2 : 1;
+      if (n < minPts) {
+        out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ אין מספיק נקודות למודל שנבחר</div><div>למודל זה יש ${minPts} פרמטרים נעלמים, ולכן נדרשות לפחות ${minPts} נקודות דגימה (הוזנו רק ${n}).</div></div>`;
+        return;
+      }
+
+      // ---- MODE A: L2 vs L4 comparison for f(x)=c or f(x)=ax ----
+      if (model === 'const' || model === 'prop') {
+        const isConst = model === 'const';
+        if (!isConst && pts.every(p => p.xf.isZero())) {
+          out.innerHTML = `<div class="callout danger"><div class="callout-title">⚠️ מטריצה סינגולרית</div><div>לכל הנקודות יש $x_i = 0$, ולכן $A^T A = 0$ ואי-אפשר לקבוע שיפוע $a$ במודל $f(x)=ax$.</div></div>`;
+          renderLatexInside(out);
+          return;
+        }
+
+        // Exact L2 parameter
+        let numF = new Frac(0n), denF = new Frac(0n);
+        for (const p of pts) {
+          const g = isConst ? new Frac(1n) : p.xf;
+          numF = numF.add(g.mul(p.yf));
+          denF = denF.add(g.mul(g));
+        }
+        const p2F = numF.div(denF);
+        const p2 = p2F.toNumber();
+        const p4 = isConst ? solve1DL4Const(pts.map(p => p.y)) : solve1DL4Prop(pts);
+
+        // S3 diagnostic at p2
+        let s3AtP2 = 0;
+        let e2AtP2 = 0, e4AtP4 = 0, e4AtP2 = 0;
+        for (const p of pts) {
+          const g = isConst ? 1 : p.x;
+          const r2 = p2 * g - p.y;
+          const r4 = p4 * g - p.y;
+          s3AtP2 += r2 * r2 * r2 * g;
+          e2AtP2 += r2 * r2;
+          e4AtP4 += Math.pow(r4, 4);
+          e4AtP2 += Math.pow(r2, 4);
+        }
+
+        const isSymOrEqual = Math.abs(p4 - p2) < 1e-8;
+        const paramName = isConst ? 'c' : 'a';
+        const modelLatex = isConst ? 'f(x) = c' : 'f(x) = ax';
+        const relationText = isSymOrEqual
+          ? `פתרונות $L_2$ ו-$L_4$ <strong>מתלכדים</strong> ($${paramName}_{L_4}^* = ${paramName}_{L_2}^*$) כיוון ש-$S_3(${paramName}_{L_2}^*) = 0$!`
+          : (p4 > p2
+              ? `כיוון ש-$S_3(${paramName}_{L_2}^*) = ${fmtNum(s3AtP2, 4)} < 0$, מתקיים <strong>$${paramName}_{L_4}^* > ${paramName}_{L_2}^*$</strong> ($L_4$ נמשך כלפי מעלה להקטנת השארית הגדולה ביותר).`
+              : `כיוון ש-$S_3(${paramName}_{L_2}^*) = ${fmtNum(s3AtP2, 4)} > 0$, מתקיים <strong>$${paramName}_{L_4}^* < ${paramName}_{L_2}^*$</strong> ($L_4$ נמשך כלפי מטה להקטנת השארית הגדולה ביותר).`);
+
+        let rowsHtml = '';
+        for (let i = 0; i < n; i++) {
+          const p = pts[i];
+          const g = isConst ? 1 : p.x;
+          const r2 = p2 * g - p.y;
+          const r4 = p4 * g - p.y;
+          rowsHtml += `<tr>
+            <td class="mono">${i + 1}</td>
+            <td>$(${p.xf.toLatex()},\\; ${p.yf.toLatex()})$</td>
+            <td class="mono">${fmtNum(r2, 4)}</td>
+            <td class="mono">${fmtNum(r2 * r2, 4)}</td>
+            <td class="mono">${fmtNum(r4, 4)}</td>
+            <td class="mono">${fmtNum(Math.pow(r4, 4), 4)}</td>
+          </tr>`;
+        }
+
+        const extraL1Linf = isConst ? (() => {
+          const sorted = pts.map(p => p.y).sort((a, b) => a - b);
+          const med = n % 2 === 1 ? sorted[(n - 1) / 2] : 0.5 * (sorted[n / 2 - 1] + sorted[n / 2]);
+          const mid = 0.5 * (sorted[0] + sorted[n - 1]);
+          return `<p class="muted-note" style="margin-top:10px;"><strong>השוואה רחבה יותר ל-$f(x)=c$:</strong> חציון ($L_1$): $${fmtNum(med, 4)}$ • ממוצע ($L_2$): $${fmtNum(p2, 4)}$ • נורמת $L_4$: $${fmtNum(p4, 4)}$ • אמצע טווח ($L_\\infty$): $${fmtNum(mid, 4)}$.</p>`;
+        })() : '';
+
+        out.innerHTML = `
+          <div class="badge-row">
+            <span class="badge badge-green">מודל ליניארי בפרמטר $${paramName}$</span>
+            <span class="badge badge-blue">$n = ${n}$ נקודות</span>
+            <span class="badge ${isSymOrEqual ? 'badge-green' : 'badge-violet'}">${isSymOrEqual ? 'L₂ ו-L₄ מתלכדים!' : 'L₂ ≠ L₄ (אסימטריה / חריג)'}</span>
+          </div>
+
+          <div class="formula-box success">
+            $$ ${modelLatex}: \\qquad ${paramName}_{L_2}^* = ${p2F.toPretty()}, \\qquad ${paramName}_{L_4}^* \\approx ${fmtNum(p4, 6)} $$
+          </div>
+
+          <p><strong>1. משוואת הנגזרת ב-$L_2$ (ליניארית):</strong></p>
+          <div class="formula-box">
+            $$ ${isConst ? `${n}\\cdot c = ${numF.toLatex()} \\implies c_{L_2}^* = ${p2F.toLatex()}` : `${denF.toLatex()}\\cdot a = ${numF.toLatex()} \\implies a_{L_2}^* = ${p2F.toLatex()}`} $$
+          </div>
+
+          <p><strong>2. משוואת הנגזרת ב-$L_4$ (מעלה 3):</strong></p>
+          <div class="formula-box">
+            $$ ${isConst ? `\\sum_{i=1}^{${n}} (c - y_i)^3 = 0 \\implies c_{L_4}^* \\approx ${fmtNum(p4, 6)}` : `\\sum_{i=1}^{${n}} (a x_i - y_i)^3 x_i = 0 \\implies a_{L_4}^* \\approx ${fmtNum(p4, 6)}`} $$
+          </div>
+
+          <div class="callout tip">
+            <div class="callout-title">🔍 אבחון לפי כלל הזהב</div>
+            <div>${relationText}</div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>נקודה $(x_i, y_i)$</th>
+                  <th>שארית $r_i^{(L_2)}$</th>
+                  <th>$(r_i^{(L_2)})^2$</th>
+                  <th>שארית $r_i^{(L_4)}$</th>
+                  <th>$(r_i^{(L_4)})^4$</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+                <tr class="row-highlight">
+                  <td colspan="2">סיכום שגיאות</td>
+                  <td class="mono">$\\Sigma=${fmtNum(pts.reduce((s, p) => s + (p2 * (isConst ? 1 : p.x) - p.y), 0), 4)}$</td>
+                  <td class="mono">$E_2=${fmtNum(e2AtP2, 4)}$</td>
+                  <td class="mono">$\\|E\\|_4=${fmtNum(Math.pow(e4AtP4, 0.25), 4)}$</td>
+                  <td class="mono">$E_4=${fmtNum(e4AtP4, 4)}$</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          ${extraL1Linf}
+        `;
+        renderLatexInside(out);
+        return;
+      }
+
+      // ---- MODE B: Exact Rational Models (line, quad0, quad) ----
+      if (model === 'line' || model === 'quad0' || model === 'quad') {
+        const specs = {
+          line: {
+            k: 2,
+            names: ['a', 'b'],
+            bases: ['x', ''],
+            evalRow: xf => [xf, new Frac(1n)],
+            hasConst: true,
+            title: 'f(x) = ax + b'
+          },
+          quad0: {
+            k: 2,
+            names: ['a', 'b'],
+            bases: ['x', 'x^2'],
+            evalRow: xf => [xf, xf.mul(xf)],
+            hasConst: false,
+            title: 'f(x) = ax + bx^2'
+          },
+          quad: {
+            k: 3,
+            names: ['a', 'b', 'c'],
+            bases: ['x^2', 'x', ''],
+            evalRow: xf => [xf.mul(xf), xf, new Frac(1n)],
+            hasConst: true,
+            title: 'f(x) = ax^2 + bx + c'
+          }
+        }[model];
+
+        const A = pts.map(p => specs.evalRow(p.xf));
+        const yVec = pts.map(p => p.yf);
+        const k = specs.k;
+
+        // Compute A^T A and A^T y exactly
+        const ATA = Array.from({ length: k }, () => Array.from({ length: k }, () => new Frac(0n)));
+        const ATy = Array.from({ length: k }, () => new Frac(0n));
+        for (let r = 0; r < k; r++) {
+          for (let c = 0; c < k; c++) {
+            let s = new Frac(0n);
+            for (let i = 0; i < n; i++) s = s.add(A[i][r].mul(A[i][c]));
+            ATA[r][c] = s;
+          }
+          let sy = new Frac(0n);
+          for (let i = 0; i < n; i++) sy = sy.add(A[i][r].mul(yVec[i]));
+          ATy[r] = sy;
+        }
+
+        const res = solveLinearFrac(ATA, ATy);
+        if (res.singular) {
+          out.innerHTML = `<div class="callout danger"><div class="callout-title">⚠️ המטריצה $A^T A$ סינגולרית ($\\det = 0$)</div><div>עמודות מטריצת העיצוב $A$ תלויות ליניארית (למשל אין מספיק ערכי $x_i$ שונים, או שכולם $0$). לכן אין פתרון יחיד למודל $${specs.title}$.</div></div>`;
+          renderLatexInside(out);
+          return;
+        }
+
+        const sol = res.sol;
+        // Build fitted formula string
+        let fLatex = '';
+        for (let j = 0; j < k; j++) {
+          const piece = fmtTermLatex(sol[j], specs.bases[j], fLatex === '');
+          fLatex += piece;
+        }
+        if (fLatex === '') fLatex = '0';
+
+        // Compute residuals and total squared error exactly
+        const residuals = [];
+        let E = new Frac(0n);
+        let sumR = new Frac(0n);
+        let rowsHtml = '';
+        for (let i = 0; i < n; i++) {
+          let fx = new Frac(0n);
+          for (let j = 0; j < k; j++) fx = fx.add(A[i][j].mul(sol[j]));
+          const ri = fx.sub(yVec[i]);
+          const ri2 = ri.mul(ri);
+          residuals.push(ri);
+          E = E.add(ri2);
+          sumR = sumR.add(ri);
+          rowsHtml += `<tr>
+            <td class="mono">${i + 1}</td>
+            <td>$(${pts[i].xf.toLatex()},\\; ${pts[i].yf.toLatex()})$</td>
+            <td>$${fx.toLatex()}$</td>
+            <td>$${ri.toLatex()}$</td>
+            <td>$${ri2.toLatex()}$</td>
+          </tr>`;
+        }
+
+        // Orthogonality check A^T r
+        const ATr = Array.from({ length: k }, (_, j) => {
+          let s = new Frac(0n);
+          for (let i = 0; i < n; i++) s = s.add(A[i][j].mul(residuals[i]));
+          return s;
+        });
+
+        const paramSummary = specs.names.map((nm, j) => `${nm}^* = ${sol[j].toPretty()}`).join(', \\quad ');
+        const vecNames = `\\begin{pmatrix}${specs.names.join(' \\\\ ')}\\end{pmatrix}`;
+
+        out.innerHTML = `
+          <div class="badge-row">
+            <span class="badge badge-green">מודל ליניארי בפרמטרים (שברים מדויקים!)</span>
+            <span class="badge badge-blue">$n = ${n}$ נקודות • $k = ${k}$ פרמטרים</span>
+            <span class="badge badge-violet">$\\det(A^T A) = ${res.det.toLatex()}$</span>
+            <span class="badge ${E.isZero() ? 'badge-green' : 'badge-amber'}">$E = ${E.toLatex()}$ ${E.isZero() ? '(התאמה מדויקת!)' : ''}</span>
+          </div>
+
+          <div class="formula-box success">
+            $$ f(x) = ${fLatex} $$
+            <div style="margin-top:8px; font-size:0.95rem;">$$ ${paramSummary} $$</div>
+          </div>
+
+          <p><strong>המשוואות הנורמליות $A^T A \\vec{a} = A^T \\vec{y}$:</strong></p>
+          <div class="formula-box">
+            $$ ${matrixToLatexFrac(ATA)} ${vecNames} = ${vecToLatexFrac(ATy)} $$
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>נקודה $(x_i, y_i)$</th>
+                  <th>ערך המודל $f(x_i)$</th>
+                  <th>שארית $r_i = f(x_i) - y_i$</th>
+                  <th>ריבוע שארית $r_i^2$</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+                <tr class="row-highlight">
+                  <td colspan="3">סה"כ (בדיקת שפיות)</td>
+                  <td>$\\sum r_i = ${sumR.toLatex()}$</td>
+                  <td>$E = ${E.toPretty()}$</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="muted-note">
+            <strong>בדיקת אורתוגונליות ($A^T \\vec{r} = \\vec{0}$):</strong>
+            $A^T \\vec{r} = ${vecToLatexFrac(ATr)}$ ✅ — וקטור השארית מאונך במדויק למרחב העמודות $\\operatorname{col}(A)$!
+            ${specs.hasConst ? ' כיוון שיש איבר חופשי קבוע במודל, גם סכום השאריות $\\sum r_i = 0$.' : ' שימו לב: אין איבר חופשי קבוע במודל, ולכן $\\sum r_i$ אינו חייב להתאפס אף ש-$A^T \\vec{r} = \\vec{0}$!'}
+          </p>
+        `;
+        renderLatexInside(out);
+        return;
+      }
+
+      // ---- MODE C: Tutorial 8 Mixed Model ax + b + c*sin(x) ----
+      const A = pts.map(p => [p.x, 1, Math.sin(p.x)]);
+      const yVec = pts.map(p => p.y);
+      const ATA = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+      const ATy = [0, 0, 0];
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          for (let i = 0; i < n; i++) ATA[r][c] += A[i][r] * A[i][c];
+        }
+        for (let i = 0; i < n; i++) ATy[r] += A[i][r] * yVec[i];
+      }
+      const res = solveLinearFloat(ATA, ATy);
+      if (res.singular) {
+        out.innerHTML = `<div class="callout danger"><div class="callout-title">⚠️ המטריצה $A^T A$ סינגולרית</div><div>העמודות $[x_i, 1, \\sin(x_i)]$ תלויות ליניארית על הנקודות שהוזנו (דרושות לפחות 3 נקודות בלתי תלויות).</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+      const [a, b, c] = res.sol;
+      let E = 0, sumR = 0;
+      let rowsHtml = '';
+      const rVec = [];
+      for (let i = 0; i < n; i++) {
+        const fx = a * pts[i].x + b + c * Math.sin(pts[i].x);
+        const ri = fx - pts[i].y;
+        rVec.push(ri);
+        E += ri * ri;
+        sumR += ri;
+        rowsHtml += `<tr>
+          <td class="mono">${i + 1}</td>
+          <td>$(${pts[i].xf.toLatex()},\; ${pts[i].yf.toLatex()})$</td>
+          <td class="mono">${fmtNum(fx, 4)}</td>
+          <td class="mono">${fmtNum(ri, 4)}</td>
+          <td class="mono">${fmtNum(ri * ri, 5)}</td>
+        </tr>`;
+      }
+      const ataLatex = '\\begin{pmatrix}' + ATA.map(row => row.map(v => fmtNum(v, 3)).join(' & ')).join(' \\\\ ') + '\\end{pmatrix}';
+      const atyLatex = '\\begin{pmatrix}' + ATy.map(v => fmtNum(v, 3)).join(' \\\\ ') + '\\end{pmatrix}';
+      const signB = b >= -1e-10 ? '+' : '-';
+      const signC = c >= -1e-10 ? '+' : '-';
+
+      out.innerHTML = `
+        <div class="badge-row">
+          <span class="badge badge-green">מודל ליניארי ב-$(a,b,c)$ (זוויות ברדיאנים)</span>
+          <span class="badge badge-blue">$n = ${n}$ נקודות • $k = 3$ פרמטרים</span>
+          <span class="badge ${E < 1e-10 ? 'badge-green' : 'badge-amber'}">$E = ${fmtNum(E, 5)}$ ${E < 1e-10 ? '(התאמה מדויקת!)' : ''}</span>
+        </div>
+
+        <div class="formula-box success">
+          $$ f(x) = ${fmtNum(a, 4)}x ${signB} ${fmtNum(Math.abs(b), 4)} ${signC} ${fmtNum(Math.abs(c), 4)}\\sin(x) $$
+          <div style="margin-top:8px; font-size:0.95rem;">$$ a^* = ${fmtNum(a, 4)}, \\quad b^* = ${fmtNum(b, 4)}, \\quad c^* = ${fmtNum(c, 4)} $$</div>
+        </div>
+
+        <p><strong>המשוואות הנורמליות $A^T A \\vec{a} = A^T \\vec{y}$ (לפי תרגול 8):</strong></p>
+        <div class="formula-box">
+          $$ ${ataLatex} \\begin{pmatrix} a \\\\ b \\\\ c \\end{pmatrix} = ${atyLatex} $$
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>נקודה $(x_i, y_i)$</th>
+                <th>ערך המודל $f(x_i)$</th>
+                <th>שארית $r_i = f(x_i) - y_i$</th>
+                <th>ריבוע שארית $r_i^2$</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr class="row-highlight">
+                <td colspan="3">סיכום (בדיקת שפיות)</td>
+                <td class="mono">$\\sum r_i = ${fmtNum(sumR, 5)}$</td>
+                <td class="mono">$E = ${fmtNum(E, 5)}$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+      renderLatexInside(out);
+    }
+
+    function loadPreset(optVal, inputVal) {
+      document.getElementById('labSelect').value = optVal;
+      document.getElementById('labInput').value = inputVal;
+      runSolver();
+    }
+
+    document.getElementById('solveBtn').addEventListener('click', runSolver);
+    document.getElementById('labSelect').addEventListener('change', runSolver);
+    document.getElementById('labInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') runSolver();
+    });
+
+    // ============================================================
+    // 6. Boot & KaTeX Initialization
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      drawViz(parseFloat(paramSlider.value));
+      runSolver();
+      let tries = 0;
+      const waitKatex = setInterval(() => {
+        tries++;
+        if (typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          renderLatexInside(document.body);
+        } else if (tries > 80) {
+          clearInterval(waitKatex);
+        }
+      }, 60);
+    });
+  </script>
+</body>
+</html>

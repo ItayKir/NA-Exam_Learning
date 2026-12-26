@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>המדריך המלא לאינטרפולציה למקוטעין (PPI) וספליין קובי | מבוא לאנליזה נומרית</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5fd;
+      --ink: #172033;
+      --muted: #52607a;
+      --border: #dfe6f2;
+      --primary: #2f54eb;
+      --primary-dark: #1d39c4;
+      --primary-light: #eef2ff;
+      --emerald: #0ca678;
+      --emerald-bg: #e6fcf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e03131;
+      --rose-bg: #fff5f5;
+      --violet: #7048e8;
+      --violet-bg: #f3f0ff;
+      --shadow: 0 8px 28px rgba(23, 32, 51, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16.5px;
+    }
+
+    /* Ensure math is always LTR so signs never flip in Hebrew */
+    .katex, .katex-display, .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 4px;
+      margin: 14px 0;
+    }
+
+    /* Progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--violet), var(--emerald));
+      z-index: 1001;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Nav */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 7px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    nav.nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    nav.nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    nav.nav-links a:hover,
+    nav.nav-links a.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 45%, #3730a3 100%);
+      color: #fff;
+      padding: 54px 20px 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(99, 102, 241, 0.35), transparent 40%),
+        radial-gradient(circle at 82% 75%, rgba(16, 185, 129, 0.22), transparent 45%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.9rem, 3.8vw, 2.8rem);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .hero p.lead {
+      margin: 0 0 26px;
+      max-width: 760px;
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .stat-chip strong {
+      color: #a5f3fc;
+      margin-left: 4px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1020px;
+      margin: -28px auto 64px;
+      padding: 0 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 34px;
+      margin-bottom: 28px;
+      scroll-margin-top: 78px;
+    }
+
+    @media (max-width: 680px) {
+      section.card {
+        padding: 22px 18px;
+      }
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .muted-note {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 18px 0;
+      border-right: 4px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .callout.tip {
+      border-right-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .callout.warn {
+      border-right-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .callout.danger {
+      border-right-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .callout.violet {
+      border-right-color: var(--violet);
+      background: var(--violet-bg);
+    }
+
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    /* Formula Highlight Box */
+    .formula-box {
+      background: linear-gradient(180deg, #f8faff 0%, #eff4ff 100%);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .formula-box.success {
+      background: linear-gradient(180deg, #f2fdf9 0%, #e6fcf5 100%);
+      border-color: #96f2d7;
+    }
+
+    /* Golden Rule Highlight Box */
+    .golden-rule {
+      margin-top: 26px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+      border-radius: 14px;
+      padding: 22px 24px;
+      scroll-margin-top: 86px;
+    }
+
+    .golden-rule h3 {
+      margin-top: 0;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .golden-rule .formula-box {
+      background: #fff;
+      border-color: #fcd34d;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .var-card {
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .var-card .var-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5fd;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-highlight td {
+      background: #eef2ff;
+      font-weight: 600;
+    }
+
+    /* Recipe Steps */
+    .steps-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 16px;
+      background: #fbfcff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .step-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Interactive Canvas Section */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #fcfdff;
+    }
+
+    .controls-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .slider-row {
+      margin-bottom: 16px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .metric-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .metric-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-left: 6px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(47, 84, 235, 0.25);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Solver Lab */
+    .lab-controls {
+      display: grid;
+      grid-template-columns: 220px 1fr auto;
+      gap: 14px;
+      align-items: end;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .lab-subrow {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    @media (max-width: 720px) {
+      .lab-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .field select,
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"] {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .field select:focus,
+    .field input[type="text"]:focus,
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 84, 235, 0.14);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(47, 84, 235, 0.28);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lab-output {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: #fff;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: var(--emerald-bg); color: #087f5b; }
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-amber { background: var(--amber-bg); color: #b45309; }
+    .badge-violet { background: var(--violet-bg); color: var(--violet); }
+
+    /* Practice Quiz Cards */
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      background: #fcfdff;
+      scroll-margin-top: 86px;
+    }
+
+    .exercise-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .exercise-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quiz-opt {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #087f5b;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
+    .quiz-feedback {
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin: 8px 0 10px;
+      min-height: 24px;
+    }
+
+    details.solution-toggle {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    details.solution-toggle summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f8faff;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.solution-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.solution-toggle summary::after {
+      content: "▼";
+      font-size: 0.78rem;
+      transition: transform 0.2s ease;
+    }
+
+    details.solution-toggle[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .solution-body {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Mistakes & Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .check-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .check-card h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 20px 40px;
+    }
+
+    @media print {
+      header.topbar, #scroll-progress, .presets, .btn, .btn-outline, input[type="range"] {
+        display: none !important;
+      }
+      body { background: #fff; }
+      section.card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">S(x)</span>
+        <span>אינטרפולציה למקוטעין וספליין</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#intuition">1. אינטואיציה</a>
+        <a href="#toolkit">2. תנאי שפה וכלים</a>
+        <a href="#recipe">3. המתכון המלא</a>
+        <a href="#examples">4. דוגמאות פתורות</a>
+        <a href="#lab">5. מעבדה אינטראקטיבית</a>
+        <a href="#practice">6. תרגול עצמי</a>
+        <a href="#pitfalls">7. מלכודות למבחן</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-pill">מבוא לאנליזה נומרית • תרגול 7 • הכנה מלאה למבחן</div>
+      <h1>איך פותרים כל תרגיל באינטרפולציה למקוטעין (PPI) וספליין קובי — מאפס עד מאה</h1>
+      <p class="lead">
+        למה פולינום יחיד ממעלה גבוהה מתבדר על פונקציית רונגה, איך בונים אינטרפולציה ליניארית למקוטעין (Linear PPI) בדקה, ואיך בונים — או מזהים בזריזות במבחן אמריקאי — ספליין קובי טבעי (Natural) וספליין קובי שלם (Complete / Clamped).
+      </p>
+      <div class="hero-stats">
+        <div class="stat-chip"><strong>3 מתוך 12 מבחנים</strong> (נקודות קלות ובטוחות במבחן!)</div>
+        <div class="stat-chip"><strong>הכלי המרכזי:</strong> מערכת תלת-אלכסונית ב-$c_i$ + מבחן 5 התנאים</div>
+        <div class="stat-chip"><strong>כולל:</strong> הדמיית רונגה חיה, מחשבון שברים מדויק ובוחן מבחן</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================================================ -->
+    <!-- SECTION 1: INTUITION & VISUAL LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="intuition">
+      <span class="section-tag">חלק 1 • האינטואיציה</span>
+      <h2>למה לא מספיק פולינום אינטרפולציה יחיד?</h2>
+      <p>
+        כאשר מאנטרפלים פונקציה חלקה אך "חדה" כמו <strong>פונקציית רונגה</strong> $f(x)=\frac{1}{1+25x^2}$ בקטע $[-1,1]$ באמצעות פולינום יחיד בצמתים שווי-מרחק, העלאת מעלת הפולינום לא משפרת את הקירוב — להפך, נוצרות תנודות פראיות ליד הקצוות (<strong>תופעת רונגה</strong>). הסיבה לכך היא שבנוסחת השגיאה מופיע המכפלה $(x-t_0)\cdots(x-t_k)$, וכאשר רוחב הקטע גדול מ-$1$ החסם הנאיבי $(b-a)^{k+1}$ גדל אקספוננציאלית!
+      </p>
+
+      <div class="formula-box">
+        $$ S(x) = \begin{cases} P_0(x), & t_0 \le x < t_1 \\ P_1(x), & t_1 \le x < t_2 \\ \vdots & \vdots \\ P_{k-1}(x), & t_{k-1} \le x \le t_k \end{cases} \qquad (a = t_0 < t_1 < \dots < t_k = b) $$
+      </div>
+
+      <p>
+        הפתרון הגאוני הוא <strong>אינטרפולציה פולינומית למקוטעין (PPI)</strong>: מחלקים את $[a,b]$ ל-$k$ תתי-מקטעים קטנים, ובכל אחד מהם בונים פולינום ממעלה נמוכה. ב<strong>אינטרפולציה ליניארית למקוטעין</strong> ($n=1$) מחברים כל שתי נקודות בקו ישר — זה מחסל את תופעת רונגה, אך יוצר "שפיצים" (אי-גזירות) בנקודות התפר. כדי לקבל עקומה חלקה בלי להזדקק לנגזרות של $f$ בכל נקודה, משתמשים ב<strong>ספליין קובי (Cubic Spline)</strong>: פולינומים ממעלה $3$ שמתחברים באופן חלק עד נגזרת שנייה ($C^2$) בכל נקודת תפר!
+      </p>
+
+      <h3>מעבדה ויזואלית: פולינום גלובלי מול PPI ליניארית מול ספליין קובי על פונקציית רונגה</h3>
+      <p class="muted-note">הזיזו את הסליידר כדי לשנות את מספר תתי-המקטעים $k$ בקטע $[-1,1]$ וראו בזמן אמת איך הפולינום הגלובלי "מתפוצץ" בקצוות בעוד שהספליין הקובי נצמד ל-$f(x)$ בצורה חלקה.</p>
+
+      <div class="viz-grid">
+        <div class="canvas-box">
+          <canvas id="vizCanvas" class="viz-canvas" width="560" height="340"></canvas>
+        </div>
+        <div class="controls-panel">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>מספר תתי-מקטעים $k$:</span>
+              <span class="mono" id="paramValLabel" style="color: var(--primary); font-size: 1.05rem;">4</span>
+            </div>
+            <input type="range" id="paramSlider" min="2" max="12" step="2" value="4" />
+            <div class="btn-group">
+              <button class="btn-outline" onclick="setVizParam(4)">k=4 (תרגול 7)</button>
+              <button class="btn-outline" onclick="setVizParam(6)">k=6</button>
+              <button class="btn-outline" onclick="setVizParam(8)">k=8</button>
+              <button class="btn-outline" onclick="setVizParam(10)">k=10 (רונגה!)</button>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#172033"></span>פונקציית רונגה $f(x)=\frac{1}{1+25x^2}$</span>
+              <span class="mono" id="metricExact"></span>
+            </div>
+            <div class="metric-sub" id="metricExactSub"></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#e03131"></span>פולינום גלובלי ממעלה $k$</span>
+              <span class="mono" id="metricA"></span>
+            </div>
+            <div class="metric-sub">שגיאת מקסימום: <span class="mono" id="metricAErr" style="color:#e03131; font-weight:700;"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#d97706"></span>PPI ליניארית ($C^0$, עם "שפיצים")</span>
+              <span class="mono" id="metricLin"></span>
+            </div>
+            <div class="metric-sub">שגיאת מקסימום: <span class="mono" id="metricLinErr" style="color:#d97706; font-weight:700;"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#0ca678"></span>ספליין קובי טבעי ($C^2$, חלק!)</span>
+              <span class="mono" id="metricB"></span>
+            </div>
+            <div class="metric-sub">שגיאת מקסימום: <span class="mono" id="metricBErr" style="color:#0ca678; font-weight:700;"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: CORE TOOLKIT & REFERENCE TABLE                    -->
+    <!-- ============================================================ -->
+    <section class="card" id="toolkit">
+      <span class="section-tag">חלק 2 • ארגז הכלים</span>
+      <h2>הגדרת הספליין, תנאי החלקות ותנאי השפה (לפי תרגול 7)</h2>
+      <p>
+        נתונה חלוקה של הקטע $[a,b]$ על ידי $k+1$ <strong>נקודות דגימה</strong> $a=t_0 < t_1 < \dots < t_k = b$ ל-$k$ תתי-מקטעים $[t_i, t_{i+1}]$ באורך $h_i = t_{i+1} - t_i$ (לא בהכרח שווים!). הנקודות הפנימיות $\{t_i\}_{i=1}^{k-1}$ נקראות <strong>נקודות התפר</strong>. ספליין מ<strong>דרגה $n$</strong> (או מסדר $n+1$) מגדיר פולינום $P_i(x)$ ממעלה $\le n$ בכל תת-מקטע, ולכן דורש $k(n+1)$ משוואות לקביעת כל המקדמים.
+      </p>
+
+      <div class="formula-box">
+        $$
+        \begin{aligned}
+        &\text{אינטרפולציה ($2k$ משוואות):} && P_i(t_i) = f(t_i), \quad P_i(t_{i+1}) = f(t_{i+1}), && i = 0,\dots,k-1 \\
+        &\text{חלקות $C^1$ ($k-1$ משוואות):} && P_i'(t_{i+1}) = P_{i+1}'(t_{i+1}), && i = 0,\dots,k-2 \\
+        &\text{חלקות $C^2$ ($k-1$ משוואות):} && P_i''(t_{i+1}) = P_{i+1}''(t_{i+1}), && i = 0,\dots,k-2
+        \end{aligned}
+        $$
+      </div>
+
+      <p>
+        בספליין קובי ($n=3$) יש $4k$ מקדמים, וכל האילוצים שלמעלה נותנים בדיוק $2k + 2(k-1) = 4k - 2$ משוואות. לכן חסרות תמיד בדיוק <strong>2 משוואות שפה</strong> בקצוות $t_0=a$ ו-$t_k=b$ — והבחירה ביניהן מבדילה בין ספליין <strong>טבעי</strong> לספליין <strong>שלם</strong>.
+      </p>
+
+      <h3>טבלת השוואה מהירה: כל 4 שיטות האינטרפולציה למקוטעין מתרגול 7</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>שיטה</th>
+              <th>דרגה ($n$) ומספר מקדמים</th>
+              <th>רמת חלקות</th>
+              <th>תנאים נוספים / תנאי שפה</th>
+              <th>צורת החישוב</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>PPI ליניארית</strong></td>
+              <td>$n=1$ ($2k$ מקדמים)</td>
+              <td>$C^0$ (רציפה, עם "שפיצים")</td>
+              <td>אין צורך בתנאים נוספים</td>
+              <td>ישר בכל מקטע: $P_i(x)=f(t_i)+m_i(x-t_i)$</td>
+            </tr>
+            <tr>
+              <td><strong>הרמיט קובית למקוטעין</strong></td>
+              <td>$n=3$ ($4k$ מקדמים)</td>
+              <td>$C^1$</td>
+              <td>$P_i'(t_j)=f'(t_j)$ <strong>בכל</strong> נקודות הדגימה</td>
+              <td>בלוקים $4\times 4$ נפרדים לכל מקטע</td>
+            </tr>
+            <tr>
+              <td><strong>ספליין קובי טבעי (Natural)</strong></td>
+              <td>$n=3$ ($4k$ מקדמים)</td>
+              <td>$C^2$</td>
+              <td>$P_0''(a)=0,\;\; P_{k-1}''(b)=0$ (שקול ל-$c_0=c_k=0$)</td>
+              <td>מערכת תלת-אלכסונית $(k-1)\times(k-1)$</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong>ספליין קובי שלם (Complete / Clamped)</strong></td>
+              <td>$n=3$ ($4k$ מקדמים)</td>
+              <td>$C^2$</td>
+              <td>$P_0'(a)=f'(a),\;\; P_{k-1}'(b)=f'(b)$</td>
+              <td>מערכת תלת-אלכסונית $(k+1)\times(k+1)$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 טריק זיכרון מנצח: Natural מול Complete (Clamped)</div>
+        <div>
+          • <strong>טבעי (Natural)</strong> = סרגל גמיש משוחרר ב"טבעיות" בקצוות $\leftarrow$ אין עליו מומנט כפיפה בקצוות $\leftarrow$ העקמומיות (<strong>הנגזרת השנייה</strong>) מתאפסת: $S''(a)=S''(b)=0$.<br />
+          • <strong>שלם / מהודק (Complete / Clamped)</strong> = מהדקים את הקצוות בשיפוע המדויק של הפונקציה $\leftarrow$ <strong>הנגזרת הראשונה</strong> מתלכדת עם $f'$ בקצוות: $S'(a)=f'(a),\; S'(b)=f'(b)$. (אין צורך לדעת את $f'$ בנקודות הפנימיות — רק בשני הקצוות!)
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: STEP-BY-STEP RECIPE + GOLDEN RULE                 -->
+    <!-- ============================================================ -->
+    <section class="card" id="recipe">
+      <span class="section-tag">חלק 3 • המתכון המנצח</span>
+      <h2>אלגוריתם 5 השלבים לבניית PPI וספליין קובי (עובד ב-100% מהמקרים!)</h2>
+      <p>המתכון עוקב במדויק אחר הסימונים והצורה המוזזת מתרגול 7, ומונע פתרון מערכות ענקיות של $4k\times 4k$:</p>
+
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>ארגון הצמתים, האורכים $h_i$ ושיפועי המיתרים $m_i$</h4>
+            <p>
+              סדרו את הצמתים בסדר עולה $t_0 < t_1 < \dots < t_k$. עבור כל מקטע $i=0,\dots,k-1$ חשבו:
+              $$h_i = t_{i+1} - t_i, \qquad m_i = \frac{f(t_{i+1}) - f(t_i)}{h_i}$$
+              <strong>עצירה מהירה ל-PPI ליניארית:</strong> אם התרגיל מבקש קירוב ליניארי למקוטעין, כבר סיימתם! בכל מקטע $[t_i, t_{i+1}]$ הקו הישר הוא $P_i(x) = f(t_i) + m_i(x - t_i)$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>כתיבת הצורה המוזזת של הספליין הקובי</h4>
+            <p>
+              בכל מקטע $[t_i, t_{i+1}]$ נכתוב את הפולינום סביב הקצה השמאלי $t_i$:
+              $$P_i(x) = a_i + b_i(x - t_i) + c_i(x - t_i)^2 + d_i(x - t_i)^3$$
+              כך שמיד מתקיים $a_i = f(t_i)$, וכן $P_i'(t_i) = b_i$ ו-$P_i''(t_i) = 2c_i$. בנוסף נסמן $c_k = \frac{1}{2}P_{k-1}''(t_k)$ (מקדם עזר בקצה הימני $t_k$).
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>בניית ופתרון המערכת התלת-אלכסונית עבור $\{c_0, c_1, \dots, c_k\}$</h4>
+            <p>
+              לכל נקודת תפר פנימית $i = 1, \dots, k-1$ רושמים את המשוואה:
+              $$h_{i-1} c_{i-1} + 2(h_{i-1} + h_i) c_i + h_i c_{i+1} = \Psi_i, \qquad \Psi_i = 3(m_i - m_{i-1})$$
+              ומוסיפים את שתי משוואות השפה לפי סוג הספליין:
+              <br />• <strong>ספליין טבעי (Natural):</strong> $c_0 = 0$ ו-$c_k = 0$ (מציבים אפס ופותרים רק עבור $c_1,\dots,c_{k-1}$!).
+              <br />• <strong>ספליין שלם (Complete / Clamped):</strong>
+              $$h_0(2c_0 + c_1) = \Phi_0 = 3\big(m_0 - f'(t_0)\big), \qquad h_{k-1}(c_{k-1} + 2c_k) = \Phi_k = 3\big(f'(t_k) - m_{k-1}\big)$$
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>חילוץ ישיר של $d_i$ ו-$b_i$ לכל מקטע $i=0,\dots,k-1$</h4>
+            <p>
+              ברגע שווקטור ה-$c_i$ נמצא, שאר המקדמים מתקבלים מהצבה ישירה (ללא משוואות נוספות!):
+              $$a_i = f(t_i), \qquad d_i = \frac{c_{i+1} - c_i}{3 h_i}, \qquad b_i = m_i - \frac{(c_{i+1} + 2c_i) h_i}{3}$$
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>הרכבת $S(x)$ ובדיקת שפיות (כולל בדיקת שפיות)</h4>
+            <p>
+              מרכיבים את $P_i(x)$ בכל מקטע ומוודאים ארבע בדיקות זריזות: (1) $P_i(t_{i+1}) = f(t_{i+1})$ בקצה הימני של כל מקטע, (2) $P_i'(t_{i+1}) = P_{i+1}'(t_{i+1})$, (3) $P_i''(t_{i+1}) = P_{i+1}''(t_{i+1})$, ו-(4) תנאי השפה ב-$t_0$ וב-$t_k$.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout violet">
+        <div class="callout-title">🔄 השאלה ההפוכה במבחנים: זיהוי ספליין מתוך 4 תשובות אמריקאיות (או מציאת פרמטרים)</div>
+        <div>
+          במבחנים אמריקאיים לרוב <strong>לא</strong> צריך לבנות את המטריצה התלת-אלכסונית מאפס! אם נתונות 4 פונקציות מפוצלות מועמדות (או פונקציה עם פרמטרים $\alpha,\beta$), פסלו מועמדים בסדר המהיר ביותר:
+          <br />1. בדקו <strong>מעלה $\le 3$</strong> בכל תת-מקטע.
+          <br />2. הציבו את <strong>נקודות הדגימה</strong> $P_i(t_i)=f(t_i),\; P_i(t_{i+1})=f(t_{i+1})$ — זה פוסל מיד תשובות שגויות.
+          <br />3. בדקו <strong>תנאי שפה</strong>: ב-Natural בדקו $P_0''(a)=P_{k-1}''(b)=0$; ב-Clamped בדקו $P_0'(a)=f'(a),\; P_{k-1}'(b)=f'(b)$.
+          <br />4. בדקו <strong>חלקות בתפרים</strong>: השוו $P_{i-1}'(t_i) = P_i'(t_i)$ וגם $P_{i-1}''(t_i) = P_i''(t_i)$.
+        </div>
+      </div>
+
+      <!-- Golden Rule Box -->
+      <div class="golden-rule" id="golden-rule">
+        <h3>✨ כלל הזהב למבחן: מאזן $4k$ דרגות החופש + "מבחן 5 התנאים" ליחידות</h3>
+        <p>
+          המטריצה התלת-אלכסונית של ספליין קובי (טבעי או שלם) היא תמיד <strong>בעלת שליטה אלכסונית חזקה (SDD)</strong> (כי $2(h_{i-1}+h_i) > h_{i-1}+h_i$ ו-$2h_0 > h_0$). לכן הספליין הקובי תמיד <strong>קיים ויחיד</strong> — וכל פונקציה מפוצלת שמקיימת את כל 5 התנאים היא בהכרח התשובה הנכונה!
+        </p>
+
+        <div class="var-grid">
+          <div class="var-card">
+            <strong style="color: var(--primary); font-size: 1.05rem;">$k$ = מספר תתי-המקטעים</strong>
+            <div class="var-desc">עבור $N$ נקודות דגימה מתקיים תמיד $k = N - 1$ מקטעים ו-$k-1$ נקודות תפר פנימיות.</div>
+          </div>
+          <div class="var-card">
+            <strong style="color: var(--violet); font-size: 1.05rem;">$n$ = דרגת הפולינומים</strong>
+            <div class="var-desc">לכל מקטע יש $n+1$ מקדמים (בספליין קובי $n=3 \implies 4$ מקדמים למקטע, סה"כ $4k$).</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          $$ \underbrace{2k}_{\text{אינטרפולציה}} \;+\; \underbrace{(k-1)}_{\text{חלקות } C^1} \;+\; \underbrace{(k-1)}_{\text{חלקות } C^2} \;+\; \underbrace{2}_{\text{תנאי שפה}} \;=\; 4k \text{ מקדמים} $$
+        </div>
+
+        <div class="callout tip" style="margin: 14px 0; background: #fff;">
+          <div class="callout-title">🏆 פתרון בזק לשאלות זיהוי (Natural מול Clamped)</div>
+          <div>
+            קיבלתם שאלה בסגנון "איזו פונקציה היא הספליין הקובי השלם של $f$?" — אל תבזבזו 5 דקות על בניית המטריצה! גזרו ישירות את המועמדות פעם אחת ופעם שנייה ובדקו: <strong>(1) מעלה $\le 3$</strong>, <strong>(2) אינטרפולציה</strong>, <strong>(3) $C^1$ בתפרים</strong>, <strong>(4) $C^2$ בתפרים</strong>, <strong>(5) תנאי שפה</strong>. ב-30 שניות נשאר בדיוק מועמד אחד!
+          </div>
+        </div>
+
+        <p style="font-size: 0.92rem; color: #92400e; margin: 12px 0 0;">
+          <strong>⚠️ סייג חשוב למבחן:</strong> אם פונקציה $f(x)$ היא בעצמה פולינום ממעלה $\le 3$, היא תהיה <strong>הספליין הקובי השלם (Clamped)</strong> של עצמה (כי $S=f$ מקיים אינטרפולציה, $C^2$, וגם $S'=f'$ בקצוות!), אך היא <strong>אינה</strong> ספליין טבעי אלא אם כן $f''(a)=f''(b)=0$ (כלומר רק כאשר $f$ קו ישר!).
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: WORKED EXAMPLES (3 TABS)                          -->
+    <!-- ============================================================ -->
+    <section class="card" id="examples">
+      <span class="section-tag">חלק 4 • דוגמאות פתורות מלאות</span>
+      <h2>3 דוגמאות מפתח — מהתרגול ומסגנון המבחנים</h2>
+      <p>עברו בין הטאבים כדי לראות איך אותו מתכון פותר PPI ליניארית, ספליין קובי טבעי וספליין קובי שלם בסגנון מבחן:</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" onclick="openTab(event, 'ex1')">דוגמה 1: PPI ליניארית על רונגה (תרגול 7)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex2')">דוגמה 2: ספליין קובי טבעי (תרגול 7)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex3')">דוגמה 3: ספליין קובי שלם וזיהוי (סגנון מבחן)</button>
+      </div>
+
+      <!-- EXAMPLE 1 -->
+      <div class="tab-pane active" id="ex1">
+        <div class="callout">
+          <div class="callout-title">📌 מתוך תרגול 7 (דוגמה 1): אינטרפולציה ליניארית למקוטעין על פונקציית רונגה</div>
+          <div>
+            קרבו את פונקציית רונגה $f(x) = \frac{1}{1+25x^2}$ בקטע $[-1, 1]$ באמצעות פונקציה ליניארית למקוטעין (Linear PPI) עם $k=4$ תתי-מקטעים שווים ברוחב $h=0.5$. מצאו את משוואות ארבעת הישרים וחשבו בעזרתן את הקירוב ל-$f(0.25)$.
+          </div>
+        </div>
+
+        <h3>שלב 1: חישוב הצמתים, ערכי $f$ ושיפועי המיתרים $m_i$</h3>
+        <p>
+          עבור $k=4$ מקטעים בקטע $[-1,1]$ נקבל $h = \frac{1-(-1)}{4} = 0.5$ ו-5 נקודות דגימה:
+          $t_0=-1,\; t_1=-0.5,\; t_2=0,\; t_3=0.5,\; t_4=1$.
+          נחשב את הערכים המדויקים (ובסוגריים העיגול המקובל בתרגול 7):
+          $$f(-1) = f(1) = \frac{1}{26} \approx 0.03846 \;\; (\approx 0.0384)$$
+          $$f(-0.5) = f(0.5) = \frac{1}{1 + 25\cdot 0.25} = \frac{4}{29} \approx 0.13793 \;\; (\approx 0.138), \qquad f(0) = 1$$
+        </p>
+
+        <p>
+          כעת נחשב את שיפוע כל מקטע $m_i = \frac{f(t_{i+1}) - f(t_i)}{0.5}$:
+          $$m_0 = \frac{\frac{4}{29} - \frac{1}{26}}{0.5} = \frac{75}{377} \approx 0.1989 \;\; (\text{בתרגול מעוגל ל-}0.2)$$
+          $$m_1 = \frac{1 - \frac{4}{29}}{0.5} = \frac{50}{29} \approx 1.7241 \;\; (\text{בתרגול } 1.724)$$
+          ומסימטריה זוגית של $f(x)=f(-x)$ מקבלים מיד $m_2 = -m_1 = -\frac{50}{29} \approx -1.7241$ ו-$m_3 = -m_0 = -\frac{75}{377} \approx -0.1989$.
+        </p>
+
+        <h3>הרכבת ארבעת המקטעים הליניאריים</h3>
+        <p>
+          בכל מקטע $P_i(x) = f(t_i) + m_i(x - t_i)$:
+        </p>
+        <div class="formula-box success">
+          $$
+          S(x) = \begin{cases}
+          \frac{1}{26} + \frac{75}{377}(x+1) \approx 0.2374 + 0.1989x, & -1 \le x < -0.5 \\[4pt]
+          1 + \frac{50}{29}x \approx 1 + 1.7241x, & -0.5 \le x < 0 \\[4pt]
+          1 - \frac{50}{29}x \approx 1 - 1.7241x, & 0 \le x < 0.5 \\[4pt]
+          \frac{1}{26} - \frac{75}{377}(x-1) \approx 0.2374 - 0.1989x, & 0.5 \le x \le 1
+          \end{cases}
+          $$
+        </div>
+        <p>
+          <strong>חישוב הקירוב ב-$x=0.25$:</strong> הנקודה $0.25$ שייכת למקטע השלישי $[0, 0.5]$, ולכן:
+          $$S(0.25) = P_2(0.25) = 1 - \frac{50}{29}\cdot \frac{1}{4} = \frac{33}{58} \approx 0.5690$$
+          (לשם השוואה, הערך המדויק הוא $f(0.25) = \frac{16}{41} \approx 0.3902$).
+        </p>
+        <p class="muted-note">
+          <strong>בדיקת שפיות:</strong> (1) בנקודות התפר $x=-0.5, 0, 0.5$ הפונקציה רציפה: $P_0(-0.5) = \frac{4}{29} = P_1(-0.5)$, $P_1(0) = 1 = P_2(0)$, $P_2(0.5) = \frac{4}{29} = P_3(0.5)$. (2) מתקיימת זוגיות $S(-x)=S(x)$ (שימו לב לא להחליף בטעות את סדר המקטעים $[0,0.5]$ ו-$[0.5,1]$!). (3) אכן יש "שפיץ" ב-$x=0$ כי $P_1'(0) = +1.7241 \neq -1.7241 = P_2'(0)$.
+        </p>
+      </div>
+
+      <!-- EXAMPLE 2 -->
+      <div class="tab-pane" id="ex2">
+        <div class="callout">
+          <div class="callout-title">📌 מתוך תרגול 7 (שאלה 2): בניית ספליין קובי טבעי (Natural Cubic Spline)</div>
+          <div>
+            עבור הנקודות $(1, 1),\; (2, 3),\; (3, 1)$ בנו ספליין קובי טבעי $S(x)$ בקטע $[1, 3]$.
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: אורכי מקטעים, שיפועים וצורה מוזזת</h3>
+        <p>
+          יש $3$ נקודות דגימה ולכן $k=2$ תתי-מקטעים: $[1,2]$ ו-$[2,3]$, עם $t_0=1,\; t_1=2,\; t_2=3$ ואורכים שווים $h_0 = h_1 = 1$.
+          <br />• שיפועי מיתרים: $m_0 = \frac{3-1}{1} = 2$, $m_1 = \frac{1-3}{1} = -2$.
+          <br />• מקדמים חופשיים: $a_0 = f(1) = 1$, $a_1 = f(2) = 3$.
+        </p>
+
+        <h3>שלב 3: בניית ופתרון המערכת התלת-אלכסונית ב-$c_0, c_1, c_2$</h3>
+        <p>
+          תנאי השפה של ספליין קובי <strong>טבעי</strong> קובעים מיד $c_0 = 0$ ו-$c_2 = 0$. נותר לחשב רק את $\Psi_1$ עבור נקודת התפר הפנימית היחידה $t_1 = 2$:
+          $$\Psi_1 = 3(m_1 - m_0) = 3(-2 - 2) = -12$$
+          והמערכת היא:
+          $$\begin{pmatrix} 1 & 0 & 0 \\ 1 & 4 & 1 \\ 0 & 0 & 1 \end{pmatrix} \begin{pmatrix} c_0 \\ c_1 \\ c_2 \end{pmatrix} = \begin{pmatrix} 0 \\ -12 \\ 0 \end{pmatrix} \implies 4c_1 = -12 \implies \begin{pmatrix} c_0 \\ c_1 \\ c_2 \end{pmatrix} = \begin{pmatrix} 0 \\ -3 \\ 0 \end{pmatrix}$$
+        </p>
+
+        <h3>שלב 4: חישוב $b_i, d_i$ בכל מקטע</h3>
+        <p>
+          • <strong>במקטע הראשון $[1,2]$ ($i=0$):</strong>
+          $$d_0 = \frac{c_1 - c_0}{3 h_0} = \frac{-3 - 0}{3\cdot 1} = -1, \qquad b_0 = m_0 - \frac{(c_1 + 2c_0)h_0}{3} = 2 - \frac{(-3 + 0)\cdot 1}{3} = 3$$
+          • <strong>במקטע השני $[2,3]$ ($i=1$):</strong>
+          $$d_1 = \frac{c_2 - c_1}{3 h_1} = \frac{0 - (-3)}{3\cdot 1} = 1, \qquad b_1 = m_1 - \frac{(c_2 + 2c_1)h_1}{3} = -2 - \frac{(0 + 2(-3))\cdot 1}{3} = -2 - (-2) = 0$$
+        </p>
+
+        <div class="formula-box success">
+          $$
+          S(x) = \begin{cases}
+          1 + 3(x-1) - (x-1)^3, & 1 \le x < 2 \\[4pt]
+          3 - 3(x-2)^2 + (x-2)^3, & 2 \le x \le 3
+          \end{cases}
+          $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות (שלב 5):</strong> $P_0(1)=1,\; P_0(2)=3=P_1(2),\; P_1(3)=1$ ✓; $P_0'(2)=3-3(1)^2=0=P_1'(2)$ ✓ (מתבקש גם מסימטריית הפעמון סביב $x=2$!); $P_0''(2)=-6=P_1''(2)$ ✓; $P_0''(1)=0$ ו-$P_1''(3)=0$ ✓.
+        </p>
+      </div>
+
+      <!-- EXAMPLE 3 -->
+      <div class="tab-pane" id="ex3">
+        <div class="callout">
+          <div class="callout-title">📌 שאלה בסגנון מבחן: ספליין קובי שלם (Clamped) ומציאת פרמטרים</div>
+          <div>
+            נתונה פונקציה $f(x)$ בקטע $[0,2]$ כך ש-$f(0)=0,\; f(1)=1,\; f(2)=0$, והנגזרות בקצוות הן $f'(0)=1,\; f'(2)=-1$.
+            <br /><strong>(א)</strong> בנו את הספליין הקובי השלם (Complete / Clamped) $S(x)$ בקטע $[0,2]$.
+            <br /><strong>(ב)</strong> מצאו פרמטרים $\alpha,\beta,\gamma$ כך שהפונקציה
+            $Q(x) = \begin{cases} x + \alpha x^2 + \beta x^3, & 0 \le x < 1 \\ 1 + \gamma(x-1)^2 + (x-1)^3, & 1 \le x \le 2 \end{cases}$
+            תהיה הספליין הקובי השלם של $f$ — בדרך המהירה ללא מטריצה!
+          </div>
+        </div>
+
+        <h3>סעיף (א): בנייה ישירה בעזרת המתכון</h3>
+        <p>
+          כאן $t_0=0,\; t_1=1,\; t_2=2$, $h_0=h_1=1$, $a_0=0,\; a_1=1$, והשיפועים הם $m_0 = \frac{1-0}{1} = 1$ ו-$m_1 = \frac{0-1}{1} = -1$.
+          <br />נחשב את אגף ימין למערכת של ספליין קובי <strong>שלם</strong>:
+          $$\Phi_0 = 3\big(m_0 - f'(0)\big) = 3(1 - 1) = 0$$
+          $$\Psi_1 = 3(m_1 - m_0) = 3(-1 - 1) = -6$$
+          $$\Phi_2 = 3\big(f'(2) - m_1\big) = 3\big(-1 - (-1)\big) = 0$$
+          נבנה את המערכת התלת-אלכסונית $(k+1)\times(k+1)$:
+          $$\begin{pmatrix} 2 & 1 & 0 \\ 1 & 4 & 1 \\ 0 & 1 & 2 \end{pmatrix} \begin{pmatrix} c_0 \\ c_1 \\ c_2 \end{pmatrix} = \begin{pmatrix} 0 \\ -6 \\ 0 \end{pmatrix}$$
+          משורה 1 מקבלים $c_0 = -\frac{1}{2}c_1$, ומשורה 3 מקבלים $c_2 = -\frac{1}{2}c_1$. מציבים בשורה 2:
+          $$-\frac{1}{2}c_1 + 4c_1 - \frac{1}{2}c_1 = -6 \implies 3c_1 = -6 \implies c_1 = -2, \quad c_0 = 1, \quad c_2 = 1$$
+          נחלץ את $d_i, b_i$:
+          <br />• <strong>מקטע $[0,1]$:</strong> $d_0 = \frac{-2-1}{3} = -1$, $b_0 = 1 - \frac{(-2+2)\cdot 1}{3} = 1$.
+          <br />• <strong>מקטע $[1,2]$:</strong> $d_1 = \frac{1-(-2)}{3} = 1$, $b_1 = -1 - \frac{(1-4)\cdot 1}{3} = 0$.
+        </p>
+
+        <h3>סעיף (ב): קיצור הדרך למבחן (מבחן 5 התנאים ישירות על $Q(x)$)</h3>
+        <p>
+          • אינטרפולציה ב-$x=1$ וב-$x=2$:
+          $P_0(1)=1+\alpha+\beta = 1 \implies \beta = -\alpha$, ו-$P_1(2)=1+\gamma+1=0 \implies \gamma = -2$.
+          <br />• רציפות נגזרת ראשונה $P_0'(1)=P_1'(1)$:
+          $P_1'(1)=0$ (אין איבר ליניארי ב-$P_1$), ולכן $P_0'(1) = 1+2\alpha+3\beta = 1-\alpha = 0 \implies \alpha=1,\; \beta=-1$.
+          <br />• בדיקת $C^2$ ושפה: $P_0''(1)=2(1)+6(-1)=-4$ ו-$P_1''(1)=2(-2)=-4$ ✓; $P_0'(0)=1=f'(0)$ ✓ ו-$P_1'(2)=2(-2)(1)+3(1)^2=-1=f'(2)$ ✓!
+        </p>
+
+        <div class="formula-box success">
+          $$
+          S(x) = \begin{cases}
+          x + x^2 - x^3, & 0 \le x < 1 \\[4pt]
+          1 - 2(x-1)^2 + (x-1)^3, & 1 \le x \le 2
+          \end{cases}
+          \qquad (\alpha = 1,\;\; \beta = -1,\;\; \gamma = -2)
+          $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות:</strong> שימו לב ש-$P_0''(0) = 2 \neq 0$ ו-$P_1''(2) = 2 \neq 0$ — כלומר ספליין זה הוא <strong>שלם (Clamped)</strong> אך <strong>אינו</strong> טבעי!
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: INTERACTIVE SOLVER LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="lab">
+      <span class="section-tag">חלק 5 • מעבדה אינטראקטיבית</span>
+      <h2>מחשבון PPI וספליין קובי מדויק (בשברים רציונליים!)</h2>
+      <p>
+        הזינו כל רשימת נקודות $(t_i, f(t_i))$ (תומך במספרים שלמים, עשרוניים ושברים כמו <code>4/29</code>), בחרו שיטה (ספליין קובי טבעי / שלם / PPI ליניארית), וקבלו פתרון מלא שלב-אחר-שלב כולל המערכת התלת-אלכסונית, הנוסחה המפוצלת ובדיקת שפיות אוטומטית.
+      </p>
+
+      <div class="lab-controls">
+        <div class="field">
+          <label for="labSelect">שיטת אינטרפולציה</label>
+          <select id="labSelect">
+            <option value="natural" selected>ספליין קובי טבעי (Natural)</option>
+            <option value="clamped">ספליין קובי שלם (Clamped)</option>
+            <option value="linear">PPI ליניארית (Linear)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="labInput">נקודות דגימה (פורמט: <span class="mono">(x0,y0), (x1,y1), ...</span>)</label>
+          <input type="text" id="labInput" value="(1,1), (2,3), (3,1)" placeholder="(0,0), (1,2), (3,2)" />
+        </div>
+        <button class="btn" id="solveBtn">חשב והצג שלבים</button>
+
+        <div class="lab-subrow">
+          <div class="field" id="fpLeftField" style="display:none;">
+            <label for="fpLeftInput">נגזרת שמאלית $f'(t_0)$</label>
+            <input type="text" id="fpLeftInput" value="1" placeholder="למשל 1 או -1/2" />
+          </div>
+          <div class="field" id="fpRightField" style="display:none;">
+            <label for="fpRightInput">נגזרת ימנית $f'(t_k)$</label>
+            <input type="text" id="fpRightInput" value="-1" placeholder="למשל -1 או 0" />
+          </div>
+          <div class="field">
+            <label for="evalXInput">נקודה להערכה $x^*$ (אופציונלי)</label>
+            <input type="text" id="evalXInput" value="1.5" placeholder="השאירו ריק או הזינו מספר" />
+          </div>
+        </div>
+      </div>
+
+      <div class="presets">
+        <span class="presets-label">תרגילים מוכנים לבדיקה:</span>
+        <button class="btn-outline" onclick="loadPreset('natural', '(1,1), (2,3), (3,1)', '', '', '1.5')">תרגול 7 שאלה 2 (טבעי)</button>
+        <button class="btn-outline" onclick="loadPreset('clamped', '(0,0), (1,1), (2,0)', '1', '-1', '0.5')">דוגמה 3 (שלם)</button>
+        <button class="btn-outline" onclick="loadPreset('linear', '(-1,1/26), (-1/2,4/29), (0,1), (1/2,4/29), (1,1/26)', '', '', '0.25')">רונגה ליניארי (תרגול 7)</button>
+        <button class="btn-outline" onclick="loadPreset('natural', '(0,0), (1,2), (3,2)', '', '', '2')">צמתים לא שווי-מרחק</button>
+        <button class="btn-outline" onclick="loadPreset('clamped', '(0,0), (1,1), (2,8)', '0', '12', '1.5')">בדיקת שחזור $x^3$ (שלם)</button>
+      </div>
+
+      <div class="lab-output" id="labOutput">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: PRACTICE QUIZ (4 GRADED QUESTIONS)                -->
+    <!-- ============================================================ -->
+    <section class="card" id="practice">
+      <span class="section-tag">חלק 6 • תרגול עצמי</span>
+      <h2>4 שאלות מדורגות — בדקו את עצמכם!</h2>
+      <p>נסו לפתור קודם על דף בעזרת המתכון מחלק 3, בחרו תשובה, ופתחו את הפתרון המלא להשוואה.</p>
+
+      <!-- Exercise 1: Basic -->
+      <div class="exercise-card" data-ex="q1">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 1: אינטרפולציה ליניארית למקוטעין (Linear PPI)</span>
+          <span class="badge badge-green">רמה: בסיסית</span>
+        </div>
+        <p>
+          נתונה הפונקציה $f(x) = \frac{1}{1+4x^2}$ בקטע $[-1, 1]$. בונים לה אינטרפולציה ליניארית למקוטעין על $k=4$ תתי-מקטעים שווים ($h=0.5$). מהי משוואת הקטע $P_2(x)$ בקטע $[0, 0.5]$ ומהו הערך המקורב $S(0.25)$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$P_2(x) = 1 - 0.5x$, $\; S(0.25) = 0.875$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q1')">$P_2(x) = 1 - x$, $\; S(0.25) = 0.75$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$P_2(x) = 1 + x$, $\; S(0.25) = 1.25$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$P_2(x) = 0.5 - x$, $\; S(0.25) = 0.25$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q1"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>
+              קצוות המקטע $[0, 0.5]$ הם $t_2 = 0$ ו-$t_3 = 0.5$. נחשב את ערכי הפונקציה בהם:
+              $$f(0) = \frac{1}{1+0} = 1, \qquad f(0.5) = \frac{1}{1 + 4(0.25)} = \frac{1}{2} = 0.5$$
+              נחשב את שיפוע הישר המחבר את $(0,1)$ ו-$(0.5, 0.5)$:
+              $$m_2 = \frac{0.5 - 1}{0.5 - 0} = \frac{-0.5}{0.5} = -1$$
+              לכן $P_2(x) = f(0) + m_2(x - 0) = 1 - x$, ובהצבת $x=0.25$ נקבל:
+              $$S(0.25) = 1 - 0.25 = 0.75$$
+              <em>טעות נפוצה (אפשרות א'):</em> לשכוח לחלק ברוחב המקטע $h=0.5$ ולקבל שיפוע $-0.5$ במקום $-1$.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 2: Medium / Trap -->
+      <div class="exercise-card" data-ex="q2">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 2: ספירת מקדמים ואילוצים בספליין קובי</span>
+          <span class="badge badge-amber">רמה: בינונית (זהירות ממלכודת!)</span>
+        </div>
+        <p>
+          נתונות <strong>6 נקודות דגימה</strong> שונות $a = t_0 < t_1 < \dots < t_5 = b$ וערכי $f(t_i)$ בהן. רוצים לבנות ספליין קובי $S(x)$ (מעלה $\le 3$ וחלקות $C^2$). כמה מקדמים בלתי ידועים יש בסך הכל, כמה משוואות מתקבלות מאינטרפולציה וחלקות פנימית בלבד (לפני תנאי שפה), וכמה משוואות נותרו להוספה?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$24$ מקדמים, $22$ משוואות פנימיות, חסרות $2$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q2')">$20$ מקדמים, $18$ משוואות פנימיות, חסרות $2$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$20$ מקדמים, $15$ משוואות פנימיות, חסרות $5$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$15$ מקדמים, $13$ משוואות פנימיות, חסרות $2$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q2"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט והסבר למלכודת</summary>
+          <div class="solution-body">
+            <p>
+              <strong>המלכודת הקלאסית:</strong> 6 נקודות דגימה מגדירות $k = 6 - 1 = 5$ תתי-מקטעים (ולא 6!) ו-$k-1 = 4$ נקודות תפר פנימיות.
+            </p>
+            <p>
+              • <strong>מספר מקדמים:</strong> $4k = 4 \cdot 5 = 20$ (כי לפולינום ממעלה $3$ יש $3+1=4$ מקדמים).<br />
+              • <strong>תנאי אינטרפולציה:</strong> $2k = 10$ משוואות ($P_i(t_i)=f(t_i)$ ו-$P_i(t_{i+1})=f(t_{i+1})$ בכל מקטע).<br />
+              • <strong>תנאי חלקות $C^1$ ו-$C^2$:</strong> ב-$4$ נקודות התפר מקבלים $2(k-1) = 8$ משוואות.<br />
+              • <strong>סה"כ משוואות לפני תנאי שפה:</strong> $10 + 8 = 18 = 4k - 2$, ולכן חסרות בדיוק $20 - 18 = 2$ משוואות שפה (טבעי או שלם).
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 3: Exam Level -->
+      <div class="exercise-card" data-ex="q3">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 3: ספליין קובי טבעי בצמתים לא שווי-מרחק</span>
+          <span class="badge badge-blue">רמה: מבחן</span>
+        </div>
+        <p>
+          נתונות 3 הנקודות $(0,0),\; (1,2),\; (3,2)$ (שימו לב: המרווחים אינם שווים!). בונים ספליין קובי טבעי $S(x)$ בקטע $[0,3]$ בצורה המוזזת $P_i(x) = a_i + b_i(x-t_i) + c_i(x-t_i)^2 + d_i(x-t_i)^3$. מהם הערכים של $c_1$ ושל הנגזרת השנייה $S''(1)$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$c_1 = -1,\quad S''(1) = -1$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q3')">$c_1 = -1,\quad S''(1) = -2$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$c_1 = -\frac{3}{2},\quad S''(1) = -3$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$c_1 = 1,\quad S''(1) = 2$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q3"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>
+              <strong>שלב 1:</strong> $t_0=0,\; t_1=1,\; t_2=3 \implies h_0 = 1,\; h_1 = 2$.
+              שיפועי המיתרים: $m_0 = \frac{2-0}{1} = 2$, $m_1 = \frac{2-2}{2} = 0$.
+            </p>
+            <p>
+              <strong>שלב 3:</strong> בספליין טבעי $c_0 = c_2 = 0$. המשוואה הפנימית ל-$i=1$ היא:
+              $$h_0 c_0 + 2(h_0 + h_1) c_1 + h_1 c_2 = 3(m_1 - m_0)$$
+              $$0 + 2(1 + 2) c_1 + 0 = 3(0 - 2) = -6 \implies 6 c_1 = -6 \implies c_1 = -1$$
+            </p>
+            <p>
+              <strong>מציאת $S''(1)$:</strong> זכרו כי $P_1''(x) = 2c_1 + 6d_1(x-1)$, ולכן בנקודה $x=t_1=1$ מתקיים:
+              $$S''(1) = P_1''(1) = 2c_1 = 2(-1) = -2$$
+              <em>בדיקה במחשבון למעלה:</em> לחצו על הכפתור "צמתים לא שווי-מרחק" בחלק 5 כדי לראות את כל הפולינומים!
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 4: Exam Challenge -->
+      <div class="exercise-card" data-ex="q4" id="ex-q4">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 4: זיהוי ספליין קובי שלם (Clamped) — סגנון מבחן</span>
+          <span class="badge badge-violet">רמה: אתגר מבחן</span>
+        </div>
+        <p>
+          נתונה פונקציה $f(x)$ בקטע $[0,2]$ המקיימת $f(0)=0,\; f(1)=0,\; f(2)=2$ עם נגזרות בקצוות $f'(0)=0,\; f'(2)=2$. איזו מהפונקציות הבאות היא <strong>הספליין הקובי השלם (Complete / Clamped)</strong> של $f$ בקטע $[0,2]$?
+          <br /><span class="muted-note">(רמז: השתמשו ב<a href="#golden-rule" style="color:var(--primary); font-weight:700;">כלל הזהב — מבחן 5 התנאים</a> במקום לפתור מטריצה!)</span>
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$S_A(x)=\begin{cases}-\frac{1}{2}x+\frac{1}{2}x^3, & [0,1)\\ (x-1)+\frac{3}{2}(x-1)^2-\frac{1}{2}(x-1)^3, & [1,2]\end{cases}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$S_B(x)=\begin{cases}0, & [0,1)\\ 4(x-1)^2-2(x-1)^3, & [1,2]\end{cases}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q4')">$S_C(x)=\begin{cases}-x^2+x^3, & [0,1)\\ (x-1)+2(x-1)^2-(x-1)^3, & [1,2]\end{cases}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$S_D(x)=\begin{cases}0, & [0,1)\\ 2(x-1), & [1,2]\end{cases}$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q4"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט (כולל פתרון בזק עם כלל הזהב!)</summary>
+          <div class="solution-body">
+            <div class="callout tip" style="margin-top:0;">
+              <div class="callout-title">⚡ פתרון בזק עם מבחן 5 התנאים (25 שניות!)</div>
+              <div>
+                כל 4 המועמדות מאנטרפלות את $(0,0),(1,0),(2,2)$ והן ממעלה $\le 3$. לכן בודקים מיד תנאי שפה ו-$C^1, C^2$ בתפר $x=1$:
+                <br />• <strong>פסילת $S_A$:</strong> $P_0'(0) = -\frac{1}{2} \neq 0 = f'(0)$! (זוהי מלכודת — $S_A$ הוא בעצם הספליין ה<strong>טבעי</strong>, לא השלם!)
+                <br />• <strong>פסילת $S_D$:</strong> בתפר $x=1$ מתקיים $P_0'(1)=0 \neq 2 = P_1'(1)$ — אפילו לא $C^1$ (יש שפיץ)!
+                <br />• <strong>פסילת $S_B$:</strong> אמנם מקיימת $C^1$ ותנאי שפה, אך $P_0''(1)=0 \neq 8 = P_1''(1)$ — נכשלת ב-$C^2$!
+                <br />• <strong>אימות $S_C$:</strong>
+                $P_0'(x)=-2x+3x^2 \implies P_0'(0)=0=f'(0),\; P_0'(1)=1$;
+                $P_1'(x)=1+4(x-1)-3(x-1)^2 \implies P_1'(1)=1=P_0'(1),\; P_1'(2)=2=f'(2)$ ✓;
+                $P_0''(1)=-2+6=4$ ו-$P_1''(1)=4$ ✓. מיחידות — $S_C$ היא התשובה היחידה!
+              </div>
+            </div>
+            <p style="margin-bottom:0;">
+              <strong>אימות מלא בעזרת המערכת התלת-אלכסונית:</strong> כאן $m_0=0,\; m_1=2,\; \Phi_0=3(0-0)=0,\; \Psi_1=3(2-0)=6,\; \Phi_2=3(2-2)=0$. המערכת $2c_0+c_1=0,\; c_0+4c_1+c_2=6,\; c_1+2c_2=0$ נותנת $(c_0,c_1,c_2)=(-1,2,-1)$, ומהם $d_0=1,\; b_0=0,\; d_1=-1,\; b_1=1$ — בדיוק $S_C(x)$!
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: PITFALLS & EXAM CHECKLIST                         -->
+    <!-- ============================================================ -->
+    <section class="card" id="pitfalls">
+      <span class="section-tag">חלק 7 • לפני שנכנסים למבחן</span>
+      <h2>5 הטעויות הנפוצות ביותר וצ'ק-ליסט של 30 שניות</h2>
+
+      <div class="checklist">
+        <div class="check-card">
+          <h4>🚫 1. בלבול בין מספר נקודות ($k+1$) למספר מקטעים ($k$)</h4>
+          <p>עבור 5 נקודות דגימה יש רק $k=4$ תתי-מקטעים ו-$k-1=3$ נקודות תפר (סה"כ $4k=16$ מקדמים, לא $20$). כמו כן, פולינום מדרגה $n=3$ כולל $n+1=4$ מקדמים.</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 2. בלבול בין טבעי (Natural) לשלם (Clamped)</h4>
+          <p>בספליין <strong>טבעי</strong> מאפסים נגזרת <strong>שנייה</strong> בקצוות ($S''(a)=S''(b)=0 \iff c_0=c_k=0$). בספליין <strong>שלם</strong> מתאימים נגזרת <strong>ראשונה</strong> ($S'(a)=f'(a),\; S'(b)=f'(b)$) — ואז $c_0, c_k$ בד"כ שונים מאפס!</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 3. שכחת הצורה המוזזת $(x-t_i)$ או חלוקה ב-$h_0$ במקום $h_i$</h4>
+          <p>במקטע $i$ החזקות הן תמיד סביב $t_i$, כלומר $(x-t_i)^m$. ובצמתים לא שווי-מרחק, ודאו שבכל נוסחה חילקתם ב-$h_i$ של אותו מקטע ($d_i=\frac{c_{i+1}-c_i}{3h_i}$), ולא ב-$h_0$!</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 4. שכחת פקטור $2$ ב-$S''(t_i)=2c_i$ וטעות סימן ב-$\Psi_i$</h4>
+          <p>הנגזרת השנייה של $c_i(x-t_i)^2$ היא $2c_i$ (לא $c_i$!). בנוסף, באגף ימין $\Psi_i = 3(m_i - m_{i-1})$ — תמיד שיפוע <strong>ימני פחות שמאלי</strong>, ובשלם $\Phi_0 = 3(m_0 - f'(t_0))$ בעוד $\Phi_k = 3(f'(t_k) - m_{k-1})$.</p>
+        </div>
+        <div class="check-card">
+          <h4>✅ 5. בדיקת שפיות של 30 שניות ("מבחן 5 התנאים")</h4>
+          <p>לפני שמתקדמים לשאלה הבאה, בדקו על התשובה הסופית: (1) מעלה $\le 3$, (2) $P_i(t_i)=f_i$ ו-$P_i(t_{i+1})=f_{i+1}$, (3) $P_{i-1}'(t_i)=P_i'(t_i)$, (4) $P_{i-1}''(t_i)=P_i''(t_i)$, (5) תנאי שפה ב-$a,b$. הכול עבר? 100% נכון!</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    נוצר כמדריך לימוד אינטראקטיבי לקורס מבוא לאנליזה נומרית (תרגול 7) • ניתן להדפיס או לשמור כ-PDF ישירות מהדפדפן
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. Scroll progress & active nav highlight
+    // ============================================================
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+
+      const sections = document.querySelectorAll('section.card[id]');
+      const links = document.querySelectorAll('#navLinks a');
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 130) current = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // ============================================================
+    // 2. Tabs & Practice Quiz
+    // ============================================================
+    function openTab(evt, tabId) {
+      const card = evt.currentTarget.closest('section.card') || document;
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      card.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      evt.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function checkQuiz(btn, isCorrect, qid) {
+      const card = document.querySelector(`[data-ex="${qid}"]`);
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('fb-' + qid);
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.style.color = '#087f5b';
+        fb.textContent = '✅ מצוין! תשובה נכונה לגמרי.';
+      } else {
+        btn.classList.add('wrong');
+        fb.style.color = '#e03131';
+        fb.textContent = '❌ לא בדיוק — בדקו שוב או פתחו את הפתרון המפורט למטה.';
+      }
+    }
+
+    // ============================================================
+    // 3. KaTeX Helper
+    // ============================================================
+    function renderLatexInside(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ============================================================
+    // 4. Interactive Visualization Canvas (Runge: Global vs Linear PPI vs Cubic Spline)
+    // ============================================================
+    const canvas = document.getElementById('vizCanvas');
+    const ctx = canvas.getContext('2d');
+    const paramSlider = document.getElementById('paramSlider');
+
+    function runge(x) {
+      return 1 / (1 + 25 * x * x);
+    }
+
+    function evalLagrange(xs, ys, x) {
+      let sum = 0;
+      const n = xs.length;
+      for (let i = 0; i < n; i++) {
+        let term = ys[i];
+        for (let j = 0; j < n; j++) {
+          if (i !== j) term *= (x - xs[j]) / (xs[i] - xs[j]);
+        }
+        sum += term;
+      }
+      return sum;
+    }
+
+    function evalLinearPPI(xs, ys, x) {
+      const k = xs.length - 1;
+      let i = 0;
+      while (i < k - 1 && x > xs[i + 1]) i++;
+      const t = (x - xs[i]) / (xs[i + 1] - xs[i]);
+      return ys[i] + t * (ys[i + 1] - ys[i]);
+    }
+
+    function buildNaturalSplineFloat(xs, ys) {
+      const k = xs.length - 1;
+      const h = new Array(k);
+      const m = new Array(k);
+      for (let i = 0; i < k; i++) {
+        h[i] = xs[i + 1] - xs[i];
+        m[i] = (ys[i + 1] - ys[i]) / h[i];
+      }
+      // Build tridiagonal system for c[0..k] with c[0]=c[k]=0
+      const c = new Array(k + 1).fill(0);
+      if (k > 1) {
+        const size = k - 1;
+        const a = new Array(size).fill(0);
+        const b = new Array(size).fill(0);
+        const d = new Array(size).fill(0);
+        const rhs = new Array(size).fill(0);
+        for (let i = 1; i <= k - 1; i++) {
+          const idx = i - 1;
+          a[idx] = h[i - 1];
+          b[idx] = 2 * (h[i - 1] + h[i]);
+          d[idx] = h[i];
+          rhs[idx] = 3 * (m[i] - m[i - 1]);
+        }
+        // Thomas algorithm
+        for (let i = 1; i < size; i++) {
+          const w = a[i] / b[i - 1];
+          b[i] -= w * d[i - 1];
+          rhs[i] -= w * rhs[i - 1];
+        }
+        c[k - 1] = rhs[size - 1] / b[size - 1];
+        for (let i = size - 2; i >= 0; i--) {
+          c[i + 1] = (rhs[i] - d[i] * c[i + 2]) / b[i];
+        }
+      }
+      const segs = [];
+      for (let i = 0; i < k; i++) {
+        const ai = ys[i];
+        const ci = c[i];
+        const di = (c[i + 1] - c[i]) / (3 * h[i]);
+        const bi = m[i] - ((c[i + 1] + 2 * c[i]) * h[i]) / 3;
+        segs.push({ t: xs[i], tNext: xs[i + 1], a: ai, b: bi, c: ci, d: di });
+      }
+      return segs;
+    }
+
+    function evalSplineFloat(segs, x) {
+      let i = 0;
+      while (i < segs.length - 1 && x > segs[i].tNext) i++;
+      const s = segs[i];
+      const dx = x - s.t;
+      return s.a + dx * (s.b + dx * (s.c + dx * s.d));
+    }
+
+    function drawViz(kVal) {
+      const k = Math.round(kVal);
+      document.getElementById('paramValLabel').textContent = k;
+
+      const xs = [];
+      const ys = [];
+      const h = 2 / k;
+      for (let i = 0; i <= k; i++) {
+        const x = -1 + i * h;
+        xs.push(x);
+        ys.push(runge(x));
+      }
+      const splineSegs = buildNaturalSplineFloat(xs, ys);
+
+      // Compute max errors on a dense 401-point grid
+      let maxErrGlobal = 0;
+      let maxErrLin = 0;
+      let maxErrSpline = 0;
+      const N = 400;
+      const gridX = [];
+      const gridExact = [];
+      const gridGlobal = [];
+      const gridLin = [];
+      const gridSpline = [];
+      for (let j = 0; j <= N; j++) {
+        const x = -1 + (2 * j) / N;
+        const fx = runge(x);
+        const gx = evalLagrange(xs, ys, x);
+        const lx = evalLinearPPI(xs, ys, x);
+        const sx = evalSplineFloat(splineSegs, x);
+        gridX.push(x);
+        gridExact.push(fx);
+        gridGlobal.push(gx);
+        gridLin.push(lx);
+        gridSpline.push(sx);
+        maxErrGlobal = Math.max(maxErrGlobal, Math.abs(fx - gx));
+        maxErrLin = Math.max(maxErrLin, Math.abs(fx - lx));
+        maxErrSpline = Math.max(maxErrSpline, Math.abs(fx - sx));
+      }
+
+      // Update metric cards
+      document.getElementById('metricExact').textContent = `h = ${h.toFixed(3)}`;
+      document.getElementById('metricExactSub').textContent = `${k + 1} נקודות דגימה • ${k - 1} נקודות תפר`;
+      document.getElementById('metricA').textContent = `מעלה ${k}`;
+      document.getElementById('metricAErr').textContent = maxErrGlobal.toFixed(4);
+      document.getElementById('metricLin').textContent = `${k} ישרים`;
+      document.getElementById('metricLinErr').textContent = maxErrLin.toFixed(4);
+      document.getElementById('metricB').textContent = `${k} קוביים`;
+      document.getElementById('metricBErr').textContent = maxErrSpline.toFixed(4);
+
+      // Draw plot on canvas
+      const W = canvas.width;
+      const H = canvas.height;
+      const padL = 46, padR = 18, padT = 22, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const xMin = -1.08, xMax = 1.08;
+      const yMin = -0.35, yMax = 1.35;
+
+      const toX = x => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+      const toY = y => padT + ((yMax - y) / (yMax - yMin)) * plotH;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = '#edf1f9';
+      ctx.lineWidth = 1;
+      for (let gx = -1; gx <= 1.001; gx += 0.5) {
+        const px = toX(gx);
+        ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, H - padB); ctx.stroke();
+      }
+      for (let gy = -0.25; gy <= 1.251; gy += 0.25) {
+        const py = toY(gy);
+        ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(W - padR, py); ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(padL, toY(0)); ctx.lineTo(W - padR, toY(0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(toX(0), padT); ctx.lineTo(toX(0), H - padB); ctx.stroke();
+
+      // Axis ticks & labels
+      ctx.fillStyle = '#52607a';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      [-1, -0.5, 0, 0.5, 1].forEach(v => {
+        ctx.fillText(v.toString(), toX(v), H - padB + 16);
+      });
+      ctx.textAlign = 'right';
+      [0, 0.5, 1].forEach(v => {
+        ctx.fillText(v.toFixed(1), padL - 7, toY(v) + 4);
+      });
+
+      // Clip to plot area so wild Runge polynomial oscillations stay clean
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, plotW, plotH);
+      ctx.clip();
+
+      function plotCurve(ysArr, color, width, dash) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash || []);
+        ctx.beginPath();
+        for (let j = 0; j < gridX.length; j++) {
+          const px = toX(gridX[j]);
+          const py = toY(Math.max(yMin - 1, Math.min(yMax + 1, ysArr[j])));
+          if (j === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 1. Global polynomial (dashed rose)
+      plotCurve(gridGlobal, '#e03131', 2, [6, 4]);
+      // 2. Linear PPI (amber)
+      plotCurve(gridLin, '#d97706', 2.2);
+      // 3. Exact Runge function (dark navy)
+      plotCurve(gridExact, '#172033', 2.6);
+      // 4. Natural Cubic Spline (emerald)
+      plotCurve(gridSpline, '#0ca678', 2.6);
+
+      // Draw sampling nodes
+      for (let i = 0; i < xs.length; i++) {
+        ctx.fillStyle = '#2f54eb';
+        ctx.beginPath();
+        ctx.arc(toX(xs[i]), toY(ys[i]), 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Subtle legend box
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.strokeStyle = '#dfe6f2';
+      ctx.lineWidth = 1;
+      ctx.fillRect(padL + 8, padT + 6, 178, 72);
+      ctx.strokeRect(padL + 8, padT + 6, 178, 72);
+
+      const legendItems = [
+        { color: '#172033', text: 'f(x) מדויק (רונגה)', dash: [] },
+        { color: '#e03131', text: `פולינום גלובלי P_${k}(x)`, dash: [5, 3] },
+        { color: '#d97706', text: 'PPI ליניארית (C⁰)', dash: [] },
+        { color: '#0ca678', text: 'ספליין קובי טבעי (C²)', dash: [] }
+      ];
+      ctx.font = '11.5px "Heebo", sans-serif';
+      ctx.textAlign = 'left';
+      legendItems.forEach((item, idx) => {
+        const y = padT + 20 + idx * 16;
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash(item.dash);
+        ctx.beginPath();
+        ctx.moveTo(padL + 16, y - 3);
+        ctx.lineTo(padL + 36, y - 3);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#172033';
+        ctx.fillText(item.text, padL + 42, y + 1);
+      });
+    }
+
+    function setVizParam(val) {
+      paramSlider.value = val;
+      drawViz(parseFloat(val));
+    }
+
+    paramSlider.addEventListener('input', e => drawViz(parseFloat(e.target.value)));
+
+    // ============================================================
+    // 5. Exact BigInt Rational Arithmetic (Frac) + Spline Solver Lab
+    // ============================================================
+    function bigAbs(a) { return a < 0n ? -a : a; }
+    function bigGcd(a, b) {
+      a = bigAbs(a); b = bigAbs(b);
+      while (b !== 0n) { const t = a % b; a = b; b = t; }
+      return a === 0n ? 1n : a;
+    }
+
+    class Frac {
+      constructor(num, den = 1n) {
+        if (den === 0n) throw new Error('חלוקה באפס');
+        if (den < 0n) { num = -num; den = -den; }
+        const g = bigGcd(num, den);
+        this.n = num / g;
+        this.d = den / g;
+      }
+      static fromNumber(v) { return Frac.parse(String(v)); }
+      static parse(str) {
+        const s = str.trim().replace(/\s+/g, '');
+        if (!s) throw new Error('ערך ריק');
+        if (s.includes('/')) {
+          const parts = s.split('/');
+          if (parts.length !== 2) throw new Error(`שבר לא תקין: ${s}`);
+          const a = Frac.parse(parts[0]);
+          const b = Frac.parse(parts[1]);
+          return a.div(b);
+        }
+        const m = /^([+-]?)(\d+)(?:\.(\d+))?$/.exec(s);
+        if (!m) throw new Error(`מספר לא תקין: ${s}`);
+        const sign = m[1] === '-' ? -1n : 1n;
+        const intPart = m[2];
+        const decPart = m[3] || '';
+        const den = 10n ** BigInt(decPart.length);
+        const num = sign * BigInt(intPart + decPart);
+        return new Frac(num, den);
+      }
+      add(o) { return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+      sub(o) { return new Frac(this.n * o.d - o.n * this.d, this.d * o.d); }
+      mul(o) { return new Frac(this.n * o.n, this.d * o.d); }
+      div(o) { return new Frac(this.n * o.d, this.d * o.n); }
+      neg() { return new Frac(-this.n, this.d); }
+      abs() { return new Frac(bigAbs(this.n), this.d); }
+      isZero() { return this.n === 0n; }
+      isNeg() { return this.n < 0n; }
+      eq(o) { return this.n === o.n && this.d === o.d; }
+      cmp(o) {
+        const diff = this.n * o.d - o.n * this.d;
+        return diff < 0n ? -1 : diff > 0n ? 1 : 0;
+      }
+      toNumber() { return Number(this.n) / Number(this.d); }
+      toLatex() {
+        if (this.d === 1n) return this.n.toString();
+        const sign = this.n < 0n ? '-' : '';
+        return `${sign}\\frac{${bigAbs(this.n).toString()}}{${this.d.toString()}}`;
+      }
+      toAbsLatex() {
+        return this.abs().toLatex();
+      }
+    }
+
+    const F0 = new Frac(0n, 1n);
+    const F1 = new Frac(1n, 1n);
+    const F2 = new Frac(2n, 1n);
+    const F3 = new Frac(3n, 1n);
+
+    function solveLinearFrac(A, b) {
+      const n = A.length;
+      const M = A.map((row, i) => [...row, b[i]]);
+      for (let col = 0; col < n; col++) {
+        let piv = -1;
+        for (let r = col; r < n; r++) {
+          if (!M[r][col].isZero()) { piv = r; break; }
+        }
+        if (piv === -1) throw new Error('מטריצת המערכת סינגולרית');
+        if (piv !== col) { const tmp = M[col]; M[col] = M[piv]; M[piv] = tmp; }
+        const pivVal = M[col][col];
+        for (let j = col; j <= n; j++) M[col][j] = M[col][j].div(pivVal);
+        for (let r = 0; r < n; r++) {
+          if (r !== col && !M[r][col].isZero()) {
+            const factor = M[r][col];
+            for (let j = col; j <= n; j++) {
+              M[r][j] = M[r][j].sub(factor.mul(M[col][j]));
+            }
+          }
+        }
+      }
+      return M.map(row => row[n]);
+    }
+
+    function formatShiftVar(ti) {
+      if (ti.isZero()) return 'x';
+      if (ti.isNeg()) return `(x + ${ti.toAbsLatex()})`;
+      return `(x - ${ti.toLatex()})`;
+    }
+
+    function formatShiftedPolyLatex(coeffs, ti) {
+      const v = formatShiftVar(ti);
+      let out = '';
+      coeffs.forEach((c, pow) => {
+        if (c.isZero()) return;
+        const neg = c.isNeg();
+        const absC = c.abs();
+        const isOne = absC.eq(F1);
+        let term = '';
+        if (pow === 0) {
+          term = absC.toLatex();
+        } else {
+          const varPart = pow === 1 ? v : `${v}^${pow}`;
+          term = isOne ? varPart : `${absC.toLatex()}${varPart}`;
+        }
+        if (!out) {
+          out = neg ? `-${term}` : term;
+        } else {
+          out += neg ? ` - ${term}` : ` + ${term}`;
+        }
+      });
+      return out || '0';
+    }
+
+    function evalShiftedPolyFrac(coeffs, ti, x) {
+      const dx = x.sub(ti);
+      let acc = F0;
+      for (let p = coeffs.length - 1; p >= 0; p--) {
+        acc = acc.mul(dx).add(coeffs[p]);
+      }
+      return acc;
+    }
+
+    function evalShiftedDeriv1Frac(coeffs, ti, x) {
+      const dx = x.sub(ti);
+      // b + 2c dx + 3d dx^2
+      const b = coeffs[1] || F0;
+      const c = coeffs[2] || F0;
+      const d = coeffs[3] || F0;
+      return b.add(F2.mul(c).mul(dx)).add(F3.mul(d).mul(dx).mul(dx));
+    }
+
+    function evalShiftedDeriv2Frac(coeffs, ti, x) {
+      const dx = x.sub(ti);
+      const c = coeffs[2] || F0;
+      const d = coeffs[3] || F0;
+      return F2.mul(c).add(new Frac(6n, 1n).mul(d).mul(dx));
+    }
+
+    function parsePoints(raw) {
+      const pts = [];
+      const parenRegex = /\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)/g;
+      let match;
+      while ((match = parenRegex.exec(raw)) !== null) {
+        pts.push({ x: Frac.parse(match[1]), y: Frac.parse(match[2]) });
+      }
+      if (pts.length === 0) {
+        // Fallback: semicolon or newline separated pairs x,y
+        const chunks = raw.split(/[;\n]+/).map(s => s.trim()).filter(Boolean);
+        for (const ch of chunks) {
+          const parts = ch.split(',').map(s => s.trim());
+          if (parts.length !== 2) throw new Error(`לא ניתן לפענח נקודה: "${ch}". השתמשו בפורמט (x,y)`);
+          pts.push({ x: Frac.parse(parts[0]), y: Frac.parse(parts[1]) });
+        }
+      }
+      return pts;
+    }
+
+    function updateClampedFieldsVisibility() {
+      const mode = document.getElementById('labSelect').value;
+      const show = mode === 'clamped';
+      document.getElementById('fpLeftField').style.display = show ? 'block' : 'none';
+      document.getElementById('fpRightField').style.display = show ? 'block' : 'none';
+    }
+
+    function runSolver() {
+      const out = document.getElementById('labOutput');
+      const mode = document.getElementById('labSelect').value;
+      const rawPts = document.getElementById('labInput').value.trim();
+      const rawEvalX = document.getElementById('evalXInput').value.trim();
+      updateClampedFieldsVisibility();
+
+      let pts;
+      try {
+        pts = parsePoints(rawPts);
+      } catch (err) {
+        out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ שגיאת קלט בנקודות</div><div>${err.message}. דוגמה תקינה: <span class="mono">(1,1), (2,3), (3,1)</span></div></div>`;
+        return;
+      }
+
+      if (pts.length < 2) {
+        out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ נדרשות לפחות 2 נקודות דגימה</div><div>הזינו לפחות 2 נקודות שונות כדי לבנות מקטע אינטרפולציה.</div></div>`;
+        return;
+      }
+
+      if (pts.length > 9) {
+        out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ יותר מדי נקודות לתצוגה ידנית</div><div>לנוחות הקריאה והדיוק, המחשבון תומך עד 9 נקודות דגימה ($k \\le 8$).</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+
+      // Sort by x and check duplicates
+      let wasReordered = false;
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (pts[i].x.cmp(pts[i + 1].x) > 0) { wasReordered = true; break; }
+      }
+      pts.sort((a, b) => a.x.cmp(b.x));
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (pts[i].x.eq(pts[i + 1].x)) {
+          out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ ערך $x$ כפול בנקודות הדגימה</div><div>הנקודה $x = ${pts[i].x.toLatex()}$ מופיעה יותר מפעם אחת. כל צמתי האינטרפולציה חייבים להיות שונים זה מזה!</div></div>`;
+          renderLatexInside(out);
+          return;
+        }
+      }
+
+      let fpLeft = null, fpRight = null;
+      if (mode === 'clamped') {
+        try {
+          fpLeft = Frac.parse(document.getElementById('fpLeftInput').value);
+          fpRight = Frac.parse(document.getElementById('fpRightInput').value);
+        } catch (err) {
+          out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ שגיאה בנגזרות השפה $f'(t_0), f'(t_k)$</div><div>עבור ספליין קובי שלם יש להזין מספרים או שברים תקינים בשתי הנגזרות בקצוות.</div></div>`;
+          renderLatexInside(out);
+          return;
+        }
+      }
+
+      let evalX = null;
+      if (rawEvalX) {
+        try {
+          evalX = Frac.parse(rawEvalX);
+        } catch (err) {
+          out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ נקודת ההערכה $x^*$ לא תקינה</div><div>${err.message}. השאירו ריק או הזינו מספר/שבר תקין.</div></div>`;
+          renderLatexInside(out);
+          return;
+        }
+      }
+
+      const k = pts.length - 1;
+      const t = pts.map(p => p.x);
+      const y = pts.map(p => p.y);
+      const h = [];
+      const m = [];
+      for (let i = 0; i < k; i++) {
+        h.push(t[i + 1].sub(t[i]));
+        m.push(y[i + 1].sub(y[i]).div(h[i]));
+      }
+
+      let html = '';
+      if (wasReordered) {
+        html += `<div class="callout warn" style="margin-top:0;"><div class="callout-title">ℹ️ הנקודות סודרו אוטומטית בסדר עולה לפי $x$</div></div>`;
+      }
+
+      const modeLabel = mode === 'natural' ? 'ספליין קובי טבעי (Natural)' :
+                        mode === 'clamped' ? 'ספליין קובי שלם (Complete / Clamped)' :
+                        'PPI ליניארית (Linear)';
+      const smoothLabel = mode === 'linear' ? 'חלקות $C^0$' : 'חלקות $C^2$';
+      const unknownsLabel = mode === 'linear' ? `$2k = ${2 * k}$ מקדמים` : `$4k = ${4 * k}$ מקדמים`;
+
+      html += `
+        <div class="badge-row">
+          <span class="badge badge-blue">${modeLabel}</span>
+          <span class="badge badge-green">$k = ${k}$ מקטעים (${k + 1} נקודות)</span>
+          <span class="badge badge-violet">${smoothLabel}</span>
+          <span class="badge badge-amber">${unknownsLabel}</span>
+        </div>
+      `;
+
+      // Step 1 table: h_i and m_i
+      let segs = [];
+      if (mode === 'linear') {
+        for (let i = 0; i < k; i++) {
+          segs.push([y[i], m[i]]);
+        }
+      } else {
+        // Build (k+1)x(k+1) tridiagonal system for c_0..c_k
+        const N = k + 1;
+        const A = Array.from({ length: N }, () => Array(N).fill(F0));
+        const rhs = Array(N).fill(F0);
+
+        if (mode === 'natural') {
+          A[0][0] = F1;
+          rhs[0] = F0;
+          A[k][k] = F1;
+          rhs[k] = F0;
+        } else {
+          // Clamped: h0(2c0 + c1) = 3(m0 - f'(t0)), h_{k-1}(c_{k-1} + 2c_k) = 3(f'(t_k) - m_{k-1})
+          A[0][0] = F2.mul(h[0]);
+          A[0][1] = h[0];
+          rhs[0] = F3.mul(m[0].sub(fpLeft));
+
+          A[k][k - 1] = h[k - 1];
+          A[k][k] = F2.mul(h[k - 1]);
+          rhs[k] = F3.mul(fpRight.sub(m[k - 1]));
+        }
+
+        for (let i = 1; i <= k - 1; i++) {
+          A[i][i - 1] = h[i - 1];
+          A[i][i] = F2.mul(h[i - 1].add(h[i]));
+          A[i][i + 1] = h[i];
+          rhs[i] = F3.mul(m[i].sub(m[i - 1]));
+        }
+
+        const c = solveLinearFrac(A, rhs);
+
+        for (let i = 0; i < k; i++) {
+          const ai = y[i];
+          const ci = c[i];
+          const di = c[i + 1].sub(c[i]).div(F3.mul(h[i]));
+          const bi = m[i].sub(c[i + 1].add(F2.mul(c[i])).mul(h[i]).div(F3));
+          segs.push([ai, bi, ci, di]);
+        }
+
+        // Format matrix equation LaTeX
+        const matRows = A.map(row => row.map(v => v.toLatex()).join(' & ')).join(' \\\\ ');
+        const cVec = c.map((_, idx) => `c_${idx}`).join(' \\\\ ');
+        const rhsVec = rhs.map(v => v.toLatex()).join(' \\\\ ');
+        const solVec = c.map(v => v.toLatex()).join(' \\\\ ');
+
+        html += `
+          <h3>שלב 1: המערכת התלת-אלכסונית עבור $\\{c_i\\}$ ופתרונה המדויק</h3>
+          <div class="formula-box">
+            $$
+            \\begin{pmatrix} ${matRows} \\end{pmatrix}
+            \\begin{pmatrix} ${cVec} \\end{pmatrix}
+            =
+            \\begin{pmatrix} ${rhsVec} \\end{pmatrix}
+            \\quad \\Longrightarrow \\quad
+            \\begin{pmatrix} ${cVec} \\end{pmatrix}
+            =
+            \\begin{pmatrix} ${solVec} \\end{pmatrix}
+            $$
+          </div>
+        `;
+      }
+
+      // Final piecewise formula
+      const casesLines = segs.map((coeffs, i) => {
+        const polyTex = formatShiftedPolyLatex(coeffs, t[i]);
+        const op = i === k - 1 ? '\\le' : '<';
+        return `${polyTex}, & ${t[i].toLatex()} \\le x ${op} ${t[i + 1].toLatex()}`;
+      }).join(' \\\\[4pt] ');
+
+      html += `
+        <h3>הנוסחה הסופית המדויקת</h3>
+        <div class="formula-box success">
+          $$ S(x) = \\begin{cases} ${casesLines} \\end{cases} $$
+        </div>
+      `;
+
+      // Optional evaluation at x*
+      if (evalX !== null) {
+        if (evalX.cmp(t[0]) < 0 || evalX.cmp(t[k]) > 0) {
+          html += `<div class="callout warn"><div class="callout-title">⚠️ הנקודה $x^* = ${evalX.toLatex()}$ מחוץ לתחום $[${t[0].toLatex()}, ${t[k].toLatex()}]$</div><div>ספליין מוגדר לאינטרפולציה בתוך הקטע בלבד. בחרו נקודה בתוך הקטע.</div></div>`;
+        } else {
+          let segIdx = 0;
+          while (segIdx < k - 1 && evalX.cmp(t[segIdx + 1]) >= 0) segIdx++;
+          const val = evalShiftedPolyFrac(segs[segIdx], t[segIdx], evalX);
+          html += `
+            <div class="callout tip">
+              <div class="callout-title">🎯 הערכה בנקודה $x^* = ${evalX.toLatex()}$ (מתוך מקטע $i=${segIdx}$: $[${t[segIdx].toLatex()}, ${t[segIdx + 1].toLatex()}]$)</div>
+              <div>$$ S\\left(${evalX.toLatex()}\\right) = P_${segIdx}\\left(${evalX.toLatex()}\\right) = ${val.toLatex()} \\approx ${val.toNumber().toFixed(6)} $$</div>
+            </div>
+          `;
+        }
+      }
+
+      // Detailed coefficients table
+      html += `<h3>טבלת מקדמים ושיפועים לכל מקטע</h3><div class="table-wrap"><table><thead><tr>`;
+      if (mode === 'linear') {
+        html += `<th>מקטע $i$</th><th>תחום $[t_i, t_{i+1}]$</th><th>$h_i$</th><th>$a_i = f(t_i)$</th><th>שיפוע $m_i$</th>`;
+      } else {
+        html += `<th>מקטע $i$</th><th>תחום $[t_i, t_{i+1}]$</th><th>$h_i$</th><th>$m_i$</th><th>$a_i$</th><th>$b_i$</th><th>$c_i$</th><th>$d_i$</th>`;
+      }
+      html += `</tr></thead><tbody>`;
+      for (let i = 0; i < k; i++) {
+        if (mode === 'linear') {
+          html += `<tr><td>$${i}$</td><td>$[${t[i].toLatex()}, ${t[i + 1].toLatex()}]$</td><td>$${h[i].toLatex()}$</td><td>$${segs[i][0].toLatex()}$</td><td>$${segs[i][1].toLatex()}$</td></tr>`;
+        } else {
+          html += `<tr><td>$${i}$</td><td>$[${t[i].toLatex()}, ${t[i + 1].toLatex()}]$</td><td>$${h[i].toLatex()}$</td><td>$${m[i].toLatex()}$</td><td>$${segs[i][0].toLatex()}$</td><td>$${segs[i][1].toLatex()}$</td><td>$${segs[i][2].toLatex()}$</td><td>$${segs[i][3].toLatex()}$</td></tr>`;
+        }
+      }
+      html += `</tbody></table></div>`;
+
+      // Automatic Sanity Check verification
+      let checksOk = true;
+      const checkItems = [];
+      for (let i = 0; i < k; i++) {
+        const leftVal = evalShiftedPolyFrac(segs[i], t[i], t[i]);
+        const rightVal = evalShiftedPolyFrac(segs[i], t[i], t[i + 1]);
+        if (!leftVal.eq(y[i]) || !rightVal.eq(y[i + 1])) checksOk = false;
+      }
+      checkItems.push(`אינטרפולציה בכל ${k + 1} הנקודות ($P_i(t_i)=f_i,\\; P_i(t_{i+1})=f_{i+1}$): ✅`);
+
+      if (mode !== 'linear') {
+        let c1Ok = true, c2Ok = true;
+        for (let i = 0; i < k - 1; i++) {
+          const d1L = evalShiftedDeriv1Frac(segs[i], t[i], t[i + 1]);
+          const d1R = evalShiftedDeriv1Frac(segs[i + 1], t[i + 1], t[i + 1]);
+          const d2L = evalShiftedDeriv2Frac(segs[i], t[i], t[i + 1]);
+          const d2R = evalShiftedDeriv2Frac(segs[i + 1], t[i + 1], t[i + 1]);
+          if (!d1L.eq(d1R)) c1Ok = false;
+          if (!d2L.eq(d2R)) c2Ok = false;
+        }
+        if (k > 1) {
+          checkItems.push(`רציפות $C^1$ ו-$C^2$ בכל ${k - 1} נקודות התפר: ${c1Ok && c2Ok ? '✅' : '❌'}`);
+        }
+        const leftD1 = evalShiftedDeriv1Frac(segs[0], t[0], t[0]);
+        const rightD1 = evalShiftedDeriv1Frac(segs[k - 1], t[k - 1], t[k]);
+        const leftD2 = evalShiftedDeriv2Frac(segs[0], t[0], t[0]);
+        const rightD2 = evalShiftedDeriv2Frac(segs[k - 1], t[k - 1], t[k]);
+        if (mode === 'natural') {
+          const bcOk = leftD2.isZero() && rightD2.isZero();
+          checkItems.push(`תנאי שפה טבעי: $S''(${t[0].toLatex()})=${leftD2.toLatex()},\\; S''(${t[k].toLatex()})=${rightD2.toLatex()}$ ${bcOk ? '✅' : '❌'}`);
+        } else {
+          const bcOk = leftD1.eq(fpLeft) && rightD1.eq(fpRight);
+          checkItems.push(`תנאי שפה שלם: $S'(${t[0].toLatex()})=${leftD1.toLatex()},\\; S'(${t[k].toLatex()})=${rightD1.toLatex()}$ ${bcOk ? '✅' : '❌'}`);
+        }
+      }
+
+      html += `
+        <div class="callout ${checksOk ? 'tip' : 'danger'}" style="margin-bottom:0;">
+          <div class="callout-title">🔍 בדיקת שפיות אוטומטית (חישוב מדויק)</div>
+          <div>${checkItems.join('<br />')}</div>
+        </div>
+      `;
+
+      out.innerHTML = html;
+      renderLatexInside(out);
+    }
+
+    function loadPreset(mode, ptsStr, fpL, fpR, evalX) {
+      document.getElementById('labSelect').value = mode;
+      document.getElementById('labInput').value = ptsStr;
+      if (fpL !== '') document.getElementById('fpLeftInput').value = fpL;
+      if (fpR !== '') document.getElementById('fpRightInput').value = fpR;
+      document.getElementById('evalXInput').value = evalX || '';
+      updateClampedFieldsVisibility();
+      runSolver();
+    }
+
+    document.getElementById('labSelect').addEventListener('change', () => {
+      updateClampedFieldsVisibility();
+      runSolver();
+    });
+    document.getElementById('solveBtn').addEventListener('click', runSolver);
+    ['labInput', 'fpLeftInput', 'fpRightInput', 'evalXInput'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') runSolver();
+      });
+    });
+
+    // ============================================================
+    // 6. Boot & KaTeX Initialization
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      drawViz(parseFloat(paramSlider.value));
+      runSolver();
+      let tries = 0;
+      const waitKatex = setInterval(() => {
+        tries++;
+        if (typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          renderLatexInside(document.body);
+        } else if (tries > 80) {
+          clearInterval(waitKatex);
+        }
+      }, 60);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>המדריך המלא לאיטרציית נקודת שבת | מבוא לאנליזה נומרית</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5fd;
+      --ink: #172033;
+      --muted: #52607a;
+      --border: #dfe6f2;
+      --primary: #2f54eb;
+      --primary-dark: #1d39c4;
+      --primary-light: #eef2ff;
+      --emerald: #0ca678;
+      --emerald-bg: #e6fcf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e03131;
+      --rose-bg: #fff5f5;
+      --violet: #7048e8;
+      --violet-bg: #f3f0ff;
+      --shadow: 0 8px 28px rgba(23, 32, 51, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16.5px;
+    }
+
+    /* Ensure math is always LTR so signs never flip in Hebrew */
+    .katex, .katex-display, .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 4px;
+      margin: 14px 0;
+    }
+
+    /* Progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--violet), var(--emerald));
+      z-index: 1001;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Nav */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 7px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    nav.nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    nav.nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    nav.nav-links a:hover,
+    nav.nav-links a.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 45%, #3730a3 100%);
+      color: #fff;
+      padding: 54px 20px 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(99, 102, 241, 0.35), transparent 40%),
+        radial-gradient(circle at 82% 75%, rgba(16, 185, 129, 0.22), transparent 45%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.9rem, 3.8vw, 2.8rem);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .hero p.lead {
+      margin: 0 0 26px;
+      max-width: 740px;
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .stat-chip strong {
+      color: #a5f3fc;
+      margin-left: 4px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1020px;
+      margin: -28px auto 64px;
+      padding: 0 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 34px;
+      margin-bottom: 28px;
+      scroll-margin-top: 78px;
+    }
+
+    @media (max-width: 680px) {
+      section.card {
+        padding: 22px 18px;
+      }
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .muted-note {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 18px 0;
+      border-right: 4px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .callout.tip {
+      border-right-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .callout.warn {
+      border-right-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .callout.danger {
+      border-right-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .callout.violet {
+      border-right-color: var(--violet);
+      background: var(--violet-bg);
+    }
+
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    /* Formula Highlight Box */
+    .formula-box {
+      background: linear-gradient(180deg, #f8faff 0%, #eff4ff 100%);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .formula-box.success {
+      background: linear-gradient(180deg, #f2fdf9 0%, #e6fcf5 100%);
+      border-color: #96f2d7;
+    }
+
+    /* Golden Rule Highlight Box */
+    .golden-rule {
+      margin-top: 26px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+      border-radius: 14px;
+      padding: 22px 24px;
+      scroll-margin-top: 86px;
+    }
+
+    .golden-rule h3 {
+      margin-top: 0;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .golden-rule .formula-box {
+      background: #fff;
+      border-color: #fcd34d;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .var-card {
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .var-card .var-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5fd;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-highlight td {
+      background: #eef2ff;
+      font-weight: 600;
+    }
+
+    /* Recipe Steps */
+    .steps-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 16px;
+      background: #fbfcff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .step-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Interactive Canvas Section */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #fcfdff;
+    }
+
+    .controls-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .slider-row {
+      margin-bottom: 16px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .metric-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 3px;
+      gap: 8px;
+    }
+
+    .metric-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-left: 6px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(47, 84, 235, 0.25);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Solver Lab */
+    .lab-controls {
+      display: grid;
+      grid-template-columns: 1.6fr 125px 145px auto;
+      gap: 14px;
+      align-items: end;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .lab-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .field select,
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"] {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .field select:focus,
+    .field input[type="text"]:focus,
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 84, 235, 0.14);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(47, 84, 235, 0.28);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lab-output {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: #fff;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: var(--emerald-bg); color: #087f5b; }
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-amber { background: var(--amber-bg); color: #b45309; }
+    .badge-violet { background: var(--violet-bg); color: var(--violet); }
+
+    /* Practice Quiz Cards */
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      background: #fcfdff;
+      scroll-margin-top: 86px;
+    }
+
+    .exercise-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .exercise-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quiz-opt {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #087f5b;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
+    .quiz-feedback {
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin: 8px 0 10px;
+      min-height: 24px;
+    }
+
+    details.solution-toggle {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    details.solution-toggle summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f8faff;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.solution-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.solution-toggle summary::after {
+      content: "▼";
+      font-size: 0.78rem;
+      transition: transform 0.2s ease;
+    }
+
+    details.solution-toggle[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .solution-body {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Mistakes & Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .check-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .check-card h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 20px 40px;
+    }
+
+    @media print {
+      header.topbar, #scroll-progress, .presets, .btn, .btn-outline, input[type="range"] {
+        display: none !important;
+      }
+      body { background: #fff; }
+      section.card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">g(x)</span>
+        <span>איטרציית נקודת שבת</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#intuition">1. אינטואיציה</a>
+        <a href="#toolkit">2. משפט נקודת השבת</a>
+        <a href="#recipe">3. המתכון המלא</a>
+        <a href="#examples">4. דוגמאות פתורות</a>
+        <a href="#lab">5. מעבדה אינטראקטיבית</a>
+        <a href="#practice">6. תרגול עצמי</a>
+        <a href="#pitfalls">7. מלכודות למבחן</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-pill">מבוא לאנליזה נומרית • תרגול 4 + תרגול 3 • הכנה מלאה למבחן</div>
+      <h1>איך פותרים כל תרגיל באיטרציית נקודת שבת — מאפס עד מאה</h1>
+      <p class="lead">
+        הרעיון פשוט להפתיע: הופכים משוואה $f(x)=0$ לשוויון $x = g(x)$ ומציבים את התוצאה שוב ושוב לתוך עצמה.
+        במדריך הזה תלמדו בדיוק איך לבחור $g(x)$ שמתכנסת, איך לקבוע סדר התכנסות וקבוע אסימפטוטי מול שיטת החצייה, ואיך להעריך איטרציות בטיילור בלי ליפול במלכודות המבחן.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-chip"><strong>8 מתוך 12 מבחנים</strong> (9 שאלות • נושא ליבה חוזר)</div>
+        <div class="stat-chip"><strong>הכלי המרכזי:</strong> תנאי הכיווץ $|g'(x^*)| < 1$ ופיתוח טיילור סביב השורש</div>
+        <div class="stat-chip"><strong>כולל:</strong> גרף Cobweb חי, סימולטור והשוואה לחצייה + 4 שאלות מבחן</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================================================ -->
+    <!-- SECTION 1: INTUITION & VISUAL LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="intuition">
+      <span class="section-tag">חלק 1 • האינטואיציה</span>
+      <h2>למה חלק מהפונקציות "שואבות" אותנו אל השורש ואחרות "מעיפות" אותנו החוצה?</h2>
+      <p>
+        אנחנו רוצים לפתור משוואה לא-ליניארית $f(x) = 0$ שאי-אפשר לבודד בה את $x$ אנליטית.
+        ב<strong>שיטת איטרציית נקודת השבת</strong> (Fixed Point Iteration) אנו כותבים את המשוואה מחדש בצורה $x = g(x)$ כך שהשורש $x^*$ של $f(x)=0$ הוא <strong>נקודת שבת</strong> של $g$, כלומר $g(x^*) = x^*$.
+        אז מתחילים מניחוש התחלתי $x_0$ ומריצים את התהליך האיטרטיבי:
+      </p>
+
+      <div class="formula-box">
+        $$ f(x) = 0 \;\Longleftrightarrow\; g(x) = x \qquad \Longrightarrow \qquad x_{n+1} = g(x_n), \quad n = 0, 1, 2, \dots $$
+      </div>
+
+      <p>
+        מבחינה גאומטרית, נקודת השבת $x^*$ היא <strong>נקודת החיתוך</strong> של הגרף $y = g(x)$ עם הישר האלכסוני $y = x$.
+        בכל צעד אנו עולים/יורדים אנכית אל הגרף $y = g(x_n)$ ואז נעים אופקית אל הישר $y = x$ כדי להפוך את הפלט לקלט הבא $x_{n+1}$.
+        <strong>הסוד כולו נמצא בשיפוע של $g$ בנקודת השבת, $m = g'(x^*)$:</strong> אם הגרף "שטוח" יותר מהאלכסון ($|g'(x^*)| < 1$), כל צעד מקטין את המרחק מהשורש — מונוטונית ("מדרגות") כש-$m > 0$, או בספירלה מתכנסת ("קורי עכביש") כש-$m < 0$. אם הגרף "תלול" יותר מהאלכסון ($|g'(x^*)| > 1$), כל צעד מגדיל את השגיאה והאיטרציה <strong>מתבדרת</strong>!
+      </p>
+
+      <h3>מעבדה ויזואלית: דיאגרמת Cobweb (קורי עכביש) — שליטה בשיפוע $m = g'(x^*)$</h3>
+      <p class="muted-note">
+        הזיזו את הסליידר כדי לשנות את השיפוע $m = g'(1)$ של הפונקציה $g_m(x) = 1 + m(x-1) - 0.06(x-1)^2$ סביב נקודת השבת הקבועה $x^* = 1$ (מניחוש התחלתי $x_0 = 1.50$). שימו לב איך אותו שורש הופך למושך מהיר, איטי או דוחה!
+      </p>
+
+      <div class="viz-grid">
+        <div class="canvas-box">
+          <canvas id="vizCanvas" class="viz-canvas" width="560" height="360"></canvas>
+        </div>
+        <div class="controls-panel">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>שיפוע בשורש $m = g'(1)$:</span>
+              <span class="mono" id="paramValLabel" style="color: var(--primary); font-size: 1.05rem;">-0.65</span>
+            </div>
+            <input type="range" id="paramSlider" min="-1.30" max="1.30" step="0.05" value="-0.65" />
+            <div class="btn-group">
+              <button class="btn-outline" onclick="setVizParam(0)">ריבועית (0)</button>
+              <button class="btn-outline" onclick="setVizParam(0.45)">מדרגות (0.45)</button>
+              <button class="btn-outline" onclick="setVizParam(-0.65)">ספירלה (-0.65)</button>
+              <button class="btn-outline" onclick="setVizParam(0.90)">איטית (0.90)</button>
+              <button class="btn-outline" onclick="setVizParam(-1.20)">מתבדרת (-1.20)</button>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#172033"></span>סיווג התכנסות ב-$x^*=1$</span>
+              <span class="mono" id="metricStatus"></span>
+            </div>
+            <div class="metric-sub" id="metricRegime"></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#2f54eb"></span>אחרי 8 צעדים ($x_8$)</span>
+              <span class="mono" id="metricX8"></span>
+            </div>
+            <div class="metric-sub">שגיאה $|e_8| = |x_8 - 1|$: <span class="mono" id="metricErr8" style="font-weight:700;"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#0ca678"></span>מול שיטת החצייה ($A = 0.5$)</span>
+              <span class="mono" id="metricBisCompare"></span>
+            </div>
+            <div class="metric-sub" id="metricBisNote"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: CORE TOOLKIT & REFERENCE TABLE                    -->
+    <!-- ============================================================ -->
+    <section class="card" id="toolkit">
+      <span class="section-tag">חלק 2 • ארגז הכלים</span>
+      <h2>משפט נקודת השבת של בנך, תנאי כיווץ וסדר התכנסות</h2>
+      <p>
+        בתרגול 4 למדנו את <strong>משפט נקודת השבת</strong> (תנאי מספיק להתכנסות גלובלית בקטע סגור $[a,b]$).
+        התהליך האלגוריתמי בקורס הוא: מתחילים ב-$i \leftarrow 0$, חוזרים על $i \leftarrow i+1$ ו-$x_i \leftarrow g(x_{i-1})$ עד שמתקיים תנאי העצירה $|x_i - x_{i-1}| < \delta$.
+        מתי מובטח לנו שהסדרה מתכנסת אל נקודת שבת יחידה?
+      </p>
+
+      <div class="formula-box">
+        $$ \begin{aligned}
+        &\text{1. } g \in C[a,b] \quad (\text{רציפה בקטע הסגור}) \\
+        &\text{2. } g(x) \in [a,b] \;\; \forall x \in [a,b] \quad (\text{העתקה "לתוך" הקטע}) \\
+        &\text{3. } g'(x) \text{ קיימת בקטע } (a,b) \\
+        &\text{4. } g \text{ העתקה מכווצת (contraction): קיים } 0 \le L < 1 \text{ כך ש-} |g'(x)| \le L < 1 \;\; \forall x \in (a,b)
+        \end{aligned} $$
+        <div style="margin-top:8px; font-weight:700; color:var(--primary-dark);">
+          $\Longrightarrow$ ל-$g$ יש נקודת שבת <u>יחידה</u> $x^* \in [a,b]$, ולכל ניחוש התחלתי $x_0 \in [a,b]$ הסדרה $x_n$ מתכנסת ל-$x^*$.
+        </div>
+      </div>
+
+      <p>
+        כדי להבין את <strong>קצב ההתכנסות</strong> בסביבת השורש $x^*$, נגדיר את השגיאה $e_n = x_n - x^*$ ונזכור את ההגדרה מתרגול 4:
+        סדרה מתכנסת מסדר $R \ge 1$ ועם <strong>קבוע התכנסות אסימפטוטי</strong> $A$ אם:
+      </p>
+
+      <div class="formula-box">
+        $$ \lim_{n \to \infty} \frac{|e_{n+1}|}{|e_n|^R} = A, \qquad \text{כאשר } A \in (0,1) \text{ עבור } R=1, \quad \text{ו-} A \in (0,\infty) \text{ עבור } R > 1 $$
+      </div>
+
+      <p>
+        כאשר מפתחים את $g(x_n)$ בטור טיילור סביב $x^*$ (תוך שימוש ב-$g(x^*)=x^*$), מקבלים מיד את קשר השגיאות המדויק:
+        $$ e_{n+1} = g(x_n) - g(x^*) = g'(x^*)e_n + \frac{g''(x^*)}{2!}e_n^2 + \frac{g'''(x^*)}{3!}e_n^3 + \dots $$
+      </p>
+
+      <h3>טבלת מיון מהירה לפי הנגזרת בשורש $g'(x^*)$</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ערך הנגזרת $g'(x^*)$</th>
+              <th>התנהגות מקומית ליד $x^*$</th>
+              <th>סדר $R$ וקבוע אסימפטוטי $A$</th>
+              <th>השוואה לשיטת החצייה ($R=1,\; A=\tfrac{1}{2}$)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-highlight">
+              <td>$g'(x^*) = 0$</td>
+              <td>התכנסות <strong>סופר-ליניארית</strong> (ריבועית אם $g''(x^*)\ne 0$)</td>
+              <td>$R \ge 2$, $\;\; A = \dfrac{|g^{(R)}(x^*)|}{R!}$</td>
+              <td><strong>מהירה משמעותית</strong> מהחצייה (עדיפה בהחלט!)</td>
+            </tr>
+            <tr>
+              <td>$0 < |g'(x^*)| < \dfrac{1}{2}$</td>
+              <td>מתכנסת ליניארית (מונוטונית אם חיובי, מתנודדת אם שלילי)</td>
+              <td>$R = 1$, $\;\; A = |g'(x^*)| < 0.5$</td>
+              <td><strong>מהירה יותר</strong> משיטת החצייה (עדיפה!)</td>
+            </tr>
+            <tr>
+              <td>$|g'(x^*)| = \dfrac{1}{2}$</td>
+              <td>מתכנסת ליניארית</td>
+              <td>$R = 1$, $\;\; A = \dfrac{1}{2}$</td>
+              <td><strong>אותו קצב אסימפטוטי</strong> כמו החצייה</td>
+            </tr>
+            <tr>
+              <td>$\dfrac{1}{2} < |g'(x^*)| < 1$</td>
+              <td>מתכנסת ליניארית (איטית)</td>
+              <td>$R = 1$, $\;\; A = |g'(x^*)| > 0.5$</td>
+              <td><strong>איטית יותר</strong> משיטת החצייה (לא עדיפה!)</td>
+            </tr>
+            <tr>
+              <td>$|g'(x^*)| = 1$</td>
+              <td>מקרה גבולי — הנגזרת הראשונה אינה מכריעה</td>
+              <td>תלוי בנגזרות הגבוהות יותר</td>
+              <td>עלול להתבדר או להתכנס תת-ליניארית (לאט מאוד)</td>
+            </tr>
+            <tr>
+              <td>$|g'(x^*)| > 1$</td>
+              <td><strong>מתבדרת!</strong> (נקודת שבת דוחה)</td>
+              <td>אין התכנסות (אלא אם $x_0 = x^*$)</td>
+              <td>נכשלת — שיטת החצייה מנצחת</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 כלל אצבע להשוואה מול שיטת החצייה (תרגולים 3 ו-4)</div>
+        <div>
+          לפי תרגול 3 ותרגול 4, בשיטת החצייה השגיאה במקרה הגרוע חסומה על ידי $|e_n| \le \frac{b-a}{2^n}$, ולכן סדר ההתכנסות שלה הוא <strong>ליניארי ($R=1$) עם $A = \frac{1}{2}$</strong>, ומספר הצעדים לדיוק $\delta$ הוא $n \ge \log_2\!\left(\frac{b-a}{\delta}\right)$.
+          מכאן נובע כלל ברזל למבחן: איטרציית נקודת שבת עדיפה אסימפטוטית על החצייה <strong>אם ורק אם $|g'(x^*)| < \frac{1}{2}$</strong> (כולל המקרה המצוין $g'(x^*) = 0$ שנותן $R \ge 2$).
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: STEP-BY-STEP RECIPE + GOLDEN RULE                 -->
+    <!-- ============================================================ -->
+    <section class="card" id="recipe">
+      <span class="section-tag">חלק 3 • המתכון המנצח</span>
+      <h2>אלגוריתם 5 השלבים לפתרון כל תרגיל (עובד ב-100% מהמקרים!)</h2>
+      <p>בין אם מבקשים לתכנן $g(x)$, לבדוק התכנסות, להשוות לשיטת החצייה או להעריך איטרציה בטיילור — עבדו לפי הסדר הזה:</p>
+
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>בדיקת שקילות אלגברית ותחום הגדרה ($g(x^*) = x^*$)</h4>
+            <p>
+              ודאו קודם כל ש-$x^*$ הוא אכן שורש של $f(x)=0$ <strong>וגם</strong> נקודת שבת של $g(x)$ (הציבו וראו ש-$g(x^*) = x^*$).
+              בנוסף בדקו ש-$g(x)$ מוגדרת ורציפה <strong>משני צידי</strong> $x^*$ — היזהרו משורש זוגי של ביטוי שמתאפס בשורש, לוגריתם של מספר לא-חיובי או חלוקה באפס!
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>גזירה והערכת תנאי ההתכנסות המקומי $|g'(x^*)| < 1$</h4>
+            <p>
+              חשבו את $g'(x)$ והציבו את השורש $x^*$. <strong>זכרו לקחת ערך מוחלט!</strong>
+              אם $|g'(x^*)| > 1$ — עוצרים ופוסלים מיד (האיטרציה מתבדרת). אם $|g'(x^*)| < 1$ — מובטחת התכנסות מקומית (קיים תחום משיכה סביב $x^*$).
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>מציאת קטע התכנסות גלובלי $[a,b]$ (כשהשאלה דורשת הוכחת כיווץ)</h4>
+            <p>
+              פתרו את אי-השוויון $|g'(x)| < 1$ כדי למצוא סביבה מכווצת סביב $x^*$, ובחרו קטע סגור $[a,b]$ בתוכה (כך ש-$\max_{x\in[a,b]} |g'(x)| = L < 1$).
+              אל תשכחו לבדוק את <strong>תנאי 2 ("לתוך")</strong>: מצאו את המינימום והמקסימום של $g$ בקטע $[a,b]$ וודאו ש-$g([a,b]) \subseteq [a,b]$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>סיווג סדר ההתכנסות ($R$), הקבוע ($A$) והשוואה לחצייה</h4>
+            <p>
+              אם $0 < |g'(x^*)| < 1$: ההתכנסות <strong>ליניארית</strong> ($R = 1$) עם $A = |g'(x^*)|$; משווים את $A$ ל-$\frac{1}{2}$ מול שיטת החצייה.
+              אם $g'(x^*) = 0$: ממשיכים לגזור ($g''(x^*), g'''(x^*), \dots$) עד הנגזרת הראשונה שאינה מתאפסת ב-$x^*$. סדר הנגזרת הוא $R \ge 2$, והקבוע הוא $A = \frac{|g^{(R)}(x^*)|}{R!}$ — וזה תמיד מנצח את שיטת החצייה!
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>קירוב איטרציה עוקבת בטיילור ובדיקת שפיות (כולל בדיקת שפיות)</h4>
+            <p>
+              כאשר $x_n$ קרוב ל-$x^*$, מעריכים את הצעד הבא לפי האיבר המוביל בטיילור:
+              $x_{n+1} \approx x^* + \frac{g^{(R)}(x^*)}{R!}(x_n - x^*)^R$.
+              <strong>בדיקת שפיות מהירה:</strong> בחרו $x_0 = x^* + 0.01$, חשבו $x_1 = g(x_0)$, ובדקו שהשגיאה אכן קטנה בכפקטור $A \cdot (0.01)^{R-1}$ ושהסימן של $x_1 - x^*$ תואם לסימן של $g^{(R)}(x^*)$!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout violet">
+        <div class="callout-title">🔄 "השאלה ההפוכה" במבחנים: מציאת פרמטר $c$ או $\lambda$ בשיטת ההרפיה $g(x) = x - c \cdot f(x)$</div>
+        <div>
+          שאלה אהובה במיוחד במבחנים נותנת משפחת איטרציות עם פרמטר, למשל $g_c(x) = x - c \cdot f(x)$ (או $g_\lambda(x)$ כללית), ומבקשת למצוא את תחום הפרמטר:
+          <ul style="margin: 8px 0 0; padding-right: 20px;">
+            <li><strong>להתכנסות מקומית:</strong> פתרו $-1 < g_c'(x^*) < 1$. עבור $g_c(x) = x - c f(x)$ מתקיים $g_c'(x^*) = 1 - c f'(x^*)$, ולכן $-1 < 1 - c f'(x^*) < 1 \iff 0 < c f'(x^*) < 2$.</li>
+            <li><strong>להתכנסות מהירה משיטת החצייה:</strong> פתרו $-\frac{1}{2} < g_c'(x^*) < \frac{1}{2}$ (כלומר $\frac{1}{2} < c f'(x^*) < \frac{3}{2}$).</li>
+            <li><strong>להתכנסות ריבועית ($R \ge 2$):</strong> דרשו $g_c'(x^*) = 0 \implies c^* = \frac{1}{f'(x^*)}$ — וזו בדיוק האינטואיציה מאחורי <strong>שיטת ניוטון-רפסון</strong>!</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Golden Rule Box -->
+      <div class="golden-rule" id="golden-rule">
+        <h3>✨ כלל הזהב למבחן: חיזוי מיידי של סדר ההתכנסות $R$, הקבוע $A$ והאיטרציה הבאה</h3>
+        <p>
+          לפי תרגול 4, כל המידע על מהירות ההתכנסות המקומית של $x_{n+1} = g(x_n)$ מקופל בטור טיילור של $g(x)$ סביב השורש $x^*$:
+        </p>
+
+        <div class="var-grid">
+          <div class="var-card">
+            <strong style="color: var(--primary); font-size: 1.05rem;">$R$ — סדר ההתכנסות</strong>
+            <div class="var-desc">סדר הנגזרת הנמוכה ביותר שאינה מתאפסת בשורש: $g'(x^*) = \dots = g^{(R-1)}(x^*) = 0$ ו-$g^{(R)}(x^*) \ne 0$.</div>
+          </div>
+          <div class="var-card">
+            <strong style="color: var(--violet); font-size: 1.05rem;">$A$ — קבוע השגיאה האסימפטוטי</strong>
+            <div class="var-desc">המקדם בערך מוחלט של $(x - x^*)^R$ בטור טיילור של $g$ סביב $x^*$, כלומר $A = \frac{|g^{(R)}(x^*)|}{R!}$.</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          $$ e_{n+1} \approx \frac{g^{(R)}(x^*)}{R!} \cdot (e_n)^R \qquad \Longrightarrow \qquad \lim_{n \to \infty} \frac{|e_{n+1}|}{|e_n|^R} = \frac{|g^{(R)}(x^*)|}{R!} = A $$
+        </div>
+
+        <div class="callout tip" style="margin: 14px 0; background: #fff;">
+          <div class="callout-title">🏆 קיצור דרך ל-10 שניות במבחן (כולל ספירת צעדים)</div>
+          <div>
+            • בהתכנסות ליניארית ($R=1$, $0 < A < 1$): השגיאה קטנה מעריכית לפי $|e_n| \approx A^n |e_0|$, ולכן להקטנת השגיאה לרמת דיוק $\delta$ נדרשים $n \approx \frac{\ln(\delta / |e_0|)}{\ln A}$ צעדים.<br />
+            • בהתכנסות ריבועית ($R=2$): לפי תרגול 4 שאלה 3, $|e_n| \approx \frac{1}{A}(A|e_0|)^{2^n}$ — השגיאה צונחת בקצב מעריכי כפול (מספר הספרות הנכונות כמעט מוכפל בכל צעד!), בתנאי ש-$A|e_0| < 1$.<br />
+            • <strong>טריק אלגברי:</strong> לפני שגוזרים 3 פעמים פונקציה רציונלית, בדקו האם אפשר לחסר $x^*$ ישירות ולקבל $g(x) - x^* = (x - x^*)^R \cdot q(x)$ עם $q(x^*) \ne 0$ — אז מיד $R$ הוא המעריך ו-$A = |q(x^*)|$!
+          </div>
+        </div>
+
+        <p style="font-size: 0.92rem; color: #92400e; margin: 12px 0 0;">
+          <strong>⚠️ סייג חשוב למבחן:</strong> התנאי $|g'(x^*)| < 1$ (וגם $g'(x^*)=0$) מבטיח התכנסות <u>מקומית בלבד</u> — כלומר מניחוש $x_0$ שקרוב מספיק ל-$x^*$. בהתכנסות ריבועית, לפי תרגול 4 שאלה 3, חשיבות הניחוש ההתחלתי אף גדולה יותר (נדרש $A|e_0| < 1$). להבטחת התכנסות מכל נקודה בקטע $[a,b]$ חובה לבדוק את כל 4 תנאי משפט בנך!
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: WORKED EXAMPLES (3 TABS)                          -->
+    <!-- ============================================================ -->
+    <section class="card" id="examples">
+      <span class="section-tag">חלק 4 • דוגמאות פתורות מלאות</span>
+      <h2>3 דוגמאות מפתח — מהתרגול ומסגנון המבחנים</h2>
+      <p>עברו בין הטאבים כדי לראות איך מתכון 5 השלבים פותר בצורה שיטתית ומדויקת כל סוג שאלה שמופיע בקורס:</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" onclick="openTab(event, 'ex1')">דוגמה 1: תכנון $g(x)$ וכיווץ (תרגול 4 ש' 1)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex2')">דוגמה 2: קצב והשוואה לחצייה (תרגול 4 ש' 5)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex3')">דוגמה 3: בחירת פרמטר וטיילור (סגנון מבחן)</button>
+      </div>
+
+      <!-- EXAMPLE 1 -->
+      <div class="tab-pane active" id="ex1">
+        <div class="callout">
+          <div class="callout-title">📌 שאלת התרגול (תרגול 4, שאלה 1): תכנון איטרציה מתכנסת</div>
+          <div>
+            נתונה הפונקציה $f(x) = e^x + x^2 - 1$ בקטע $[-1, 1]$. לפונקציה קיים שורש $x^* = 0$ (שימו לב: שורש זה אינו היחיד בקטע; ישנו שורש נוסף סביב $-0.7146$).
+            תכננו פונקציית איטרציית נקודת שבת $g(x)$ למציאת השורש $x^* = 0$, ומצאו קטע סגור $[a,b]$ שבו מובטחת התכנסות.
+          </div>
+        </div>
+
+        <h3>ניסיון 1 (נכשל): בידוד $x$ מתוך $x^2$</h3>
+        <p>
+          העברת אגפים והוצאת שורש נותנות $g_1(x) = \sqrt{1 - e^x}$.
+          כבר בשלב 1 יש בעיית תחום הגדרה: עבור $x > 0$ מתקיים $1 - e^x < 0$ ולכן $g_1$ אינה מוגדרת כלל מימין לשורש!
+          בנוסף, הנגזרת היא:
+          $$ g_1'(x) = \frac{-e^x}{2\sqrt{1 - e^x}} \implies \lim_{x \to 0^-} |g_1'(x)| = \frac{1}{2\sqrt{0}} = \infty > 1 $$
+          לכן <strong>לא קיים אף קטע סביב $0$</strong> שבו $g_1$ מתכנסת.
+        </p>
+
+        <h3>ניסיון 2 (נכשל): הוספת $x$ לשני האגפים</h3>
+        <p>
+          מוסיפים $x$ לשני אגפי $f(x)=0$ ומקבלים $g_2(x) = e^x + x^2 + x - 1$.
+          בודקים שקילות: $g_2(0) = 1 + 0 + 0 - 1 = 0$ (תקין).
+          גוזרים ומציבים $x^* = 0$:
+          $$ g_2'(x) = e^x + 2x + 1 \implies g_2'(0) = e^0 + 0 + 1 = 2 > 1 $$
+          מאחר ש-$|g_2'(0)| = 2 > 1$, השורש דוחה והסדרה <strong>מתבדרת</strong> גם מניחוש קרוב מאוד! למשל, מ-$x_0 = 0.0001$ השגיאה בערך מוכפלת בכל צעד ($0.0001 \to 0.00020002 \to 0.00040009 \to \dots$), ומ-$x_0 = 0.1$ מתקבלת הסדרה המתפוצצת $0.1 \to 0.21517 \to 0.50154 \to 1.40436 \to 6.44948$.
+        </p>
+
+        <h3>ניסיון 3 (מצליח!): בידוד $x$ מתוך $e^x$ בעזרת $\ln$</h3>
+        <p>
+          מעבירים אגפים $e^x = 1 - x^2$ ומוציאים $\ln$:
+          $$ g_3(x) = \ln(1 - x^2) $$
+          <strong>שלב 1 (שקילות ותחום הגדרה):</strong> $g_3(0) = \ln(1) = 0$, והפונקציה רציפה וגזירה בכל $(-1, 1)$.<br />
+          <strong>שלב 2 + 3 (כיווץ + תנאי "לתוך"):</strong> נגזור ונדרוש $|g_3'(x)| < 1$:
+          $$ g_3'(x) = \frac{-2x}{1 - x^2}, \qquad \left|\frac{2x}{1 - x^2}\right| < 1 \iff |2x| < 1 - x^2 $$
+          פותרים עבור $x \ge 0$: $x^2 + 2x - 1 < 0 \implies 0 \le x < \sqrt{2} - 1 \approx 0.4142$, ובסימטריה לכל $x \in (1-\sqrt{2}, \sqrt{2}-1) \approx (-0.4142, 0.4142)$.
+          כעת נבחר קטע סגור בתוך התחום, למשל $[-0.4, 0.4]$ (ואפילו $[-0.4142, 0.4142]$), ונבדוק את <strong>תנאי 2 ("לתוך")</strong>:
+          מאחר ש-$g_3(x) = \ln(1-x^2)$ זוגית, עולה ב-$[-0.4, 0]$ ויורדת ב-$[0, 0.4]$, הערך המקסימלי שלה הוא $g_3(0) = 0$ והמינימלי בקצוות הוא $g_3(\pm 0.4) = \ln(0.84) \approx -0.1744$ (ובקצוות $\pm 0.4142$: $\ln(2\sqrt{2}-2) \approx -0.1882$).
+          לכן $g_3([-0.4, 0.4]) = [-0.1744, 0] \subseteq [-0.4, 0.4]$, וגם $|g_3'(x)| \le \frac{0.8}{0.84} \approx 0.9524 < 1$. כל 4 תנאי בנך מתקיימים!
+        </p>
+
+        <div class="formula-box success">
+          $$ g_3(x) = \ln(1 - x^2) \quad \text{מתכנסת לכל } x_0 \in [-0.4, 0.4] \text{ אל } x^* = 0, \quad \text{ובנוסף } g_3'(0)=0, \; g_3''(0)=-2 \implies R=2, \; A=1 $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות:</strong> נתחיל מ-$x_0 = 0.1$: מקבלים $x_1 = \ln(0.99) \approx -0.01005$, $x_2 = \ln(1 - 0.01005^2) \approx -0.000101$, $x_3 \approx -1.02 \times 10^{-8}$. בכל צעד השגיאה כמעט מתרבעת ($e_{n+1} \approx -e_n^2$), בדיוק כפי שחוזה $R=2, A=1$!
+        </p>
+      </div>
+
+      <!-- EXAMPLE 2 -->
+      <div class="tab-pane" id="ex2">
+        <div class="callout">
+          <div class="callout-title">📌 שאלת התרגול (תרגול 4, שאלה 5 + תרגול 3): סדר התכנסות והשוואה לשיטת החצייה</div>
+          <div>
+            נתונה המשוואה $\frac{\pi}{3}\sin(x) = x$ בקטע $\left[\frac{\pi}{6} - \frac{1}{1000},\; \frac{\pi}{6} + \frac{1}{1000}\right]$, ואיטרציית נקודת השבת:
+            $$ g(x) = \frac{\pi}{3}\sin(x) $$
+            נתון כי מתחילים קרוב מספיק לשורש $\alpha = \frac{\pi}{6}$ כך שהסדרה מתכנסת אליו.
+            א. מהם סדר ההתכנסות $R$ והקבוע האסימפטוטי $A$?
+            ב. האם שיטה זו עדיפה על פני שיטת החצייה? וכמה צעדים תדרוש כל שיטה כדי להגיע לדיוק $\delta = 10^{-6}$?
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: בדיקת שקילות ונגזרת בשורש</h3>
+        <p>
+          בודקים שאכן $\alpha = \frac{\pi}{6}$ היא נקודת שבת:
+          $$ g\!\left(\frac{\pi}{6}\right) = \frac{\pi}{3}\sin\!\left(\frac{\pi}{6}\right) = \frac{\pi}{3} \cdot \frac{1}{2} = \frac{\pi}{6} \;\; \checkmark $$
+          גוזרים את $g(x)$ ומציבים $\alpha = \frac{\pi}{6}$:
+          $$ g'(x) = \frac{\pi}{3}\cos(x) \implies g'\!\left(\frac{\pi}{6}\right) = \frac{\pi}{3}\cos\!\left(\frac{\pi}{6}\right) = \frac{\pi}{3} \cdot \frac{\sqrt{3}}{2} = \frac{\pi\sqrt{3}}{6} \approx 0.90689968 $$
+        </p>
+
+        <h3>שלב 4: קביעת $R, A$ והשוואה לשיטת החצייה</h3>
+        <p>
+          מכיוון ש-$0 < \left|g'\!\left(\frac{\pi}{6}\right)\right| \approx 0.9069 < 1$ (ובפרט הנגזרת הראשונה אינה מתאפסת בשורש), סדר ההתכנסות הוא <strong>ליניארי ($R = 1$)</strong> והקבוע האסימפטוטי הוא:
+          $$ A = \frac{\left|g'\!\left(\frac{\pi}{6}\right)\right|}{1!} = \frac{\pi\sqrt{3}}{6} \approx 0.9069 $$
+          לעומת זאת, אנו יודעים מתרגול 4 ששיטת החצייה מתכנסת ליניארית ($R = 1$) עם קבוע אסימפטוטי $A_{\text{bis}} = \frac{1}{2} = 0.5$.
+          כיוון ש-$0.9069 > 0.5$, איטרציית נקודת השבת הזו <strong>איטית יותר</strong> משיטת החצייה ולכן <strong>אינה עדיפה עליה</strong>.
+        </p>
+
+        <h3>שלב 5: השוואת מספר הצעדים לדיוק $\delta = 10^{-6}$ (קישור לתרגול 3)</h3>
+        <p>
+          • <strong>בשיטת החצייה</strong> על הקטע שרוחבו $b - a = \frac{2}{1000} = 2\cdot 10^{-3}$:
+          $$ n_{\text{bis}} \ge \log_2\!\left(\frac{b - a}{\delta}\right) = \log_2\!\left(\frac{2\cdot 10^{-3}}{10^{-6}}\right) = \log_2(2000) \approx 10.97 \implies n_{\text{bis}} = 11 \text{ צעדים} $$
+          • <strong>באיטרציית נקודת השבת</strong> מ-$|e_0| = 10^{-3}$: נדרוש $A^n |e_0| \le 10^{-6}$, כלומר $(0.9069)^n \le 10^{-3}$:
+          $$ n_{\text{fp}} \ge \frac{\ln(10^{-3})}{\ln(0.9069)} \approx \frac{-6.9078}{-0.09772} \approx 70.69 \implies n_{\text{fp}} = 71 \text{ צעדים!} $$
+          שיטת החצייה מהירה כאן פי 6.5!
+        </p>
+
+        <div class="formula-box success">
+          $$ R = 1 \text{ (ליניארית)}, \qquad A = \frac{\pi\sqrt{3}}{6} \approx 0.9069 > \frac{1}{2} \implies \textbf{אינה עדיפה על שיטת החצייה} $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות:</strong> נציב $x_0 = \frac{\pi}{6} + 0.001 \approx 0.5245988$. מקבלים $x_1 = \frac{\pi}{3}\sin(x_0) \approx 0.5245054$, כך ש-$e_1 \approx 0.0009066$ והיחס $e_1 / e_0 \approx 0.9066 \approx A$.
+        </p>
+      </div>
+
+      <!-- EXAMPLE 3 -->
+      <div class="tab-pane" id="ex3">
+        <div class="callout">
+          <div class="callout-title">📌 שאלה בסגנון מבחן: פרמטר הרפיה, התכנסות ריבועית וקירוב טיילור</div>
+          <div>
+            נתונה המשוואה $f(x) = x^2 - 3x + 2 = 0$, ומתמקדים בשורש $x^* = 2$.
+            מגדירים את משפחת פונקציות האיטרציה $g_c(x) = x - c(x^2 - 3x + 2)$ (עבור פרמטר ממשי $c$).<br />
+            א. לאילו ערכי $c$ האיטרציה מתכנסת מקומית ל-$x^* = 2$?<br />
+            ב. לאילו ערכי $c$ האיטרציה עדיפה אסימפטוטית על שיטת החצייה?<br />
+            ג. עבור איזה ערך $c^*$ מתקבלת התכנסות מסדר $R \ge 2$, ומהם $R$ ו-$A$ המדויקים עבורו?<br />
+            ד. עבור $c = \frac{1}{2}$ וניחוש $x_0 = 2.02$, העריכו את $x_1$ בעזרת קירוב טיילור מסדר ראשון סביב $x^*=2$, והשוו לערך המדויק.
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: שקילות ונגזרת בשורש</h3>
+        <p>
+          ב-$x^* = 2$: $f(2) = 4 - 6 + 2 = 0$, ולכן $g_c(2) = 2 - c \cdot 0 = 2$ לכל $c \in \mathbb{R}$.
+          גוזרים את $g_c(x)$ ומציבים $x^* = 2$:
+          $$ g_c'(x) = 1 - c(2x - 3) \implies g_c'(2) = 1 - c(4 - 3) = 1 - c $$
+        </p>
+
+        <h3>פתרון סעיפים א'–ג' (תנאי כיווץ, השוואה לחצייה וריבועיות)</h3>
+        <p>
+          <strong>סעיף א' (התכנסות מקומית):</strong> דורשים $|g_c'(2)| < 1$:
+          $$ |1 - c| < 1 \iff -1 < 1 - c < 1 \iff -2 < -c < 0 \iff 0 < c < 2 $$
+          <strong>סעיף ב' (עדיפות על שיטת החצייה):</strong> דורשים $|g_c'(2)| < \frac{1}{2}$:
+          $$ |1 - c| < \frac{1}{2} \iff -\frac{1}{2} < 1 - c < \frac{1}{2} \iff \frac{1}{2} < c < \frac{3}{2} $$
+          <strong>סעיף ג' (התכנסות ריבועית):</strong> מאפסים את הנגזרת הראשונה בשורש:
+          $$ g_c'(2) = 1 - c = 0 \implies c^* = 1 $$
+          עבור $c^* = 1$ מקבלים $g_1(x) = x - (x^2 - 3x + 2) = -x^2 + 4x - 2$. נגזור שוב:
+          $$ g_1''(x) = -2 \implies g_1''(2) = -2 \ne 0 $$
+          לכן סדר ההתכנסות הוא <strong>$R = 2$ (ריבועית)</strong> והקבוע האסימפטוטי הוא $A = \frac{|g_1''(2)|}{2!} = \frac{2}{2} = 1$.
+        </p>
+
+        <h3>פתרון סעיף ד': קירוב איטרציה עוקבת בעזרת טיילור</h3>
+        <p>
+          עבור $c = \frac{1}{2}$ מתקיים $g_{1/2}'(2) = 1 - \frac{1}{2} = \frac{1}{2}$, והשגיאה ההתחלתית היא $e_0 = x_0 - 2 = 0.02$.
+          לפי קירוב טיילור מסדר ראשון ($e_1 \approx g_{1/2}'(2) \cdot e_0$):
+          $$ x_1 \approx x^* + g_{1/2}'(2)(x_0 - x^*) = 2 + \frac{1}{2}(0.02) = 2.01 $$
+          <strong>השוואה לערך המדויק (בדיקת שפיות):</strong>
+          $$ g_{1/2}(2.02) = 2.02 - 0.5\big(2.02^2 - 3(2.02) + 2\big) = 2.02 - 0.5(0.0204) = 2.0098 $$
+          הקירוב $2.01$ מדויק עד כדי $0.0002$ (ושימו לב ש-$g_{1/2}''(2) = -1$, כך שתיקון הסדר השני $\frac{-1}{2}(0.02)^2 = -0.0002$ נותן בדיוק $2.0098$!).
+        </p>
+
+        <div class="formula-box success">
+          $$ \text{א': } 0 < c < 2 \quad|\quad \text{ב': } \tfrac{1}{2} < c < \tfrac{3}{2} \quad|\quad \text{ג': } c^*=1,\; R=2,\; A=1 \quad|\quad \text{ד': } x_1 \approx 2.01 $$
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: INTERACTIVE SOLVER LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="lab">
+      <span class="section-tag">חלק 5 • מעבדה אינטראקטיבית</span>
+      <h2>מעבדת ניתוח והרצה של איטרציית נקודת שבת</h2>
+      <p>
+        הקלידו כל פונקציית איטרציה $g(x)$ מהתרגולים או מהמבחן (תומך ב-<span class="mono">x, pi, e, sin, cos, tan, exp, ln, sqrt, abs, ^</span>), בחרו ניחוש התחלתי $x_0$ (ואופציונלית נקודת שבת $x^*$), והמעבדה תבדוק שקילות, תחשב את $g'(x^*)$, תסווג את $R$ ו-$A$, תשווה לשיטת החצייה ותציג טבלת איטרציות מלאה!
+      </p>
+
+      <div class="lab-controls">
+        <div class="field">
+          <label for="labFunc">פונקציית האיטרציה $g(x)$</label>
+          <input type="text" id="labFunc" value="ln(1 - x^2)" placeholder="למשל: ln(1 - x^2) או (pi/3)*sin(x)" />
+        </div>
+        <div class="field">
+          <label for="labX0">ניחוש התחלתי $x_0$</label>
+          <input type="text" id="labX0" value="0.3" placeholder="0.3" />
+        </div>
+        <div class="field">
+          <label for="labXStar">נקודת שבת $x^*$ (ריק = אוטומטי)</label>
+          <input type="text" id="labXStar" value="0" placeholder="למשל: 0 או pi/6" />
+        </div>
+        <button class="btn" id="solveBtn">נתח והרץ איטרציות</button>
+      </div>
+
+      <div class="presets">
+        <span class="presets-label">תרגילים מוכנים לבדיקה:</span>
+        <button class="btn-outline" onclick="loadPreset('ln(1 - x^2)', '0.3', '0')">תרגול 4 ש' 1 (ריבועית)</button>
+        <button class="btn-outline" onclick="loadPreset('exp(x) + x^2 + x - 1', '0.1', '0')">תרגול 4 ש' 1 (מתבדרת)</button>
+        <button class="btn-outline" onclick="loadPreset('(pi/3)*sin(x)', '0.5246', 'pi/6')">תרגול 4 ש' 5 (איטית מחצייה)</button>
+        <button class="btn-outline" onclick="loadPreset('x - 0.5*(x^2 - 3*x + 2)', '2.2', '2')">דוגמה 3 (הרפיה c=0.5)</button>
+        <button class="btn-outline" onclick="loadPreset('cos(x)', '0.5', '')">cos(x) (ספירלה מתכנסת)</button>
+        <button class="btn-outline" onclick="loadPreset('x*(x^2 + 12)/(3*x^2 + 4)', '2.5', '2')">אתגר Q4 (מעוקבת R=3)</button>
+      </div>
+
+      <div class="lab-output" id="labOutput">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: PRACTICE QUIZ (4 GRADED QUESTIONS)                -->
+    <!-- ============================================================ -->
+    <section class="card" id="practice">
+      <span class="section-tag">חלק 6 • תרגול עצמי</span>
+      <h2>4 שאלות מדורגות בסגנון מבחן — בדקו את עצמכם!</h2>
+      <p>נסו לפתור קודם על דף בעזרת המתכון מחלק 3, בחרו תשובה, ופתחו את הפתרון המלא להשוואה.</p>
+
+      <!-- Exercise 1: Basic -->
+      <div class="exercise-card" data-ex="q1">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 1: מציאת תחום פרמטר להתכנסות מקומית</span>
+          <span class="badge badge-green">רמה: בסיסית</span>
+        </div>
+        <p>
+          נתונה המשוואה $x^3 - x - 6 = 0$, שלה שורש $x^* = 2$. מגדירים את איטרציית נקודת השבת:
+          $$ g(x) = x - \lambda(x^3 - x - 6) $$
+          עבור אילו ערכי הפרמטר הממשי $\lambda$ האיטרציה מתכנסת מקומית אל השורש $x^* = 2$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$-\dfrac{1}{11} < \lambda < \dfrac{1}{11}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q1')">$0 < \lambda < \dfrac{2}{11}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$0 < \lambda < \dfrac{1}{11}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$-\dfrac{2}{11} < \lambda < 0$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q1"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>
+              <strong>שלב 1 (שקילות):</strong> $f(2) = 2^3 - 2 - 6 = 0 \implies g(2) = 2$ לכל $\lambda$.<br />
+              <strong>שלב 2 (גזירה והצבה בשורש):</strong>
+              $$ f'(x) = 3x^2 - 1 \implies f'(2) = 3(4) - 1 = 11 $$
+              $$ g'(x) = 1 - \lambda f'(x) \implies g'(2) = 1 - 11\lambda $$
+              <strong>שלב 3 (תנאי התכנסות מקומי $|g'(2)| < 1$):</strong>
+              $$ -1 < 1 - 11\lambda < 1 \iff -2 < -11\lambda < 0 \iff 0 < \lambda < \frac{2}{11} $$
+              <strong>למה המסיחים שגויים?</strong> התחום $0 < \lambda < \frac{1}{11}$ שוכח שגם שיפוע שלילי ($-1 < g'(2) < 0$) מתכנס (בספירלה)! התחום $-\frac{1}{11} < \lambda < \frac{1}{11}$ שוכח את ה-$1$ בנגזרת $1 - 11\lambda$.<br />
+              <strong>בונוס:</strong> עבור $\lambda^* = \frac{1}{11}$ מתקבל $g'(2) = 0$ — התכנסות ריבועית!
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 2: Medium / Trap -->
+      <div class="exercise-card" data-ex="q2">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 2: שתי פונקציות איטרציה והשוואה לחצייה</span>
+          <span class="badge badge-amber">רמה: בינונית (זהירות ממלכודת!)</span>
+        </div>
+        <p>
+          נתונה המשוואה $\ln(x) + 3x - 3 = 0$, שלה שורש יחיד $x^* = 1$. מוצעות שתי פונקציות איטרציה:
+          $$ g_A(x) = 1 - \frac{1}{3}\ln(x), \qquad g_B(x) = e^{3 - 3x} $$
+          איזו מהטענות הבאות נכונה בסביבת השורש $x^* = 1$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">שתיהן מתכנסות כי $g_A'(1) < 1$ וגם $g_B'(1) < 1$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q2')">רק $g_A$ מתכנסת; התכנסותה ליניארית מתנודדת ומהירה מחצייה ($A = \tfrac{1}{3}$)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">רק $g_A$ מתכנסת, אך היא איטית משיטת החצייה כי $g_A'(1) < 0$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">אף אחת אינה מתכנסת כי לשתיהן נגזרת שלילית בשורש</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q2"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט והסבר למלכודת</summary>
+          <div class="solution-body">
+            <p>
+              <strong>שלב 1 (שקילות):</strong> ב-$x^*=1$: $g_A(1) = 1 - 0 = 1$, וגם $g_B(1) = e^{3-3} = e^0 = 1$. שתיהן שקולות למשוואה המקורית.<br />
+              <strong>שלב 2 (גזירה בשורש + מלכודת הערך המוחלט!):</strong>
+              $$ g_A'(x) = -\frac{1}{3x} \implies g_A'(1) = -\frac{1}{3} \implies |g_A'(1)| = \frac{1}{3} < 1 $$
+              $$ g_B'(x) = -3e^{3-3x} \implies g_B'(1) = -3 \implies |g_B'(1)| = 3 > 1 $$
+              <strong>המלכודת:</strong> סטודנטים רבים בודקים $g'(1) < 1$ ללא ערך מוחלט, רואים $-3 < 1$ וחושבים בטעות ש-$g_B$ מתכנסת — בפועל $|g_B'(1)| = 3 > 1$, ולכן $g_B$ <strong>מתבדרת</strong> (בספירלה מתרחבת)!<br />
+              לגבי $g_A$: כיוון ש-$g_A'(1) = -\frac{1}{3} \in (-1, 0)$, היא מתכנסת ליניארית באופן מתנודד (ספירלה) עם $A = \left|-\frac{1}{3}\right| = \frac{1}{3} < \frac{1}{2}$, ולכן <strong>מהירה יותר משיטת החצייה</strong>!
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 3: Exam Level -->
+      <div class="exercise-card" data-ex="q3">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 3: קירוב איטרציה עוקבת בעזרת טיילור והשוואה לחצייה</span>
+          <span class="badge badge-blue">רמה: מבחן</span>
+        </div>
+        <p>
+          נתונה פונקציית איטרציית נקודת שבת $g \in C^2(\mathbb{R})$ בעלת נקודת שבת $x^* = 3$, שעבורה ידוע $g'(3) = -\frac{3}{5}$.
+          מתחילים מניחוש קרוב מאוד לשורש, $x_0 = 3.05$.
+          לפי קירוב טיילור מסדר ראשון סביב השורש, מהו הקירוב לאיטרציה הבאה $x_1$, והאם השיטה עדיפה על שיטת החצייה?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$x_1 \approx 3.03$, והשיטה מהירה יותר משיטת החצייה</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q3')">$x_1 \approx 2.97$, והשיטה איטית יותר משיטת החצייה ($A = 0.6 > 0.5$)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$x_1 \approx 2.97$, והשיטה מהירה יותר משיטת החצייה כי $-0.6 < 0.5$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$x_1 \approx 3.03$, והשיטה איטית יותר משיטת החצייה</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q3"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>
+              <strong>שלב 1 (קירוב טיילור ל-$x_1$):</strong> השגיאה ההתחלתית היא $e_0 = x_0 - x^* = 3.05 - 3 = +0.05$.
+              לפי פיתוח טיילור מסדר ראשון סביב $x^* = 3$:
+              $$ e_1 = x_1 - x^* \approx g'(3) \cdot e_0 = \left(-\frac{3}{5}\right)(0.05) = -0.6 \cdot 0.05 = -0.03 $$
+              ולכן האיטרציה הבאה "קופצת" לצד השני של השורש:
+              $$ x_1 \approx 3 + (-0.03) = 2.97 $$
+              <strong>שלב 2 (השוואה לשיטת החצייה):</strong> מכיוון ש-$g'(3) = -0.6 \ne 0$, סדר ההתכנסות הוא ליניארי ($R = 1$) והקבוע האסימפטוטי הוא <strong>בערך מוחלט</strong>:
+              $$ A = |g'(3)| = |-0.6| = 0.6 > 0.5 = A_{\text{bis}} $$
+              לכן השיטה <strong>איטית יותר</strong> משיטת החצייה (לא ליפול במסיח השלישי שמשווה $-0.6 < 0.5$ ללא ערך מוחלט!).
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 4: Exam Challenge -->
+      <div class="exercise-card" data-ex="q4" id="ex-q4">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 4: סדר התכנסות גבוה וקבוע אסימפטוטי (אתגר!)</span>
+          <span class="badge badge-violet">רמה: אתגר מבחן</span>
+        </div>
+        <p>
+          למציאת השורש החיובי $x^* = 2$ של $x^2 - 4 = 0$, משווים בין איטרציית ניוטון $g(x) = \frac{1}{2}\!\left(x + \frac{4}{x}\right)$ לבין איטרציית האלי (Halley):
+          $$ h(x) = \frac{x(x^2 + 12)}{3x^2 + 4} $$
+          מהם סדר ההתכנסות $R$ והקבוע האסימפטוטי $A$ של $h(x)$ בסביבת $x^* = 2$?
+          <span class="muted-note">(רמז: היעזרו ב<a href="#golden-rule" style="color: var(--primary); font-weight: 700;">כלל הזהב</a> בחלק 3!)</span>
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$R = 2,\;\; A = \dfrac{1}{4}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$R = 3,\;\; A = \dfrac{3}{8}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q4')">$R = 3,\;\; A = \dfrac{1}{16}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">$R = 2,\;\; A = \dfrac{1}{16}$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q4"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט (כולל פתרון בזק עם כלל הזהב!)</summary>
+          <div class="solution-body">
+            <div class="callout tip" style="margin-top:0;">
+              <div class="callout-title">⚡ פתרון בזק ב-15 שניות (בלי לגזור 3 פעמים!)</div>
+              <div>
+                נחסר $x^* = 2$ ישירות מ-$h(x)$:
+                $$ h(x) - 2 = \frac{x^3 + 12x - 2(3x^2 + 4)}{3x^2 + 4} = \frac{x^3 - 6x^2 + 12x - 8}{3x^2 + 4} = \frac{(x - 2)^3}{3x^2 + 4} $$
+                כלומר לכל איטרציה מתקיים <strong>במדויק</strong> $e_{n+1} = \dfrac{e_n^3}{3x_n^2 + 4}$!
+                משאיפים $x_n \to 2$ ומקבלים מיד:
+                $$ \lim_{n \to \infty} \frac{|e_{n+1}|}{|e_n|^3} = \frac{1}{3(2)^2 + 4} = \frac{1}{16} \implies R = 3, \quad A = \frac{1}{16} $$
+              </div>
+            </div>
+            <p>
+              <strong>אימות מלא באמצעות <a href="#golden-rule" style="color:var(--primary); font-weight:700;">כלל הזהב</a> (נגזרות):</strong>
+              מהזהות $h(x) = 2 + (x-2)^3 \cdot \frac{1}{3x^2+4}$ רואים מיד שפיתוח טיילור סביב $x=2$ מתחיל בחזקה השלישית עם המקדם $\frac{1}{16}$.
+              מכאן $h'(2) = 0$, $h''(2) = 0$, ו-$\frac{h'''(2)}{3!} = \frac{1}{16} \implies h'''(2) = \frac{6}{16} = \frac{3}{8}$.
+              לכן $R = 3$ ו-$A = \frac{|h'''(2)|}{3!} = \frac{3/8}{6} = \frac{1}{16}$ (שימו לב שהמסיח $A = \frac{3}{8}$ נובע משכחת החלוקה ב-$3! = 6$, והמסיח $R=2, A=\frac{1}{4}$ הוא של ניוטון $g(x)$!).<br />
+              <strong>בדיקת שפיות:</strong> נציב $x_0 = 2.1$ ($e_0 = 0.1$): מקבלים $h(2.1) = \frac{2.1 \cdot 16.41}{17.23} \approx 2.00005804$, כך ש-$e_1 \approx 5.80 \times 10^{-5} \approx \frac{1}{16}(0.1)^3 = 6.25 \times 10^{-5}$!
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: PITFALLS & EXAM CHECKLIST                         -->
+    <!-- ============================================================ -->
+    <section class="card" id="pitfalls">
+      <span class="section-tag">חלק 7 • לפני שנכנסים למבחן</span>
+      <h2>5 הטעויות הנפוצות ביותר וצ'ק-ליסט של 30 שניות</h2>
+
+      <div class="checklist">
+        <div class="check-card">
+          <h4>🚫 1. לשכוח ערך מוחלט ב-$|g'(x^*)|$</h4>
+          <p>
+            אם $g'(x^*) = -2$, זה <strong>לא</strong> קטן מ-$1$ בערך מוחלט — הסדרה מתבדרת! ובדומה, אם $g'(x^*) = -0.7$, הקבוע הוא $A = 0.7 > 0.5$, ולכן השיטה <strong>איטית יותר</strong> משיטת החצייה.
+          </p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 2. לדלג על בדיקת שקילות ותחום הגדרה</h4>
+          <p>
+            לפני שגוזרים, תמיד הציבו $x^*$ ב-$g(x)$ כדי לוודא $g(x^*) = x^*$, ובדקו ש-$g$ מוגדרת משני צידי $x^*$ (למשל $\sqrt{1 - e^x}$ לא מוגדרת עבור $x > 0$!).
+          </p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 3. לשכוח את תנאי "לתוך" ($g([a,b]) \subseteq [a,b]$)</h4>
+          <p>
+            במשפט בנך להתכנסות גלובלית בקטע $[a,b]$, כיווץ $|g'(x)| \le L < 1$ לבדו אינו מספיק! אם $g(x)$ יוצאת מחוץ לקטע $[a,b]$, האיטרציה עלולה לברוח לשורש אחר או להתבדר.
+          </p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 4. לשכוח לחלק ב-$R!$ בנוסחת $A$</h4>
+          <p>
+            עבור $R = 1$ מתקיים $1! = 1$ ולכן קל לשכוח, אבל בהתכנסות ריבועית ($R=2$) חובה לחלק ב-$2! = 2$ ($A = \frac{|g''(x^*)|}{2}$), ובמעוקבת ($R=3$) חובה לחלק ב-$3! = 6$!
+          </p>
+        </div>
+        <div class="check-card">
+          <h4>✅ 5. הרגל מנצח — בדיקת שפיות ב-30 שניות</h4>
+          <p>
+            הציבו ערך קרוב $x_0 = x^* + 0.01$ וחשבו $x_1 = g(x_0)$. בדקו: (א) האם $|x_1 - x^*| < 0.01$? (ב) האם כיוון הקפיצה תואם לסימן של $g'(x^*)$? (ג) האם $|x_1 - x^*| / (0.01)^R \approx A$?
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    נוצר כמדריך לימוד אינטראקטיבי לקורס מבוא לאנליזה נומרית (תרגולים 3–4) • ניתן להדפיס או לשמור כ-PDF ישירות מהדפדפן
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. Scroll progress & active nav highlight
+    // ============================================================
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+
+      const sections = document.querySelectorAll('section.card[id]');
+      const links = document.querySelectorAll('#navLinks a');
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 130) current = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // ============================================================
+    // 2. Tabs & Practice Quiz
+    // ============================================================
+    function openTab(evt, tabId) {
+      const card = evt.currentTarget.closest('section.card') || document;
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      card.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      evt.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function checkQuiz(btn, isCorrect, qid) {
+      const card = document.querySelector(`[data-ex="${qid}"]`);
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('fb-' + qid);
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.style.color = '#087f5b';
+        fb.textContent = '✅ מצוין! תשובה נכונה לגמרי.';
+      } else {
+        btn.classList.add('wrong');
+        fb.style.color = '#e03131';
+        fb.textContent = '❌ לא בדיוק — בדקו שוב או פתחו את הפתרון המפורט למטה.';
+      }
+    }
+
+    // ============================================================
+    // 3. KaTeX Helper
+    // ============================================================
+    function renderLatexInside(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ============================================================
+    // 4. Interactive Cobweb Visualization Canvas
+    //    g_m(x) = 1 + m*(x - 1) - 0.06*(x - 1)^2, fixed point x* = 1
+    // ============================================================
+    const canvas = document.getElementById('vizCanvas');
+    const ctx = canvas.getContext('2d');
+    const paramSlider = document.getElementById('paramSlider');
+
+    function cobwebG(x, m) {
+      const d = x - 1;
+      return 1 + m * d - 0.06 * d * d;
+    }
+
+    function drawViz(m) {
+      const mRounded = Math.round(m * 100) / 100;
+      document.getElementById('paramValLabel').textContent = (mRounded >= 0 ? '+' : '') + mRounded.toFixed(2);
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const padL = 48, padR = 20, padT = 20, padB = 36;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // World coordinate window [0, 2.0] x [0, 2.0]
+      const minW = 0.0, maxW = 2.0;
+      const toX = x => padL + ((x - minW) / (maxW - minW)) * plotW;
+      const toY = y => padT + (1 - (y - minW) / (maxW - minW)) * plotH;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle background grid
+      ctx.strokeStyle = '#e9eef8';
+      ctx.lineWidth = 1;
+      for (let v = 0; v <= 2.001; v += 0.25) {
+        const px = toX(v);
+        const py = toY(v);
+        ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, H - padB); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(W - padR, py); ctx.stroke();
+      }
+
+      // Axes frame
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, H - padB);
+      ctx.lineTo(W - padR, H - padB);
+      ctx.stroke();
+
+      // Axis ticks & labels
+      ctx.fillStyle = '#52607a';
+      ctx.font = '12px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      for (let v = 0; v <= 2.001; v += 0.5) {
+        ctx.fillText(v.toFixed(1), toX(v), H - padB + 18);
+      }
+      ctx.textAlign = 'right';
+      for (let v = 0; v <= 2.001; v += 0.5) {
+        ctx.fillText(v.toFixed(1), padL - 8, toY(v) + 4);
+      }
+
+      // Clip to plot area for curves & cobweb
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, plotW, plotH);
+      ctx.clip();
+
+      // Diagonal line y = x
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(toX(minW), toY(minW));
+      ctx.lineTo(toX(maxW), toY(maxW));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Curve y = g_m(x)
+      ctx.strokeStyle = '#2f54eb';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 240; i++) {
+        const x = minW + (i / 240) * (maxW - minW);
+        const y = cobwebG(x, mRounded);
+        const px = toX(x), py = toY(y);
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else { ctx.lineTo(px, py); }
+      }
+      ctx.stroke();
+
+      // Compute iterations from x0 = 1.50
+      const x0 = 1.50;
+      const xs = [x0];
+      let cur = x0;
+      for (let i = 0; i < 8; i++) {
+        cur = cobwebG(cur, mRounded);
+        xs.push(cur);
+        if (Math.abs(cur) > 50) break;
+      }
+
+      // Draw cobweb path
+      const absM = Math.abs(mRounded);
+      const isDiverging = absM > 1.0001;
+      const cobColor = isDiverging ? '#e03131' : (absM < 0.001 ? '#7048e8' : '#0ca678');
+
+      ctx.strokeStyle = cobColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(toX(xs[0]), toY(0));
+      for (let i = 0; i < xs.length - 1; i++) {
+        const xi = xs[i];
+        const xNext = xs[i + 1];
+        // Vertical segment to curve (xi, g(xi))
+        ctx.lineTo(toX(xi), toY(xNext));
+        // Horizontal segment to diagonal (g(xi), g(xi))
+        ctx.lineTo(toX(xNext), toY(xNext));
+        if (xNext < -0.5 || xNext > 2.5) break;
+      }
+      ctx.stroke();
+
+      // Draw initial point x0 marker on x-axis and on curve
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.arc(toX(x0), toY(0), 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw first 3 iterate points on curve
+      ctx.fillStyle = cobColor;
+      for (let i = 0; i < Math.min(4, xs.length - 1); i++) {
+        if (xs[i + 1] >= minW && xs[i + 1] <= maxW && xs[i] >= minW && xs[i] <= maxW) {
+          ctx.beginPath();
+          ctx.arc(toX(xs[i]), toY(xs[i + 1]), 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Fixed point marker (1, 1)
+      ctx.fillStyle = '#172033';
+      ctx.beginPath();
+      ctx.arc(toX(1), toY(1), 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Clean legend badges inside top-left of plot
+      ctx.font = 'bold 12px Heebo, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#2f54eb';
+      ctx.fillText('y = g(x)', padL + 10, padT + 18);
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('y = x', padL + 10, padT + 35);
+      ctx.fillStyle = '#172033';
+      ctx.fillText('x* = 1', toX(1) + 9, toY(1) - 8);
+      ctx.fillStyle = '#d97706';
+      ctx.fillText('x₀ = 1.5', toX(x0) - 24, H - padB - 8);
+
+      // Update live metrics
+      const statusEl = document.getElementById('metricStatus');
+      const regimeEl = document.getElementById('metricRegime');
+      const x8El = document.getElementById('metricX8');
+      const err8El = document.getElementById('metricErr8');
+      const bisEl = document.getElementById('metricBisCompare');
+      const bisNoteEl = document.getElementById('metricBisNote');
+
+      if (absM < 0.001) {
+        statusEl.textContent = 'R = 2 (ריבועית!)';
+        statusEl.style.color = '#7048e8';
+        regimeEl.textContent = "g'(1) = 0, g''(1) = -0.12 ⇒ קבוע A = 0.06, התכנסות מהירה ביותר!";
+      } else if (absM < 0.999) {
+        statusEl.textContent = 'R = 1 (מתכנסת)';
+        statusEl.style.color = '#087f5b';
+        regimeEl.textContent = (mRounded > 0
+          ? `מדרגות מונוטוניות (0 < g'(1) < 1), קבוע A = ${absM.toFixed(2)}`
+          : `ספירלה מתנודדת (-1 < g'(1) < 0), קבוע A = ${absM.toFixed(2)}`);
+      } else if (Math.abs(absM - 1) <= 0.001) {
+        statusEl.textContent = 'מקרה גבולי';
+        statusEl.style.color = '#d97706';
+        regimeEl.textContent = "|g'(1)| = 1 — תנאי הנגזרת הראשונה אינו מכריע!";
+      } else {
+        statusEl.textContent = 'מתבדרת!';
+        statusEl.style.color = '#e03131';
+        regimeEl.textContent = (mRounded > 0
+          ? `בריחה מונוטונית (g'(1) > 1) — נקודת שבת דוחה`
+          : `ספירלה מתרחבת (g'(1) < -1) — נקודת שבת דוחה`);
+      }
+
+      const x8 = xs[xs.length - 1];
+      const err8 = Math.abs(x8 - 1);
+      if (!Number.isFinite(x8) || Math.abs(x8) > 1e4) {
+        x8El.textContent = 'ברחה ל-∞';
+        err8El.textContent = '> 10⁴';
+        err8El.style.color = '#e03131';
+      } else {
+        x8El.textContent = x8.toFixed(5);
+        err8El.textContent = err8 < 1e-4 ? err8.toExponential(2) : err8.toFixed(5);
+        err8El.style.color = isDiverging ? '#e03131' : '#087f5b';
+      }
+
+      // Comparison with Bisection (width = 2*|e0| = 1.0, delta = 1e-4 => 14 steps)
+      if (isDiverging || Math.abs(absM - 1) <= 0.001) {
+        bisEl.textContent = 'חצייה מנצחת';
+        bisEl.style.color = '#e03131';
+        bisNoteEl.textContent = 'חצייה תמיד מתכנסת (A = 0.5) ודורשת 14 צעדים לדיוק 10⁻⁴.';
+      } else if (absM < 0.001) {
+        bisEl.textContent = 'עדיפה בהרבה!';
+        bisEl.style.color = '#7048e8';
+        bisNoteEl.textContent = 'מגיעה לדיוק 10⁻⁴ תוך 2 צעדים בלבד (מול 14 צעדים בחצייה!).';
+      } else if (absM < 0.5) {
+        const steps = Math.ceil(Math.log(1e-4 / 0.5) / Math.log(absM));
+        bisEl.textContent = 'מהירה מחצייה';
+        bisEl.style.color = '#087f5b';
+        bisNoteEl.textContent = `A = ${absM.toFixed(2)} < 0.5 • כ-${steps} צעדים לדיוק 10⁻⁴ (מול 14 בחצייה).`;
+      } else if (Math.abs(absM - 0.5) < 0.001) {
+        bisEl.textContent = 'זהה לחצייה';
+        bisEl.style.color = '#2f54eb';
+        bisNoteEl.textContent = 'A = 0.50 — אותו קצב אסימפטוטי כמו שיטת החצייה.';
+      } else {
+        const steps = Math.ceil(Math.log(1e-4 / 0.5) / Math.log(absM));
+        bisEl.textContent = 'איטית מחצייה';
+        bisEl.style.color = '#d97706';
+        bisNoteEl.textContent = `A = ${absM.toFixed(2)} > 0.5 • כ-${steps} צעדים לדיוק 10⁻⁴ (מול 14 בחצייה).`;
+      }
+    }
+
+    function setVizParam(val) {
+      paramSlider.value = val;
+      drawViz(parseFloat(val));
+    }
+
+    paramSlider.addEventListener('input', e => drawViz(parseFloat(e.target.value)));
+
+    // ============================================================
+    // 5. Safe Mathematical Expression Parser (No eval / Function)
+    // ============================================================
+    const ALLOWED_FUNCS = {
+      sin: Math.sin,
+      cos: Math.cos,
+      tan: Math.tan,
+      asin: Math.asin,
+      acos: Math.acos,
+      atan: Math.atan,
+      sinh: Math.sinh,
+      cosh: Math.cosh,
+      tanh: Math.tanh,
+      exp: Math.exp,
+      ln: Math.log,
+      log: Math.log,
+      sqrt: Math.sqrt,
+      abs: Math.abs,
+      cbrt: Math.cbrt
+    };
+
+    function tokenizeMath(expr) {
+      const cleaned = expr.replace(/−/g, '-').replace(/π/g, 'pi').trim();
+      const raw = [];
+      let i = 0;
+      while (i < cleaned.length) {
+        const ch = cleaned[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        if (/[0-9.]/.test(ch)) {
+          let numStr = '';
+          let dotCount = 0;
+          while (i < cleaned.length && /[0-9.]/.test(cleaned[i])) {
+            if (cleaned[i] === '.') dotCount++;
+            numStr += cleaned[i++];
+          }
+          if (dotCount > 1 || numStr === '.') throw new Error(`מספר לא תקין: "${numStr}"`);
+          if (i < cleaned.length && (cleaned[i] === 'e' || cleaned[i] === 'E') &&
+              (i + 1 < cleaned.length && /[0-9+-]/.test(cleaned[i + 1]))) {
+            numStr += cleaned[i++];
+            if (cleaned[i] === '+' || cleaned[i] === '-') numStr += cleaned[i++];
+            while (i < cleaned.length && /[0-9]/.test(cleaned[i])) numStr += cleaned[i++];
+          }
+          const val = parseFloat(numStr);
+          if (!Number.isFinite(val)) throw new Error(`מספר לא תקין: "${numStr}"`);
+          raw.push({ type: 'num', value: val });
+          continue;
+        }
+        if (/[a-zA-Z_]/.test(ch)) {
+          let id = '';
+          while (i < cleaned.length && /[a-zA-Z_]/.test(cleaned[i])) id += cleaned[i++];
+          const low = id.toLowerCase();
+          if (low === 'x') raw.push({ type: 'var', value: 'x' });
+          else if (low === 'pi') raw.push({ type: 'num', value: Math.PI });
+          else if (low === 'e') raw.push({ type: 'num', value: Math.E });
+          else if (Object.prototype.hasOwnProperty.call(ALLOWED_FUNCS, low)) raw.push({ type: 'func', value: low });
+          else throw new Error(`מזהה לא מוכר: "${id}". ניתן להשתמש ב-x, pi, e ובפונקציות sin, cos, tan, exp, ln, sqrt, abs.`);
+          continue;
+        }
+        if ('+-*/^()'.includes(ch)) {
+          raw.push({ type: ch === '(' ? 'lparen' : ch === ')' ? 'rparen' : 'op', value: ch });
+          i++;
+          continue;
+        }
+        throw new Error(`תו לא חוקי בביטוי: "${ch}"`);
+      }
+
+      // Insert implicit multiplication where mathematically standard
+      const tokens = [];
+      for (let k = 0; k < raw.length; k++) {
+        const prev = raw[k - 1];
+        const curr = raw[k];
+        if (prev) {
+          const prevEndsVal = (prev.type === 'num' || prev.type === 'var' || prev.type === 'rparen');
+          const currStartsVal = (curr.type === 'num' || curr.type === 'var' || curr.type === 'func' || curr.type === 'lparen');
+          if (prevEndsVal && currStartsVal) {
+            tokens.push({ type: 'op', value: '*' });
+          }
+        }
+        tokens.push(curr);
+      }
+      return tokens;
+    }
+
+    function compileMathExpr(expr) {
+      const tokens = tokenizeMath(expr);
+      if (tokens.length === 0) throw new Error('הביטוי ריק.');
+      let pos = 0;
+
+      function peek() { return tokens[pos] || null; }
+      function consume() { return tokens[pos++]; }
+
+      function parseExpr() {
+        let node = parseTerm();
+        while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+          const op = consume().value;
+          const right = parseTerm();
+          const left = node;
+          node = op === '+' ? (x => left(x) + right(x)) : (x => left(x) - right(x));
+        }
+        return node;
+      }
+
+      function parseTerm() {
+        let node = parseUnary();
+        while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+          const op = consume().value;
+          const right = parseUnary();
+          const left = node;
+          node = op === '*' ? (x => left(x) * right(x)) : (x => left(x) / right(x));
+        }
+        return node;
+      }
+
+      function parseUnary() {
+        if (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+          const op = consume().value;
+          const inner = parseUnary();
+          return op === '-' ? (x => -inner(x)) : inner;
+        }
+        return parsePower();
+      }
+
+      function parsePower() {
+        const base = parsePrimary();
+        if (peek() && peek().type === 'op' && peek().value === '^') {
+          consume();
+          const expFn = parseUnary(); // right-associative & allows x^-2
+          return x => Math.pow(base(x), expFn(x));
+        }
+        return base;
+      }
+
+      function parsePrimary() {
+        const tok = peek();
+        if (!tok) throw new Error('סיום לא צפוי של הביטוי — בדקו אופרטורים או סוגריים.');
+        if (tok.type === 'num') {
+          consume();
+          const v = tok.value;
+          return () => v;
+        }
+        if (tok.type === 'var') {
+          consume();
+          return x => x;
+        }
+        if (tok.type === 'func') {
+          consume();
+          const fn = ALLOWED_FUNCS[tok.value];
+          if (!peek() || peek().type !== 'lparen') {
+            throw new Error(`לאחר הפונקציה "${tok.value}" יש להוסיף סוגריים, למשל ${tok.value}(x).`);
+          }
+          consume(); // '('
+          const arg = parseExpr();
+          if (!peek() || peek().type !== 'rparen') {
+            throw new Error(`חסר סוגר סוגר ")" עבור הפונקציה "${tok.value}".`);
+          }
+          consume(); // ')'
+          return x => fn(arg(x));
+        }
+        if (tok.type === 'lparen') {
+          consume();
+          const inner = parseExpr();
+          if (!peek() || peek().type !== 'rparen') {
+            throw new Error('חסר סוגר סוגר ")".');
+          }
+          consume();
+          return inner;
+        }
+        throw new Error(`אסימון לא צפוי: "${tok.value}"`);
+      }
+
+      const fn = parseExpr();
+      if (pos < tokens.length) {
+        throw new Error(`שאריות לא מזוהות בביטוי החל מ-"${tokens[pos].value}".`);
+      }
+      return fn;
+    }
+
+    // ============================================================
+    // 6. Interactive Fixed-Point Solver Lab
+    // ============================================================
+    function fmtNum(v, digits = 6) {
+      if (!Number.isFinite(v)) return 'לא מוגדר';
+      if (Math.abs(v) === 0) return '0';
+      if (Math.abs(v) < 1e-4 || Math.abs(v) >= 1e6) return v.toExponential(3);
+      return Number(v.toFixed(digits)).toString();
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function computeDerivatives(g, xStar) {
+      const h1 = 1e-4;
+      const gp1 = g(xStar + h1), gm1 = g(xStar - h1);
+      const gp2 = g(xStar + 2 * h1), gm2 = g(xStar - 2 * h1);
+      const g0 = g(xStar);
+
+      if (!Number.isFinite(gp1) || !Number.isFinite(gm1)) {
+        // Check one-sided derivative / domain boundary (e.g. sqrt(1 - exp(x)) at 0)
+        const side = Number.isFinite(gm1) ? -1 : (Number.isFinite(gp1) ? 1 : 0);
+        if (side !== 0 && Number.isFinite(g0)) {
+          const dSmall = (g(xStar + side * 1e-7) - g0) / (side * 1e-7);
+          return { domainBoundary: true, d1: dSmall, d2: NaN, d3: NaN };
+        }
+        return { domainBoundary: true, d1: NaN, d2: NaN, d3: NaN };
+      }
+
+      const d1 = (Number.isFinite(gp2) && Number.isFinite(gm2))
+        ? (-gp2 + 8 * gp1 - 8 * gm1 + gm2) / (12 * h1)
+        : (gp1 - gm1) / (2 * h1);
+
+      const h2 = 1e-3;
+      const f2p1 = g(xStar + h2), f2m1 = g(xStar - h2);
+      const f2p2 = g(xStar + 2 * h2), f2m2 = g(xStar - 2 * h2);
+      const d2 = (Number.isFinite(f2p2) && Number.isFinite(f2m2) && Number.isFinite(f2p1) && Number.isFinite(f2m1))
+        ? (-f2p2 + 16 * f2p1 - 30 * g0 + 16 * f2m1 - f2m2) / (12 * h2 * h2)
+        : (f2p1 - 2 * g0 + f2m1) / (h2 * h2);
+
+      const h3 = 5e-3;
+      const f3p1 = g(xStar + h3), f3m1 = g(xStar - h3);
+      const f3p2 = g(xStar + 2 * h3), f3m2 = g(xStar - 2 * h3);
+      const d3 = (Number.isFinite(f3p2) && Number.isFinite(f3m2) && Number.isFinite(f3p1) && Number.isFinite(f3m1))
+        ? (f3p2 - 2 * f3p1 + 2 * f3m1 - f3m2) / (2 * h3 * h3 * h3)
+        : NaN;
+
+      return { domainBoundary: false, d1, d2, d3 };
+    }
+
+    function runSolver() {
+      const out = document.getElementById('labOutput');
+      const exprStr = document.getElementById('labFunc').value.trim();
+      const x0Str = document.getElementById('labX0').value.trim();
+      const xStarStr = document.getElementById('labXStar').value.trim();
+
+      if (!exprStr) {
+        out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ חסר קלט</div><div>אנא הזינו ביטוי עבור פונקציית האיטרציה $g(x)$, למשל <span class="mono">ln(1 - x^2)</span>.</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+
+      let g, x0, xStar = null;
+      try {
+        g = compileMathExpr(exprStr);
+      } catch (err) {
+        out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ שגיאה בפירוש הפונקציה $g(x)$</div><div>${escapeHtml(err.message)}</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+
+      try {
+        const x0Fn = compileMathExpr(x0Str);
+        x0 = x0Fn(0);
+        if (!Number.isFinite(x0)) throw new Error('הערך אינו מספר סופי.');
+      } catch (err) {
+        out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ ניחוש התחלתי $x_0$ לא תקין</div><div>הזינו מספר או ביטוי קבוע תקין (למשל <span class="mono">0.3</span> או <span class="mono">pi/4</span>).</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+
+      let autoDetectedStar = false;
+      if (xStarStr !== '') {
+        try {
+          const xsFn = compileMathExpr(xStarStr);
+          xStar = xsFn(0);
+          if (!Number.isFinite(xStar)) throw new Error('לא מספר סופי');
+        } catch (err) {
+          out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ נקודת שבת $x^*$ לא תקינה</div><div>השאירו ריק לזיהוי אוטומטי, או הזינו ביטוי קבוע כמו <span class="mono">0</span>, <span class="mono">pi/6</span>, <span class="mono">sqrt(2)</span>.</div></div>`;
+          renderLatexInside(out);
+          return;
+        }
+      }
+
+      // Run up to 15 displayed iterations + up to 80 hidden iterations for auto-detecting x*
+      const rows = [];
+      let cur = x0;
+      let stoppedReason = '';
+      for (let n = 0; n < 15; n++) {
+        const next = g(cur);
+        if (!Number.isFinite(next)) {
+          rows.push({ n, xn: cur, gxn: NaN, diff: NaN });
+          stoppedReason = `האיטרציה יצאה מתחום ההגדרה של $g(x)$ בצעד $n=${n}$ (התקבל ערך לא מוגדר / אינסופי).`;
+          break;
+        }
+        const diff = Math.abs(next - cur);
+        rows.push({ n, xn: cur, gxn: next, diff });
+        cur = next;
+        if (Math.abs(cur) > 1e8) {
+          stoppedReason = `הסדרה מתבדרת במהירות (עברה $10^8$ כבר בצעד $n=${n + 1}$).`;
+          break;
+        }
+        if (diff < 1e-13) break;
+      }
+
+      // Auto-detect fixed point if omitted
+      if (xStar === null) {
+        let probe = cur;
+        for (let k = 0; k < 80; k++) {
+          const nxt = g(probe);
+          if (!Number.isFinite(nxt) || Math.abs(nxt) > 1e8) break;
+          if (Math.abs(nxt - probe) < 1e-12) {
+            xStar = nxt;
+            autoDetectedStar = true;
+            break;
+          }
+          probe = nxt;
+        }
+        if (xStar === null && rows.length > 0 && Number.isFinite(rows[rows.length - 1].gxn)) {
+          const last = rows[rows.length - 1];
+          if (last.diff < 1e-5) {
+            xStar = last.gxn;
+            autoDetectedStar = true;
+          }
+        }
+      }
+
+      // Analyze fixed point properties if xStar is available
+      let html = '';
+      let detectedR = 1;
+      let validFixedPoint = false;
+
+      if (xStar !== null) {
+        const gAtStar = g(xStar);
+        const residual = Number.isFinite(gAtStar) ? Math.abs(gAtStar - xStar) : Infinity;
+
+        if (!Number.isFinite(gAtStar)) {
+          html += `<div class="callout danger"><div class="callout-title">🚫 שגיאת תחום הגדרה ב-$x^* = ${fmtNum(xStar, 6)}$</div><div>הפונקציה $g(x)$ אינה מוגדרת בנקודה $x^*$!</div></div>`;
+        } else if (residual > 1e-4) {
+          html += `<div class="callout warn"><div class="callout-title">⚠️ אזהרת שקילות: $x^* = ${fmtNum(xStar, 6)}$ אינה נקודת שבת של $g$!</div><div>מתקיים $g(x^*) = ${fmtNum(gAtStar, 6)} \\ne ${fmtNum(xStar, 6)}$. בדקו שוב את ההעברה האלגברית של $f(x)=0$ לצורה $x=g(x)$!</div></div>`;
+        } else {
+          validFixedPoint = true;
+          const deriv = computeDerivatives(g, xStar);
+          const absD1 = Math.abs(deriv.d1);
+
+          let convBadge = '', behaviorBadge = '', bisBadge = '', summaryFormula = '';
+          let R = 1, A = absD1;
+
+          if (deriv.domainBoundary) {
+            convBadge = `<span class="badge badge-amber">בעיית תחום הגדרה ב-$x^*$</span>`;
+            behaviorBadge = `<span class="badge badge-violet">נגזרת חד-צדדית / אינסופית</span>`;
+            bisBadge = `<span class="badge badge-amber">חצייה עדיפה</span>`;
+            summaryFormula = `g \\text{ אינה מוגדרת משני צידי } x^* = ${fmtNum(xStar, 5)}, \\quad |g'(x^*)| \\approx ${Number.isFinite(absD1) ? fmtNum(absD1, 3) : '\\infty'}`;
+          } else if (absD1 > 1 + 1e-6) {
+            convBadge = `<span class="badge badge-amber" style="background:var(--rose-bg);color:var(--rose);">מתבדרת ($|g'(x^*)| > 1$)</span>`;
+            behaviorBadge = `<span class="badge badge-blue">${deriv.d1 > 0 ? 'בריחה מונוטונית' : 'ספירלה מתרחבת'}</span>`;
+            bisBadge = `<span class="badge badge-amber">שיטת החצייה עדיפה</span>`;
+            summaryFormula = `x^* = ${fmtNum(xStar, 6)}, \\quad g'(x^*) \\approx ${fmtNum(deriv.d1, 5)} \\implies |g'(x^*)| > 1 \\;\\;(\\text{מתבדרת!})`;
+          } else if (Math.abs(absD1 - 1) <= 1e-5) {
+            convBadge = `<span class="badge badge-amber">מקרה גבולי ($|g'(x^*)| = 1$)</span>`;
+            behaviorBadge = `<span class="badge badge-blue">דרוש ניתוח נגזרות גבוהות</span>`;
+            bisBadge = `<span class="badge badge-amber">חצייה בטוחה יותר</span>`;
+            summaryFormula = `x^* = ${fmtNum(xStar, 6)}, \\quad g'(x^*) \\approx ${fmtNum(deriv.d1, 5)} \\;\\;(\\text{מקרה גבולי})`;
+          } else if (absD1 < 1e-6) {
+            if (Math.abs(deriv.d2) > 1e-5) {
+              R = 2;
+              A = Math.abs(deriv.d2) / 2;
+              convBadge = `<span class="badge badge-violet">התכנסות ריבועית ($R = 2$)</span>`;
+              behaviorBadge = `<span class="badge badge-green">סופר-ליניארית מהירה!</span>`;
+              bisBadge = `<span class="badge badge-green">עדיפה בהרבה מחצייה</span>`;
+              summaryFormula = `x^* = ${fmtNum(xStar, 6)}, \\quad g'(x^*) = 0, \\quad g''(x^*) \\approx ${fmtNum(deriv.d2, 5)} \\implies R = 2, \\; A \\approx ${fmtNum(A, 5)}`;
+            } else if (Number.isFinite(deriv.d3) && Math.abs(deriv.d3) > 1e-5) {
+              R = 3;
+              A = Math.abs(deriv.d3) / 6;
+              convBadge = `<span class="badge badge-violet">התכנסות מעוקבת ($R = 3$!)</span>`;
+              behaviorBadge = `<span class="badge badge-green">סופר-ליניארית מהירה מאוד!</span>`;
+              bisBadge = `<span class="badge badge-green">עדיפה בהרבה מחצייה</span>`;
+              summaryFormula = `x^* = ${fmtNum(xStar, 6)}, \\quad g'(x^*)=g''(x^*)=0, \\quad g'''(x^*) \\approx ${fmtNum(deriv.d3, 5)} \\implies R = 3, \\; A \\approx ${fmtNum(A, 5)}`;
+            } else {
+              R = 2;
+              A = 0;
+              convBadge = `<span class="badge badge-violet">התכנסות מסדר גבוה ($R \\ge 2$)</span>`;
+              behaviorBadge = `<span class="badge badge-green">מהירה מאוד</span>`;
+              bisBadge = `<span class="badge badge-green">עדיפה בהרבה מחצייה</span>`;
+              summaryFormula = `x^* = ${fmtNum(xStar, 6)}, \\quad g'(x^*) = 0 \\implies R \\ge 2`;
+            }
+          } else {
+            R = 1;
+            A = absD1;
+            convBadge = `<span class="badge badge-green">התכנסות ליניארית ($R = 1$)</span>`;
+            behaviorBadge = `<span class="badge badge-blue">${deriv.d1 > 0 ? 'מונוטונית (מדרגות)' : 'מתנודדת (ספירלה)'}</span>`;
+            if (A < 0.5 - 1e-5) {
+              bisBadge = `<span class="badge badge-green">מהירה משיטת החצייה ($A < 0.5$)</span>`;
+            } else if (Math.abs(A - 0.5) <= 1e-5) {
+              bisBadge = `<span class="badge badge-blue">אותו קצב כמו חצייה ($A = 0.5$)</span>`;
+            } else {
+              bisBadge = `<span class="badge badge-amber">איטית משיטת החצייה ($A > 0.5$)</span>`;
+            }
+            summaryFormula = `x^* = ${fmtNum(xStar, 6)}, \\quad g'(x^*) \\approx ${fmtNum(deriv.d1, 5)} \\implies R = 1, \\; A \\approx ${fmtNum(A, 5)}`;
+          }
+
+          detectedR = R;
+          html += `
+            <div class="badge-row">
+              ${convBadge}
+              ${behaviorBadge}
+              ${bisBadge}
+              ${autoDetectedStar ? '<span class="badge badge-blue">נקודת שבת זוהתה אוטומטית</span>' : ''}
+            </div>
+            <div class="formula-box ${absD1 < 1 && !deriv.domainBoundary ? 'success' : ''}">
+              $$ ${summaryFormula} $$
+            </div>
+          `;
+
+          // Step comparison vs Bisection for linear convergence
+          const e0 = Math.abs(x0 - xStar);
+          if (R === 1 && !deriv.domainBoundary && A > 0 && A < 1 && e0 > 1e-6) {
+            const nFp = Math.ceil(Math.log(1e-6 / e0) / Math.log(A));
+            const nBis = Math.ceil(Math.log2((2 * e0) / 1e-6));
+            html += `<p class="muted-note" style="margin-bottom:14px;">
+              <strong>השוואת צעדים אסימפטוטית לדיוק $\\delta = 10^{-6}$</strong> (מ-$|e_0| = ${fmtNum(e0, 4)}$ מול שיטת החצייה בקטע סימטרי ברוחב $2|e_0|$):
+              איטרציית נקודת השבת דורשת כ-<strong>${nFp} צעדים</strong>, בעוד ששיטת החצייה דורשת כ-<strong>${nBis} צעדים</strong>.
+            </p>`;
+          }
+        }
+      } else {
+        html += `<div class="callout warn"><div class="callout-title">⚠️ לא זוהתה נקודת שבת אוטומטית</div><div>הסדרה לא התכנסה מתוך $x_0 = ${fmtNum(x0, 5)}$ (או שמתבדרת). הזינו ערך בשדה $x^*$ כדי לנתח את הנגזרת בנקודת השבת המבוקשת.</div></div>`;
+      }
+
+      if (stoppedReason) {
+        html += `<div class="callout danger"><div class="callout-title">🛑 עצירת סימולציה</div><div>${stoppedReason}</div></div>`;
+      }
+
+      // Build iteration table
+      const ratioHeader = validFixedPoint
+        ? (detectedR === 1 ? '$|e_{n+1}| / |e_n|$' : `$|e_{n+1}| / |e_n|^{${detectedR}}$`)
+        : 'סטטוס';
+
+      let rowsHtml = '';
+      for (const r of rows) {
+        const en = validFixedPoint ? (r.xn - xStar) : NaN;
+        const enNext = (validFixedPoint && Number.isFinite(r.gxn)) ? (r.gxn - xStar) : NaN;
+        let ratioCell = '—';
+        if (validFixedPoint && Number.isFinite(enNext) && Math.abs(en) > 1e-11) {
+          const denom = Math.pow(Math.abs(en), detectedR);
+          if (denom > 1e-15) {
+            ratioCell = fmtNum(Math.abs(enNext) / denom, 5);
+          }
+        } else if (!validFixedPoint) {
+          ratioCell = Number.isFinite(r.gxn) ? 'תקין' : 'שגיאת תחום';
+        }
+
+        rowsHtml += `
+          <tr>
+            <td class="mono">${r.n}</td>
+            <td class="mono">${fmtNum(r.xn, 7)}</td>
+            <td class="mono">${fmtNum(r.gxn, 7)}</td>
+            <td class="mono">${fmtNum(r.diff, 6)}</td>
+            ${validFixedPoint ? `<td class="mono">${fmtNum(en, 6)}</td>` : ''}
+            <td class="mono">${ratioCell}</td>
+          </tr>
+        `;
+      }
+
+      html += `
+        <h3 style="margin-top:16px;">טבלת איטרציות ($x_{n+1} = g(x_n)$)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>$n$</th>
+                <th>$x_n$</th>
+                <th>$x_{n+1} = g(x_n)$</th>
+                <th>$|x_{n+1} - x_n|$</th>
+                ${validFixedPoint ? '<th>$e_n = x_n - x^*$</th>' : ''}
+                <th>${ratioHeader}</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      out.innerHTML = html;
+      renderLatexInside(out);
+    }
+
+    function loadPreset(funcStr, x0Str, xStarStr) {
+      document.getElementById('labFunc').value = funcStr;
+      document.getElementById('labX0').value = x0Str;
+      document.getElementById('labXStar').value = xStarStr;
+      runSolver();
+    }
+
+    document.getElementById('solveBtn').addEventListener('click', runSolver);
+    ['labFunc', 'labX0', 'labXStar'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') runSolver();
+      });
+    });
+
+    // ============================================================
+    // 7. Boot & KaTeX Initialization
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      drawViz(parseFloat(paramSlider.value));
+      runSolver();
+      let tries = 0;
+      const waitKatex = setInterval(() => {
+        tries++;
+        if (typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          renderLatexInside(document.body);
+        } else if (tries > 80) {
+          clearInterval(waitKatex);
+        }
+      }, 60);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>המדריך המלא לשיטת החצייה, רגולה פלסי ושיטת המיתר | מבוא לאנליזה נומרית</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5fd;
+      --ink: #172033;
+      --muted: #52607a;
+      --border: #dfe6f2;
+      --primary: #2f54eb;
+      --primary-dark: #1d39c4;
+      --primary-light: #eef2ff;
+      --emerald: #0ca678;
+      --emerald-bg: #e6fcf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e03131;
+      --rose-bg: #fff5f5;
+      --violet: #7048e8;
+      --violet-bg: #f3f0ff;
+      --shadow: 0 8px 28px rgba(23, 32, 51, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16.5px;
+    }
+
+    /* Ensure math is always LTR so signs never flip in Hebrew */
+    .katex, .katex-display, .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 4px;
+      margin: 14px 0;
+    }
+
+    /* Progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--violet), var(--emerald));
+      z-index: 1001;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Nav */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 7px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    nav.nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    nav.nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    nav.nav-links a:hover,
+    nav.nav-links a.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 45%, #3730a3 100%);
+      color: #fff;
+      padding: 54px 20px 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(99, 102, 241, 0.35), transparent 40%),
+        radial-gradient(circle at 82% 75%, rgba(16, 185, 129, 0.22), transparent 45%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.9rem, 3.8vw, 2.8rem);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .hero p.lead {
+      margin: 0 0 26px;
+      max-width: 760px;
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .stat-chip strong {
+      color: #a5f3fc;
+      margin-left: 4px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1020px;
+      margin: -28px auto 64px;
+      padding: 0 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 34px;
+      margin-bottom: 28px;
+      scroll-margin-top: 78px;
+    }
+
+    @media (max-width: 680px) {
+      section.card {
+        padding: 22px 18px;
+      }
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .muted-note {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 18px 0;
+      border-right: 4px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .callout.tip {
+      border-right-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .callout.warn {
+      border-right-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .callout.danger {
+      border-right-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .callout.violet {
+      border-right-color: var(--violet);
+      background: var(--violet-bg);
+    }
+
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    /* Formula Highlight Box */
+    .formula-box {
+      background: linear-gradient(180deg, #f8faff 0%, #eff4ff 100%);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .formula-box.success {
+      background: linear-gradient(180deg, #f2fdf9 0%, #e6fcf5 100%);
+      border-color: #96f2d7;
+    }
+
+    /* Golden Rule Highlight Box */
+    .golden-rule {
+      margin-top: 26px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+      border-radius: 14px;
+      padding: 22px 24px;
+      scroll-margin-top: 86px;
+    }
+
+    .golden-rule h3 {
+      margin-top: 0;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .golden-rule .formula-box {
+      background: #fff;
+      border-color: #fcd34d;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .var-card {
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .var-card .var-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5fd;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-highlight td {
+      background: #eef2ff;
+      font-weight: 600;
+    }
+
+    /* Recipe Steps */
+    .steps-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 16px;
+      background: #fbfcff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .step-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Interactive Canvas Section */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #fcfdff;
+    }
+
+    .controls-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .slider-row {
+      margin-bottom: 16px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline.active-preset {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .metric-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .metric-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-left: 6px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(47, 84, 235, 0.25);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Solver Lab */
+    .lab-controls {
+      display: grid;
+      grid-template-columns: 185px 1fr 195px auto;
+      gap: 12px;
+      align-items: end;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .lab-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .field select,
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"] {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .field select:focus,
+    .field input[type="text"]:focus,
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 84, 235, 0.14);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(47, 84, 235, 0.28);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lab-output {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: #fff;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: var(--emerald-bg); color: #087f5b; }
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-amber { background: var(--amber-bg); color: #b45309; }
+    .badge-violet { background: var(--violet-bg); color: var(--violet); }
+
+    /* Practice Quiz Cards */
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      background: #fcfdff;
+      scroll-margin-top: 86px;
+    }
+
+    .exercise-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .exercise-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quiz-opt {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #087f5b;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
+    .quiz-feedback {
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin: 8px 0 10px;
+      min-height: 24px;
+    }
+
+    details.solution-toggle {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    details.solution-toggle summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f8faff;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.solution-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.solution-toggle summary::after {
+      content: "▼";
+      font-size: 0.78rem;
+      transition: transform 0.2s ease;
+    }
+
+    details.solution-toggle[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .solution-body {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Mistakes & Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .check-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .check-card h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 20px 40px;
+    }
+
+    @media print {
+      header.topbar, #scroll-progress, .presets, .btn, .btn-outline, input[type="range"] {
+        display: none !important;
+      }
+      body { background: #fff; }
+      section.card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">[a,b]</span>
+        <span>חצייה, רגולה פלסי ומיתר</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#intuition">1. אינטואיציה</a>
+        <a href="#toolkit">2. השוואת 3 השיטות</a>
+        <a href="#recipe">3. המתכון המלא</a>
+        <a href="#examples">4. דוגמאות פתורות</a>
+        <a href="#lab">5. מעבדה אינטראקטיבית</a>
+        <a href="#practice">6. תרגול עצמי</a>
+        <a href="#pitfalls">7. מלכודות למבחן</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-pill">מבוא לאנליזה נומרית • תרגול 3 • הכנה מלאה למבחן</div>
+      <h1>איך פותרים כל תרגיל בשיטת החצייה, רגולה פלסי ושיטת המיתר — מאפס עד מאה</h1>
+      <p class="lead">
+        מדריך שלם לשיטות האיטרטיביות ללא נגזרת לפתרון $f(x)=0$: איך מנתחים בשניות את מיקום האיטרציות תחת קמירות וקעירות, מתי קצה "נתקע", איך סופרים שורשים ואילו שורשים החצייה לעולם לא תמצא, ואיך מחשבים מספר צעדים מינימלי בלי ליפול במלכודות.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-chip"><strong>4 מתוך 12 מבחנים</strong> (כולל 2 מועדים ב-2025 + בסיס לתרגול 4)</div>
+        <div class="stat-chip"><strong>הכלי המרכזי:</strong> כליאת שורש (Bracketing) + מיתר + קמירות/קעירות</div>
+        <div class="stat-chip"><strong>כולל:</strong> הדמיה גאומטרית חיה + סימולטור 3 שיטות + 4 שאלות מבחן</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================================================ -->
+    <!-- SECTION 1: INTUITION & VISUAL LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="intuition">
+      <span class="section-tag">חלק 1 • האינטואיציה</span>
+      <h2>איך צדים שורש של $f(x)=0$ בלי לגזור ובלי נוסחה סגורה?</h2>
+      <p>
+        לרוב המשוואות הלא-ליניאריות (כמו $e^x - 2\cos(x) = 0$) אין נוסחה אלגברית סגורה לפתרון. לכן משתמשים ב<strong>שיטות איטרטיביות</strong>: מתחילים מניחוש ראשוני או מקטע $[a,b]$ שמכיל את השורש $z$, ומייצרים סדרה של קירובים שמתקרבים אליו עד שהשגיאה קטנה מרמת הדיוק (tolerance) הנדרשת $\delta$.
+      </p>
+      <p>
+        כל שלוש השיטות של תרגול 3 בנויות על שני רעיונות גאומטריים פשוטים להפליא:
+        <strong>(1) כליאת שורש (Bracketing)</strong> לפי משפט ערך הביניים — אם $f$ רציפה ו-$f(a)\cdot f(b) < 0$, חייב להיות שורש ביניהם;
+        <strong>(2) קירוב ליניארי בעזרת מיתר</strong> — במקום לחצות את הקטע "על עיוור" באמצע, מחברים שתי נקודות על הגרף בקו ישר ובודקים איפה הוא חותך את ציר $x$.
+      </p>
+
+      <div class="formula-box">
+        $$ \underbrace{c = \frac{a+b}{2}}_{\text{שיטת החצייה (אמצע הקטע)}} \qquad \Longleftrightarrow \qquad \underbrace{x_i = x_{i-1} - f(x_{i-1})\cdot \frac{x_{i-1} - x_{i-2}}{f(x_{i-1}) - f(x_{i-2})}}_{\text{נוסחת המיתר — משותפת לרגולה פלסי ולשיטת המיתר}} $$
+      </div>
+
+      <p>
+        <strong>אז מה ההבדל הקריטי בין רגולה פלסי לשיטת המיתר?</strong> שתיהן משתמשות בדיוק באותה נוסחת מיתר! ההבדל היחיד הוא <em>אילו שתי נקודות שומרים לצעד הבא</em>:
+        <strong>רגולה פלסי</strong> מתעקשת לשמור על כליאה ($f(a_k)\cdot f(b_k) < 0$), ולכן התכנסותה מובטחת — אך תחת קמירות או קעירות אחד הקצוות <strong>נתקע לנצח</strong>!
+        <strong>שיטת המיתר</strong> מוותרת על הכליאה ותמיד לוקחת את שתי האיטרציות האחרונות ($x_{i-1}, x_{i-2}$) גם אם יש להן אותו סימן — כך היא מתכנסת מהר בהרבה, אך ההתכנסות כבר <strong>אינה מובטחת</strong>.
+      </p>
+
+      <h3>מעבדה ויזואלית: מירוץ גאומטרי חי בין חצייה, רגולה פלסי ושיטת המיתר</h3>
+      <p class="muted-note">
+        הזיזו את סליידר האיטרציה $k$ והחליפו בין 4 הפונקציות כדי לראות בעיניים: מתי $x_1^{rf} = x_1^b$, איזה קצה נתקע ברגולה פלסי תחת קעירות מול קמירות, ואיך שיטת המיתר "קופצת" אל מעבר לשורש $\alpha$!
+      </p>
+
+      <div class="viz-grid">
+        <div class="canvas-box">
+          <canvas id="vizCanvas" class="viz-canvas" width="560" height="340"></canvas>
+        </div>
+        <div class="controls-panel">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>מספר איטרציה $k$:</span>
+              <span class="mono" id="paramValLabel" style="color: var(--primary); font-size: 1.05rem;">2</span>
+            </div>
+            <input type="range" id="paramSlider" min="1" max="6" step="1" value="2" />
+            <div class="btn-group" id="vizPresetBtns">
+              <button class="btn-outline active-preset" data-preset="concave" onclick="setVizPreset('concave')">קעורה: $-x^2+3x-1$</button>
+              <button class="btn-outline" data-preset="convex" onclick="setVizPreset('convex')">קמורה: $x^2+x-1$</button>
+              <button class="btn-outline" data-preset="asym" onclick="setVizPreset('asym')">אסימטרית: $e^x-2$</button>
+              <button class="btn-outline" data-preset="slowrf" onclick="setVizPreset('slowrf')">קצה תקוע: $x^3-0.2$</button>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#172033"></span>השורש המדויק $\alpha$</span>
+              <span class="mono" id="metricExact"></span>
+            </div>
+            <div class="metric-sub" id="metricFuncDesc"></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#2f54eb"></span>חצייה $x_k^b$</span>
+              <span class="mono" id="metricBis"></span>
+            </div>
+            <div class="metric-sub">שגיאה: <span class="mono" id="metricBisErr" style="color:#2f54eb; font-weight:700;"></span> | חסם: <span class="mono" id="metricBisBound"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#e03131"></span>רגולה פלסי $x_k^{rf}$</span>
+              <span class="mono" id="metricRF"></span>
+            </div>
+            <div class="metric-sub">שגיאה: <span class="mono" id="metricRFErr" style="color:#e03131; font-weight:700;"></span> | קטע: <span class="mono" id="metricRFBracket"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#0ca678"></span>שיטת המיתר $x_k^{sec}$</span>
+              <span class="mono" id="metricSec"></span>
+            </div>
+            <div class="metric-sub">שגיאה: <span class="mono" id="metricSecErr" style="color:#0ca678; font-weight:700;"></span> | <span id="metricSecNote"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: CORE TOOLKIT & REFERENCE TABLE                    -->
+    <!-- ============================================================ -->
+    <section class="card" id="toolkit">
+      <span class="section-tag">חלק 2 • ארגז הכלים</span>
+      <h2>הנוסחאות הרשמיות והשוואה מלאה בין 3 השיטות</h2>
+      <p>
+        בתרגול 3 נדרשים להכיר הן את האלגוריתם המדויק (כולל תנאי העצירה!) והן את התכונות התיאורטיות של כל שיטה. הנה כל הנוסחאות שצריך לדעת לשלוף מתוך שינה:
+      </p>
+
+      <div class="formula-box">
+        $$ \text{חצייה: } E(n) = |z - \tilde{z}_n| \le \frac{b-a}{2^n} \le \delta \;\Longrightarrow\; n \ge \log_2\!\left(\frac{b-a}{\delta}\right) \;\Longrightarrow\; n_{\min} = \left\lceil \log_2\!\left(\frac{b-a}{\delta}\right) \right\rceil $$
+        $$ \text{מיתר / רגולה פלסי: } x_i = x_{i-1} - f(x_{i-1})\cdot\frac{x_{i-1} - x_{i-2}}{f(x_{i-1}) - f(x_{i-2})} = \frac{x_{i-2}f(x_{i-1}) - x_{i-1}f(x_{i-2})}{f(x_{i-1}) - f(x_{i-2})} $$
+      </div>
+
+      <p class="muted-note">
+        <strong>הערה על תנאי העצירה בחצייה:</strong> בפסאודו-קוד של תרגול 3 הלולאה רצה עד שמתקיים $|a-b| < 2\delta$ ואז מוחזרת נקודת האמצע $\tilde{z} = \frac{a+b}{2}$ — לכן המרחק שלה מכל נקודה בקטע (ובפרט מהשורש $z$) קטן מ-$\frac{2\delta}{2} = \delta$. אחרי $n$ נקודות אמצע החסם הוא בדיוק $\frac{b-a}{2^n}$, ולכן הנוסחה הקנונית במבחנים היא $n_{\min} = \lceil \log_2((b-a)/\delta) \rceil$.
+      </p>
+
+      <h3>טבלת השוואה מהירה למבחן</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>קריטריון</th>
+              <th>שיטת החצייה (Bisection)</th>
+              <th>רגולה פלסי (Regula Falsi)</th>
+              <th>שיטת המיתר (Secant)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>תנאי התחלה</strong></td>
+              <td>קטע $[a,b]$ עם $f(a)\cdot f(b) < 0$ ו-$f$ רציפה</td>
+              <td>$x_0, x_1$ עם $f(x_0)\cdot f(x_1) < 0$ ו-$f$ רציפה</td>
+              <td>$x_0, x_1$ קרובים לשורש (מותר סימן זהה!)</td>
+            </tr>
+            <tr>
+              <td><strong>שומרת על כליאה? (Bracketing)</strong></td>
+              <td>כן — תמיד $f(a_k)\cdot f(b_k) < 0$</td>
+              <td>כן — מחליפה את הקצה בעל אותו סימן</td>
+              <td><strong>לא!</strong> תמיד שומרת את $x_{i-1}, x_{i-2}$</td>
+            </tr>
+            <tr>
+              <td><strong>התכנסות מובטחת?</strong></td>
+              <td><strong>כן</strong> (עבור $f$ רציפה)</td>
+              <td><strong>כן</strong> (עבור $f$ רציפה)</td>
+              <td><strong>לא מובטחת!</strong> (עלולה להתבדר)</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong>תנאי עצירה (תרגול 3)</strong></td>
+              <td>$|a - b| < 2\delta$ ואז מחזירים $\frac{a+b}{2}$</td>
+              <td>$|f(x_i)| < \delta$ <span class="muted-note">(אורך הקטע לא בהכרח שואף ל-$0$!)</span></td>
+              <td>$|f(x_i)| < \delta$</td>
+            </tr>
+            <tr>
+              <td><strong>חיזוי $n_{\min}$ מראש</strong></td>
+              <td><strong>כן:</strong> $n \ge \log_2\!\left(\frac{b-a}{\delta}\right)$</td>
+              <td><strong>לא ניתן</strong> לחיזוי מראש</td>
+              <td><strong>לא ניתן</strong> לחיזוי מראש</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong>קצב התכנסות</strong></td>
+              <td>איטי וקבוע (ליניארי, $R=1$)</td>
+              <td>מהיר כשהפונקציה כמעט ליניארית; איטי כשקצה נתקע (לרוב $R=1$)</td>
+              <td><strong>מהיר ביותר משלושתן</strong> כשהוא מתכנס (סופר-ליניארי, $R = \frac{1+\sqrt{5}}{2} \approx 1.618$)</td>
+            </tr>
+            <tr>
+              <td><strong>מונוטוניות השגיאה $|z-x_n|$</strong></td>
+              <td><strong>לא בהכרח מונוטונית יורדת!</strong> (רק החסם $\frac{b-a}{2^n}$ יורד)</td>
+              <td>מונוטונית כאשר $f''$ שומרת סימן (קצה אחד תקוע)</td>
+              <td>לא בהכרח מונוטונית</td>
+            </tr>
+            <tr>
+              <td><strong>שורש מרובה (ריבוי זוגי)</strong></td>
+              <td><strong>מוחמץ</strong> (אין החלפת סימן)</td>
+              <td><strong>מוחמץ</strong> (אין החלפת סימן)</td>
+              <td>עשויה להתכנס (בקצב איטי יותר — ליניארי)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 למה תנאי העצירה ברגולה פלסי הוא $|f(x_i)| < \delta$ ולא $|b - a| < 2\delta$?</div>
+        <div>
+          כאשר הפונקציה קמורה או קעורה ממש בקטע (כמו ברוב הפונקציות החלקות סביב שורש פשוט!), כל המיתרים חותכים את ציר $x$ תמיד מאותו צד של השורש $\alpha$. לכן אחד משני הקצוות של קטע הכליאה <strong>לא זז אף פעם</strong>! הקטע $[a_k, b_k]$ מתכווץ אל $[a, \alpha]$ או אל $[\alpha, b]$, שאורכו חיובי וקבוע (לא שואף ל-$0$). אם היינו דורשים $|b_k - a_k| < 2\delta$, האלגוריתם היה נכנס ל<strong>לולאה אינסופית</strong>!
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: STEP-BY-STEP RECIPE + GOLDEN RULE                 -->
+    <!-- ============================================================ -->
+    <section class="card" id="recipe">
+      <span class="section-tag">חלק 3 • המתכון המנצח</span>
+      <h2>אלגוריתם 5 השלבים לפתרון כל תרגיל (עובד ב-100% מהמקרים!)</h2>
+      <p>
+        שאלות המבחן בנושא הזה מתחלקות ל-3 תבניות קבועות: (א) ספירת שורשים + חישוב $n_{\min}$ בחצייה, (ב) השוואה גאומטרית תחת קמירות/קעירות, ו-(ג) זיהוי שורשים בלתי-נגישים לחצייה. פעלו לפי 5 השלבים הבאים:
+      </p>
+
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>זיהוי סוג השאלה והאינדוקס ההתחלתי</h4>
+            <p>
+              קראו בעיון מהם תנאי ההתחלה: האם הם מסומנים $x_{-1}, x_0$ (כך ש-$x_1$ הוא הקירוב הראשון המחושב, כמו בשאלה 2 בתרגול 3) או $x_0, x_1$ (כך ש-$x_2$ הוא הקירוב הראשון)? ודאו איזו שיטה שומרת על כליאה (חצייה ורגולה פלסי) ואיזו לא (מיתר).
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>ספירת שורשים $m$ — הפרדה, מונוטוניות וחסימות</h4>
+            <p>
+              אם צריך למצוא כמה שורשים יש ל-$f(x)=0$ בתחום נתון (כמו $x>0$): העבירו למשוואת חיתוך $g(x) = h(x)$ (למשל $e^x = 2\cos x$).
+              <strong>קיום:</strong> בדקו החלפת סימן בקצוות ($f(a)\cdot f(b) < 0$) לפי משפט ערך הביניים.
+              <strong>יחידות בקטע:</strong> הראו ש-$f$ מונוטונית ממש ($f'>0$ או $f'<0$).
+              <strong>שלילת שורשים נוספים:</strong> השתמשו בחסימות (למשל $2\cos(x) \le 2$ בעוד $e^x > e > 2$ לכל $x > 1$).
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>ניתוח גאומטרי של קמירות/קעירות ומיקום המיתר</h4>
+            <p>
+              רשמו לעצמכם שני סימנים: סימן $f'$ (עולה/יורדת) וסימן $f''$ (קמורה/קעורה).
+              כאשר $f'' < 0$ (<strong>קעורה, $\cap$</strong>), כל מיתר נמצא <strong>מתחת</strong> לגרף ולכן בנקודת החיתוך שלו עם ציר $x$ מתקיים $f(x_k^{rf}) > 0$.
+              כאשר $f'' > 0$ (<strong>קמורה, $\cup$</strong>), כל מיתר נמצא <strong>מעל</strong> לגרף ולכן $f(x_k^{rf}) < 0$.
+              מכאן, לפי העלייה/ירידה של $f$, קובעים מיד אם $x_k^{rf} > \alpha$ או $x_k^{rf} < \alpha$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>חישוב מדויק: השוואת $x_1^{rf}$ ל-$x_1^b$ או מציאת $n_{\min}$</h4>
+            <p>
+              • <strong>למספר צעדי חצייה:</strong> הציבו $n_{\min} = \left\lceil \log_2\!\left(\frac{b-a}{\delta}\right) \right\rceil$ (הקפידו לחשב $b-a$ נכון, במיוחד כש-$a<0$, ועגלו תמיד כלפי מעלה!).<br />
+              • <strong>להשוואת $x_1^{rf}$ מול $x_1^b = \frac{a+b}{2}$:</strong> השתמשו בייצוג הממוצע המשוקלל $x_1^{rf} = \frac{a|f(b)| + b|f(a)|}{|f(a)| + |f(b)|}$ — המיתר נמשך תמיד לכיוון הקצה שבו $|f|$ <strong>קטן יותר</strong>! אם $|f(a)| = |f(b)|$ אז בהכרח $x_1^{rf} = x_1^b$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>בדיקת שפיות ב-30 שניות (כולל בדיקת שפיות)</h4>
+            <p>
+              • <strong>בשאלה גאומטרית:</strong> ציירו סקיצה זריזה של 2 שניות (או הציבו פונקציה פשוטה כמו $-x^2+3x-1$ לקעורה עולה) וודאו שהקצה שנתקע וכיוון אי-השוויון תואמים לציור.<br />
+              • <strong>ב-$n_{\min}$:</strong> בדקו בעל פה ש-$2^{n_{\min}-1} < \frac{b-a}{\delta} \le 2^{n_{\min}}$.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout violet">
+        <div class="callout-title">🔄 הווריאנט התיאורטי החשוב: לאילו שורשים שיטת החצייה לעולם לא תתכנס?</div>
+        <div>
+          נניח של-$f$ יש מספר אי-זוגי של שורשים $r_0 < r_1 < r_2 < \dots < r_{2n}$ בקטע $(a,b)$, כולם בריבוי אי-זוגי (כך ש-$f$ חוצה את ציר $x$ בכל שורש, ומתקיים $f(a)\cdot f(b) < 0$).
+          בהנחה שנקודות האמצע לעולם אינן נוחתות <em>בדיוק</em> על שורש, סימני הפונקציה בקצוות קטע הכליאה $[a_k, b_k]$ <strong>אינם משתנים לעולם</strong> (תמיד $\text{sign}(f(a_k)) = \text{sign}(f(a))$ ו-$\text{sign}(f(b_k)) = \text{sign}(f(b))$).
+          לכן החצייה יכולה להתכנס <strong>רק לשורשים שבהם $f$ חוצה את ציר $x$ באותו כיוון כמו $f(a) \to f(b)$</strong> — כלומר $r_0, r_2, \dots, r_{2n}$!
+          <strong>השורשים האי-זוגיים $r_1, r_3, \dots, r_{2n-1}$ (השני, הרביעי, השישי משמאל) לעולם לא יתגלו!</strong> (וכמובן גם שורשים בריבוי זוגי, שבהם אין החלפת סימן כלל).
+        </div>
+      </div>
+
+      <!-- Golden Rule Box -->
+      <div class="golden-rule" id="golden-rule">
+        <h3>✨ כלל הזהב למבחן: קיצור הדרך המיידי למיקום איטרציות רגולה פלסי</h3>
+        <p>
+          כאשר $f \in C^2([a,b])$ בעלת שורש יחיד $\alpha \in (a,b)$ וסימני $f'$ ו-$f''$ קבועים בקטע, אין צורך לנחש! שני סימנים בלבד קובעים הכול ברגע אחד:
+        </p>
+
+        <div class="var-grid">
+          <div class="var-card">
+            <strong style="color: var(--primary); font-size: 1.05rem;">סימן $f'(x)$ (עלייה / ירידה)</strong>
+            <div class="var-desc">קובע מאיזה צד של $\alpha$ הפונקציה חיובית ומאיזה צד היא שלילית.</div>
+          </div>
+          <div class="var-card">
+            <strong style="color: var(--violet); font-size: 1.05rem;">סימן $f''(x)$ (קמירות / קעירות)</strong>
+            <div class="var-desc">קובע אם המיתר מעל הגרף ($f''>0 \Rightarrow f(x_k^{rf}) < 0$) או מתחת לגרף ($f''<0 \Rightarrow f(x_k^{rf}) > 0$).</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          $$ \text{הקצה שנתקע לנצח ברגולה פלסי: } p \in \{a,b\} \text{ המקיים } f(p)\cdot f''(x) > 0 $$
+          $$ \text{מיקום כל הקירובים ביחס לשורש } \alpha: \quad \text{sign}\!\left(x_k^{rf} - \alpha\right) = -\text{sign}\!\left(f'\cdot f''\right) $$
+        </div>
+
+        <div class="table-wrap" style="margin: 14px 0;">
+          <table>
+            <thead>
+              <tr>
+                <th>$f'$ (מונוטוניות)</th>
+                <th>$f''$ (צורת הגרף)</th>
+                <th>מיקום המיתר וסימן $f(x_k^{rf})$</th>
+                <th>מיקום $x_k^{rf}$ מול $\alpha$</th>
+                <th>הקצה שנתקע לנצח</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td>עולה ($f'>0$)</td>
+                <td>קעורה ($f''<0$, $\cap$)</td>
+                <td>מיתר מתחת $\Rightarrow f(x_k^{rf}) > 0$</td>
+                <td>$x_k^{rf} > \alpha$ (מימין)</td>
+                <td>$a$ נתקע ($f(a)<0$)</td>
+              </tr>
+              <tr>
+                <td>עולה ($f'>0$)</td>
+                <td>קמורה ($f''>0$, $\cup$)</td>
+                <td>מיתר מעל $\Rightarrow f(x_k^{rf}) < 0$</td>
+                <td>$x_k^{rf} < \alpha$ (משמאל)</td>
+                <td>$b$ נתקע ($f(b)>0$)</td>
+              </tr>
+              <tr>
+                <td>יורדת ($f'<0$)</td>
+                <td>קעורה ($f''<0$, $\cap$)</td>
+                <td>מיתר מתחת $\Rightarrow f(x_k^{rf}) > 0$</td>
+                <td>$x_k^{rf} < \alpha$ (משמאל)</td>
+                <td>$b$ נתקע ($f(b)<0$)</td>
+              </tr>
+              <tr>
+                <td>יורדת ($f'<0$)</td>
+                <td>קמורה ($f''>0$, $\cup$)</td>
+                <td>מיתר מעל $\Rightarrow f(x_k^{rf}) < 0$</td>
+                <td>$x_k^{rf} > \alpha$ (מימין)</td>
+                <td>$a$ נתקע ($f(a)>0$)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip" style="margin: 14px 0; background: #fff;">
+          <div class="callout-title">🏆 בונוס להשוואת $x_1^{rf}$ מול $x_1^b = \frac{a+b}{2}$</div>
+          <div>
+            מכיוון ש-$x_1^{rf} = \frac{a|f(b)| + b|f(a)|}{|f(a)| + |f(b)|}$ הוא ממוצע משוקלל של $a,b$:
+            אם $|f(a)| = |f(b)|$ אז $x_1^{rf} = x_1^b$; אם $|f(a)| < |f(b)|$ אז $x_1^{rf} < x_1^b$ (נמשך ל-$a$); אם $|f(a)| > |f(b)|$ אז $x_1^{rf} > x_1^b$ (נמשך ל-$b$).
+          </div>
+        </div>
+
+        <p style="font-size: 0.92rem; color: #92400e; margin: 12px 0 0;">
+          <strong>⚠️ סייג חשוב למבחן (אזהרת מינוח בעברית!):</strong> הכלל תקף רק כאשר $f'$ ו-$f''$ אינן מחליפות סימן בתוך $[a,b]$ (אין נקודת קיצון או פיתול). בנוסף, בעברית קל להתבלבל בין "קמורה" ל"קעורה": זכרו תמיד ש<strong>קעורה ממש</strong> ($f''<0$, קערה הפוכה $\cap$) = מיתר <strong>מתחת</strong> לגרף; <strong>קמורה ממש</strong> ($f''>0$, קערה $\cup$) = מיתר <strong>מעל</strong> לגרף! (גם בפתרון הכתוב של שאלה 2 בתרגול 3 יש פליטת קולמוס מילולית שבה נכתב פעם אחת "קמורה" במקום "קעורה", אף שהשאלה והתוצאה שם הן במפורש עבור קעורה $f''<0$ שבה המיתר מתחת לגרף).
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: WORKED EXAMPLES (3 TABS)                          -->
+    <!-- ============================================================ -->
+    <section class="card" id="examples">
+      <span class="section-tag">חלק 4 • דוגמאות פתורות מלאות</span>
+      <h2>3 דוגמאות מפתח — מהתרגול ומסגנון המבחנים</h2>
+      <p>עברו בין הטאבים כדי לראות איך אותו מתכון פותר בצורה חלקה כל סוג של שאלה מתרגול 3 ומהמבחנים:</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" onclick="openTab(event, 'ex1')">דוגמה 1: ספירת שורשים ו-$n_{\min}$ (תרגול 3, ש' 1)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex2')">דוגמה 2: קעירות ורגולה פלסי (תרגול 3, ש' 2)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex3')">דוגמה 3: שורשים אבודים + מיתר (ש' 3 + סגנון מבחן)</button>
+      </div>
+
+      <!-- EXAMPLE 1 -->
+      <div class="tab-pane active" id="ex1">
+        <div class="callout">
+          <div class="callout-title">📌 שאלה מתרגול 3 (שאלה 1)</div>
+          <div>
+            נתונה המשוואה $e^x - 2\cos(x) = 0$. נסמן ב-$m$ את כמות השורשים החיוביים שיש למשוואה זו, וב-$n_{\min}$ את המספר המינימלי של צעדים שיש לבצע לפי שיטת החצייה בקטע $[0,1]$ על מנת להבטיח שהשגיאה המוחלטת של הקירוב תהיה לכל היותר $0.01$. מצאו את $m$ ואת $n_{\min}$.
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: מציאת מספר השורשים החיוביים $m$</h3>
+        <p>
+          נפריד את המשוואה לשתי פונקציות מוכרות: $e^x = 2\cos(x)$, ונגדיר $f(x) = e^x - 2\cos(x)$.
+        </p>
+        <p>
+          <strong>בקטע $[0,1]$:</strong> נבדוק את ערכי הקצוות:
+        </p>
+        <div class="formula-box">
+          $$ f(0) = e^0 - 2\cos(0) = 1 - 2 = -1 < 0 $$
+          $$ f(1) = e^1 - 2\cos(1) \approx 2.7183 - 2(0.5403) = 1.6377 > 0 $$
+        </div>
+        <p>
+          לכן לפי משפט ערך הביניים קיים לפחות שורש אחד בקטע $(0,1)$. בנוסף, בקטע $[0,1]$ הפונקציה $e^x$ עולה ממש ו-$2\cos(x)$ יורדת ממש (לחלופין, $f'(x) = e^x + 2\sin(x) > 0$ לכל $x \in [0,1]$). לכן $f$ עולה ממש בקטע $[0,1]$ ויש לה <strong>שורש יחיד</strong> בתחום זה (ערכו $\alpha \approx 0.5398$).
+        </p>
+        <p>
+          <strong>לכל $x > 1$:</strong> מכיוון ש-$e^x$ עולה ממש בכל $\mathbb{R}$, מתקיים $e^x > e^1 \approx 2.7183 > 2$, בעוד שהפונקציה $2\cos(x)$ חסומה בטווח $[-2, 2]$. לכן $e^x > 2\cos(x)$ לכל $x \ge 1$, ואין אף שורש חיובי נוסף. מכאן: $m = 1$.
+        </p>
+
+        <h3>שלב 4: חישוב $n_{\min}$ לשיטת החצייה בקטע $[0,1]$</h3>
+        <p>
+          נציב בנוסחת חסם השגיאה של שיטת החצייה עם $a=0, b=1, \delta=0.01$:
+        </p>
+        <div class="formula-box">
+          $$ \frac{b-a}{2^n} \le \delta \;\Longrightarrow\; n \ge \log_2\!\left(\frac{1-0}{0.01}\right) = \log_2(100) \approx 6.6439 $$
+        </div>
+        <p>מעגלים כלפי מעלה לשלם הקרוב ביותר ומקבלים:</p>
+        <div class="formula-box success">
+          $$ m = 1, \qquad n_{\min} = 7 $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות:</strong> אחרי $6$ צעדים החסם הוא $\frac{1}{2^6} = \frac{1}{64} = 0.015625 > 0.01$ (עדיין לא מספיק!). אחרי $7$ צעדים החסם הוא $\frac{1}{2^7} = \frac{1}{128} = 0.0078125 \le 0.01$ (מספיק!).
+        </p>
+      </div>
+
+      <!-- EXAMPLE 2 -->
+      <div class="tab-pane" id="ex2">
+        <div class="callout">
+          <div class="callout-title">📌 שאלה מתרגול 3 (שאלה 2)</div>
+          <div>
+            נתונה המשוואה $f(x)=0$ כאשר ידוע $f \in C^2([0,1])$ <strong>קעורה ממש</strong> ($f''<0$) ו<strong>מונוטונית עולה ממש</strong> ($f'>0$) בקטע. נתון כי $f(0) = -f(1)$ ויש לפונקציה שורש יחיד $\alpha \in (0,1)$.
+            נסמן ב-$x_i^{rf}$ וב-$x_i^b$ את הקירוב ה-$i$ ברגולה פלסי ובחצייה בהתאמה, מתנאי ההתחלה $x_{-1}^b = x_{-1}^{rf} = 0$ ו-$x_0^b = x_0^{rf} = 1$.
+            קבעו את הקשר בין $x_1^{rf}$ ל-$x_1^b$, ובין $x_2^{rf}$ לשורש $\alpha$.
+          </div>
+        </div>
+
+        <h3>שלב 1 + 4: השוואת האיטרציה הראשונה $x_1^{rf}$ מול $x_1^b$</h3>
+        <p>לפי שיטת החצייה:</p>
+        <div class="formula-box">
+          $$ x_1^b = \frac{x_{-1}^b + x_0^b}{2} = \frac{0+1}{2} = \frac{1}{2} $$
+        </div>
+        <p>לפי שיטת רגולה פלסי, נציב את הנתון $f(0) = -f(1)$ (ולכן $f(1) - f(0) = 2f(1)$):</p>
+        <div class="formula-box">
+          $$ x_1^{rf} = x_0^{rf} - f(x_0^{rf})\cdot\frac{x_0^{rf} - x_{-1}^{rf}}{f(x_0^{rf}) - f(x_{-1}^{rf})} = 1 - f(1)\cdot\frac{1-0}{f(1) - (-f(1))} = 1 - \frac{f(1)}{2f(1)} = \frac{1}{2} $$
+        </div>
+        <p>קיבלנו $x_1^{rf} = x_1^b = \frac{1}{2}$ (בדיוק כפי שחוזה כלל המשקולות: $|f(0)| = |f(1)|$).</p>
+
+        <h3>שלב 3: מיקום $x_2^{rf}$ ביחס לשורש $\alpha$</h3>
+        <p>
+          מכיוון ש-$f$ <strong>קעורה ממש</strong> ($f'' < 0$, צורת $\cap$), כל מיתר המחבר שתי נקודות על הגרף נמצא <strong>מתחת</strong> לגרף הפונקציה.
+          נקודת החיתוך של המיתר הראשון עם ציר $x$ היא $x_1^{rf} = \frac{1}{2}$, ולכן גרף הפונקציה נמצא מעליה: $f\!\left(\frac{1}{2}\right) > 0$.
+        </p>
+        <p>
+          מכיוון ש-$f$ <strong>עולה ממש</strong> ומתקיים $f\!\left(\frac{1}{2}\right) > 0 = f(\alpha)$, בהכרח השורש נמצא משמאל ל-$\frac{1}{2}$, כלומר $\alpha < \frac{1}{2}$.
+          מכיוון ש-$f(0) < 0$ ו-$f\!\left(\frac{1}{2}\right) > 0$, קטע הכליאה החדש של רגולה פלסי הוא $\left[0, \frac{1}{2}\right]$ (הקצה השמאלי $0$ נתקע!).
+          גם באיטרציה השנייה המיתר בין $(0, f(0))$ ל-$\left(\frac{1}{2}, f\!\left(\frac{1}{2}\right)\right)$ נמצא מתחת לגרף הפונקציה $\implies f(x_2^{rf}) > 0 \implies x_2^{rf} > \alpha$.
+        </p>
+
+        <div class="formula-box success">
+          $$ x_1^{rf} = x_1^b = \frac{1}{2} \qquad \text{וגם} \qquad x_2^{rf} > \alpha $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות מספרית:</strong> קחו את $f(x) = -x^2 + 3x - 1$ על $[0,1]$ (עולה ממש כי $f'(x)=-2x+3 \ge 1 > 0$, קעורה ממש כי $f''(x)=-2<0$, ו-$f(0)=-1, f(1)=1$). השורש הוא $\alpha = \frac{3-\sqrt{5}}{2} \approx 0.3820$. מתקבל $x_1^b = x_1^{rf} = 0.5$, $f(0.5) = 0.25 > 0$, ו-$x_2^{rf} = 0.5 - 0.25\cdot\frac{0.5-0}{0.25-(-1)} = 0.4 > 0.3820$. בול!
+        </p>
+      </div>
+
+      <!-- EXAMPLE 3 -->
+      <div class="tab-pane" id="ex3">
+        <div class="callout">
+          <div class="callout-title">📌 שילוב תרגול 3 (שאלה 3) + הרחבה בסגנון מבחן לשיטת המיתר</div>
+          <div>
+            <strong>חלק א':</strong> יהא $f(x)$ פולינום בעל מספר אי-זוגי של שורשים $r_0 < r_1 < \dots < r_{2n}$ המוכלים ב-$(a,b)$, כולם בריבוי אי-זוגי. בהנחה שהחצייה מתחילה מ-$[a,b]$ ואף אמצע לא נופל בדיוק על שורש — לאילו שורשים השיטה לעולם לא תתכנס?<br />
+            <strong>חלק ב':</strong> עבור הפונקציה $f(x) = -x^2 + 3x - 1$ מדוגמה 2 (קעורה ועולה על $[0,1]$ עם $x_{-1}=0, x_0=1$), חשבו את הקירוב השני של <strong>שיטת המיתר</strong> $x_2^{sec}$ והשוו אותו ל-$\alpha$ ול-$x_2^{rf}$.
+          </div>
+        </div>
+
+        <h3>פתרון חלק א': מדוע השורשים האי-זוגיים "בלתי-נראים" לחצייה?</h3>
+        <p>
+          מכיוון שיש מספר אי-זוגי של שורשים וכל אחד מהם בריבוי אי-זוגי, הפונקציה מחליפה סימן מספר אי-זוגי של פעמים בין $a$ ל-$b$, ולכן מובטח ש-$f(a)\cdot f(b) < 0$.
+          נניח בלי הגבלת הכלליות ש-$f(a) < 0$ ו-$f(b) > 0$. אז:
+          • ב-$r_0, r_2, \dots, r_{2n}$ הפונקציה חוצה את ציר $x$ <strong>מלמטה למעלה</strong> (מ-$-$ ל-$+$).<br />
+          • ב-$r_1, r_3, \dots, r_{2n-1}$ הפונקציה חוצה את ציר $x$ <strong>מלמעלה למטה</strong> (מ-$+$ ל-$-$).
+        </p>
+        <p>
+          בכל צעד של שיטת החצייה, סימני הקצוות נשמרים: תמיד $f(a_k) < 0$ ו-$f(b_k) > 0$. לכן אם קטע כליאה $[a_k, b_k]$ מתכווץ סביב שורש בודד, הפונקציה חייבת לעבור בו מ-$-$ ל-$+$. שורש שבו המעבר הוא בכיוון ההפוך לעולם אינו יכול להיות כלוא לבדו בתוך $[a_k, b_k]$!
+        </p>
+
+        <h3>פתרון חלק ב': הקפיצה של שיטת המיתר אל מעבר לשורש</h3>
+        <p>
+          בצעד הראשון גם שיטת המיתר מתחילה מ-$x_{-1}=0$ ($f(0)=-1$) ו-$x_0=1$ ($f(1)=1$), ולכן $x_1^{sec} = x_1^{rf} = 0.5$ עם $f(0.5) = 0.25 > 0$.
+          <strong>אבל בצעד השני שיטת המיתר מתעלמת מהסימנים!</strong> היא זורקת את $x_{-1}=0$ ומשתמשת תמיד בשתי הנקודות האחרונות $x_0 = 1$ ו-$x_1 = 0.5$ (שלשתיהן ערך חיובי!):
+        </p>
+        <div class="formula-box">
+          $$ x_2^{sec} = x_1 - f(x_1)\cdot\frac{x_1 - x_0}{f(x_1) - f(x_0)} = 0.5 - 0.25\cdot\frac{0.5 - 1}{0.25 - 1} = 0.5 - 0.25\cdot\frac{-0.5}{-0.75} = 0.5 - \frac{1}{6} = \frac{1}{3} \approx 0.3333 $$
+        </div>
+        <p>
+          <strong>ההסבר הגאומטרי:</strong> מכיוון ש-$f$ קעורה ממש ($f''<0$), המיתר בין $0.5$ ל-$1$ נמצא <em>מתחת</em> לגרף בתוך $[0.5, 1]$, ולכן כאשר ממשיכים אותו החוצה משמאל ל-$0.5$ הוא נמצא <strong>מעל</strong> הגרף! לכן בנקודה $\alpha \approx 0.3820$ המיתר עדיין מעל ציר $x$, והוא חותך את הציר רק משמאל ל-$\alpha$.
+        </p>
+
+        <div class="formula-box success">
+          $$ \text{חלק א': לעולם לא ל-} r_1, r_3, \dots, r_{2n-1} \qquad | \qquad \text{חלק ב': } x_2^{sec} = \frac{1}{3} < \alpha \approx 0.382 < x_2^{rf} = 0.4 $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות:</strong> נציב $x = \frac{1}{3}$ ב-$f(x) = -x^2 + 3x - 1$: מתקבל $f\!\left(\frac{1}{3}\right) = -\frac{1}{9} + 1 - 1 = -\frac{1}{9} < 0$. מכיוון ש-$f$ עולה ממש ו-$f(1/3) < 0$, אכן $x_2^{sec} < \alpha$!
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: INTERACTIVE SOLVER LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="lab">
+      <span class="section-tag">חלק 5 • מעבדה אינטראקטיבית</span>
+      <h2>סימולטור השוואתי: חצייה מול רגולה פלסי מול שיטת המיתר</h2>
+      <p>
+        הזינו כל משוואה $f(x)=0$, בחרו נקודות התחלה $[a,b]$ ודיוק $\delta$, וקבלו מיד: בדיקת כליאה ($f(a)f(b)<0$), חישוב $n_{\min}$ בשיטת החצייה, זיהוי קצה תקוע ברגולה פלסי, וטבלת איטרציות מלאה לכל שלוש השיטות!
+      </p>
+
+      <div class="lab-controls">
+        <div class="field">
+          <label for="labSelect">מצב תצוגה</label>
+          <select id="labSelect">
+            <option value="compare" selected>השוואת כל 3 השיטות</option>
+            <option value="bisection">חצייה בלבד + חסמי שגיאה</option>
+            <option value="rf_secant">רגולה פלסי מול מיתר</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="labExpr">הפונקציה $f(x)$ (תומך ב-<span class="mono">^, sin, cos, exp, ln, sqrt</span>)</label>
+          <input type="text" id="labExpr" value="exp(x) - 2*cos(x)" placeholder="למשל: -x^2 + 3*x - 1" />
+        </div>
+        <div class="field">
+          <label for="labParams">קצוות ודיוק: <span class="mono">a, b, delta</span></label>
+          <input type="text" id="labParams" value="0, 1, 0.01" placeholder="0, 1, 0.01" />
+        </div>
+        <button class="btn" id="solveBtn">חשב והצג טבלה</button>
+      </div>
+
+      <div class="presets">
+        <span class="presets-label">תרגילים מוכנים לבדיקה:</span>
+        <button class="btn-outline" onclick="loadPreset('compare', 'exp(x) - 2*cos(x)', '0, 1, 0.01')">תרגול 3 ש' 1: $e^x - 2\cos x$</button>
+        <button class="btn-outline" onclick="loadPreset('compare', '-x^2 + 3*x - 1', '0, 1, 0.001')">תרגול 3 ש' 2: $-x^2+3x-1$ (קעורה)</button>
+        <button class="btn-outline" onclick="loadPreset('compare', 'x^2 + x - 1', '0, 1, 0.001')">קמורה סימטרית: $x^2+x-1$</button>
+        <button class="btn-outline" onclick="loadPreset('rf_secant', 'x^3 - 0.2', '0, 1, 0.0001')">קצה תקוע: $x^3 - 0.2$</button>
+        <button class="btn-outline" onclick="loadPreset('compare', 'x^2 - 2', '2, 3, 0.0001')">ללא כליאה (מיתר בלבד): $x^2-2$ מ-$[2,3]$</button>
+      </div>
+
+      <div class="lab-output" id="labOutput">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: PRACTICE QUIZ (4 GRADED QUESTIONS)                -->
+    <!-- ============================================================ -->
+    <section class="card" id="practice">
+      <span class="section-tag">חלק 6 • תרגול עצמי</span>
+      <h2>4 שאלות מדורגות — בדקו את עצמכם!</h2>
+      <p>נסו לפתור קודם על דף בעזרת המתכון מחלק 3 וכלל הזהב, בחרו תשובה, ופתחו את הפתרון המלא להשוואה.</p>
+
+      <!-- Exercise 1: Basic -->
+      <div class="exercise-card" data-ex="q1">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 1: חישוב מספר צעדים מינימלי בשיטת החצייה</span>
+          <span class="badge badge-green">רמה: בסיסית</span>
+        </div>
+        <p>
+          נתונה פונקציה רציפה $f(x)$ בקטע $[-2, 6]$ המקיימת $f(-2) < 0$ ו-$f(6) > 0$. מהו המספר המינימלי של איטרציות $n_{\min}$ בשיטת החצייה כדי להבטיח שהשגיאה המוחלטת בקירוב לשורש תהיה לכל היותר $\delta = 0.05$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$n_{\min} = 7$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q1')">$n_{\min} = 8$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$n_{\min} = 9$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">$n_{\min} = 10$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q1"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>אורך הקטע ההתחלתי הוא $b - a = 6 - (-2) = 8$ (זהירות לא לחסר לא נכון ולקבל $4$!).</p>
+            <p>נציב בנוסחת החצייה:</p>
+            $$ \frac{b-a}{2^n} \le \delta \;\Longrightarrow\; \frac{8}{2^n} \le 0.05 \;\Longrightarrow\; 2^n \ge \frac{8}{0.05} = 160 $$
+            $$ n \ge \log_2(160) \approx 7.3219 \;\Longrightarrow\; n_{\min} = \lceil 7.3219 \rceil = 8 $$
+            <p><strong>בדיקת שפיות:</strong> $2^7 = 128 < 160$ (החסם $\frac{8}{128} = 0.0625 > 0.05$, לא מספיק), ואילו $2^8 = 256 \ge 160$ (החסם $\frac{8}{256} = 0.03125 \le 0.05$, מספיק!).</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 2: Medium / Trap -->
+      <div class="exercise-card" data-ex="q2">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 2: תכונות התכנסות, מונוטוניות ותנאי עצירה</span>
+          <span class="badge badge-amber">רמה: בינונית (זהירות ממלכודת!)</span>
+        </div>
+        <p>
+          איזו מהטענות הבאות <strong>נכונה תמיד</strong> עבור פונקציה רציפה $f$ בקטע $[a,b]$ המקיימת $f(a)\cdot f(b) < 0$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">בשיטת החצייה, השגיאה המוחלטת $|z - c_n|$ היא סדרה מונוטונית יורדת ממש של $n$.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q2')">ברגולה פלסי ההתכנסות מובטחת, אך אורך קטע הכליאה $|b_n - a_n|$ לא בהכרח שואף ל-$0$.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">אם ל-$f$ יש שורש מריבוי זוגי בתוך $[a,b]$, שיטת החצייה תמצא אותו תמיד.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">שיטת המיתר מתכנסת תמיד כאשר $f(x_0)\cdot f(x_1) < 0$.</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q2"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט והסבר למלכודת</summary>
+          <div class="solution-body">
+            <p><strong>הטענה הנכונה היא השנייה:</strong> ברגולה פלסי ההתכנסות אכן מובטחת עבור $f$ רציפה עם החלפת סימן, אך כאשר אחד הקצוות נתקע (למשל תחת קמירות או קעירות קבועה), אורך הקטע מתכנס למרחק החיובי בין הקצה התקוע לשורש — ולא ל-$0$! לכן תנאי העצירה הוא $|f(x_i)| < \delta$.</p>
+            <p><strong>מדוע שאר הטענות שגויות (מלכודות קלאסיות)?</strong></p>
+            <p>
+              • <strong>א':</strong> בשיטת החצייה רק <em>חסם השגיאה</em> $\frac{b-a}{2^n}$ יורד מונוטונית! השגיאה האמיתית $|z - c_n|$ יכולה לעלות זמנית (למשל אם $c_1$ היה ממש קרוב ל-$z$, אז $c_2$ יכול להיות רחוק ממנו יותר).<br />
+              • <strong>ג':</strong> בשורש מריבוי זוגי הפונקציה אינה מחליפה סימן, ולכן החצייה מחמיצה אותו (אלא אם $c_n$ נופל עליו במקרה).<br />
+              • <strong>ד':</strong> שיטת המיתר אינה שומרת על כליאה, ולכן גם אם מתחילים מסימנים הפוכים ההתכנסות <strong>אינה מובטחת</strong>.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 3: Exam Level -->
+      <div class="exercise-card" data-ex="q3">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 3: השוואה גאומטרית תחת קמירות, ירידה ואסימטריה</span>
+          <span class="badge badge-blue">רמה: מבחן</span>
+        </div>
+        <p>
+          נתונה פונקציה $f \in C^2([0,2])$ <strong>קמורה ממש</strong> ($f''(x) > 0$) ו<strong>מונוטונית יורדת ממש</strong> ($f'(x) < 0$) בקטע $[0,2]$, בעלת שורש יחיד $\alpha \in (0,2)$. בנוסף נתון כי $|f(0)| > |f(2)|$.
+          מתחילים את שיטת החצייה ואת רגולה פלסי מהקצוות $x_{-1}=0, x_0=2$. מה מתקיים בהכרח עבור $x_1^{rf}, x_1^b$ ו-$x_2^{rf}$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$x_1^{rf} < x_1^b$ וגם $x_2^{rf} < \alpha$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q3')">$x_1^{rf} > x_1^b$ וגם $x_2^{rf} > \alpha$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$x_1^{rf} > x_1^b$ וגם $x_2^{rf} < \alpha$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$x_1^{rf} < x_1^b$ וגם $x_2^{rf} > \alpha$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q3"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p><strong>שלב 1 — השוואת $x_1^{rf}$ מול $x_1^b = 1$:</strong></p>
+            <p>
+              מכיוון ש-$f$ יורדת ממש עם שורש ב-$(0,2)$, מתקיים $f(0) > 0$ ו-$f(2) < 0$.
+              לפי נוסחת הממוצע המשוקלל של רגולה פלסי:
+              $$ x_1^{rf} = \frac{0\cdot|f(2)| + 2\cdot|f(0)|}{|f(0)| + |f(2)|} = \frac{2|f(0)|}{|f(0)| + |f(2)|} $$
+              נתון $|f(0)| > |f(2)|$, ולכן $2|f(0)| > |f(0)| + |f(2)| \implies x_1^{rf} > 1 = x_1^b$. (גאומטרית: הקצה $x=2$ קרוב יותר לציר $x$, ולכן המיתר חותך את הציר קרוב יותר ל-$2$).
+            </p>
+            <p><strong>שלב 2 — מיקום $x_2^{rf}$ מול $\alpha$ (בעזרת <a href="#golden-rule">כלל הזהב</a>):</strong></p>
+            <p>
+              $f$ <strong>קמורה ממש</strong> ($f'' > 0$, $\cup$) $\implies$ כל מיתר נמצא <strong>מעל</strong> הגרף $\implies f(x_k^{rf}) < 0$.
+              מכיוון ש-$f$ <strong>יורדת ממש</strong> ($f' < 0$) ו-$f(x_k^{rf}) < 0 = f(\alpha)$, בהכרח $x_k^{rf} > \alpha$ לכל $k \ge 1$ (והקצה השמאלי $a=0$ נתקע לנצח כי $f(0)f'' > 0$).
+              בפרט: $x_2^{rf} > \alpha$.
+            </p>
+            <p><strong>בדיקת שפיות בדוגמה קונקרטית:</strong> עבור $f(x) = x^2 - 6x + 5$ על $[0,2]$ מתקיים $f(0)=5, f(2)=-3$, $\alpha=1$, $x_1^b=1$, $x_1^{rf}=\frac{10}{8}=1.25 > 1$, ו-$x_2^{rf} = \frac{20}{19} \approx 1.053 > 1 = \alpha$.</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 4: Exam Challenge -->
+      <div class="exercise-card" data-ex="q4" id="ex-q4">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 4: שורשים בלתי-נגישים לחצייה + קרב רגולה פלסי מול מיתר</span>
+          <span class="badge badge-violet">רמה: אתגר מבחן</span>
+        </div>
+        <p>
+          נתונה הפונקציה $f(x) = x^3 - 3x + 1$, שלה בדיוק $3$ שורשים פשוטים $r_0 < r_1 < r_2$ בתוך $(-2, 2)$ (כאשר $r_1 \in (0,1)$).
+          <strong>(א)</strong> מתחילים את שיטת החצייה בקטע $[-2, 2]$ (בהנחה שאף אמצע לא נופל בדיוק על שורש) — לאיזה שורש השיטה <strong>לעולם לא</strong> תתכנס?
+          <strong>(ב)</strong> מתמקדים כעת בקטע $[0,1]$ (המכיל רק את $r_1$) ומתחילים את רגולה פלסי ואת שיטת המיתר מ-$x_{-1}=0, x_0=1$. מה היחס בין $x_2^{rf}$, $x_2^{sec}$ ו-$r_1$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">לא תתכנס ל-$r_0$, ומתקיים $x_2^{rf} < r_1 < x_2^{sec}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">לא תתכנס ל-$r_1$, ומתקיים $x_2^{rf} > r_1$ וגם $x_2^{sec} > r_1$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q4')">לא תתכנס ל-$r_1$, ומתקיים $x_2^{sec} < r_1 < x_2^{rf}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">לא תתכנס ל-$r_2$, ומתקיים $x_2^{sec} = x_2^{rf} > r_1$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q4"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט (כולל פתרון בזק עם כלל הזהב!)</summary>
+          <div class="solution-body">
+            <div class="callout tip" style="margin-top:0;">
+              <div class="callout-title">⚡ פתרון בזק ב-20 שניות (עם <a href="#golden-rule">כלל הזהב</a>)</div>
+              <div>
+                <strong>חלק א':</strong> מבין 3 השורשים הפשוטים $r_0 < r_1 < r_2$, השורש בעל האינדקס האי-זוגי ($r_1$, האמצעי) נחצה בכיוון ההפוך ל-$f(-2)\to f(2)$ ולכן החצייה <strong>לעולם לא תתכנס אליו</strong>.<br />
+                <strong>חלק ב':</strong> בקטע $(0,1)$ מתקיים $f'(x)=3x^2-3 < 0$ (יורדת) ו-$f''(x)=6x > 0$ (קמורה). לפי כלל הזהב: $f'f'' < 0 \implies$ כל קירובי רגולה פלסי מימין לשורש, כלומר $x_2^{rf} > r_1$. בשיטת המיתר, המיתר בין $x_0=1$ ל-$x_1=0.5$ נמצא מעל הגרף בתוך $[0.5,1]$ ולכן <em>מתחת</em> לגרף משמאל ל-$0.5$ — מה שמפיל את $x_2^{sec}$ משמאל ל-$r_1$, כלומר $x_2^{sec} < r_1 < x_2^{rf}$!
+              </div>
+            </div>
+            <p><strong>אימות חישובי מלא (בשברים מדויקים):</strong></p>
+            <p>
+              בקצוות $[0,1]$: $f(0) = 1$, $f(1) = -1$ (והשורש המדויק הוא $r_1 \approx 0.3473$).
+            </p>
+            $$ x_1^{rf} = x_1^{sec} = 1 - (-1)\cdot\frac{1-0}{-1-1} = \frac{1}{2}, \qquad f\!\left(\frac{1}{2}\right) = \frac{1}{8} - \frac{3}{2} + 1 = -\frac{3}{8} < 0 $$
+            <p><strong>צעד 2 ברגולה פלסי</strong> (שומרת כליאה עם $x_{-1}=0$ שבו $f(0)=1>0$):</p>
+            $$ x_2^{rf} = \frac{1}{2} - \left(-\frac{3}{8}\right)\cdot\frac{\frac{1}{2} - 0}{-\frac{3}{8} - 1} = \frac{1}{2} - \frac{3}{22} = \frac{4}{11} \approx 0.3636 > r_1 $$
+            <p><strong>צעד 2 בשיטת המיתר</strong> (לוקחת תמיד את שתי האחרונות $x_0=1$ ו-$x_1=\frac{1}{2}$, למרות ששתיהן שליליות!):</p>
+            $$ x_2^{sec} = \frac{1}{2} - \left(-\frac{3}{8}\right)\cdot\frac{\frac{1}{2} - 1}{-\frac{3}{8} - (-1)} = \frac{1}{2} - \frac{3/16}{5/8} = \frac{1}{2} - \frac{3}{10} = \frac{1}{5} = 0.2 < r_1 $$
+            <p>ואכן מתקיים במדויק $x_2^{sec} = 0.2 < r_1 \approx 0.3473 < \frac{4}{11} = x_2^{rf}$!</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: PITFALLS & EXAM CHECKLIST                         -->
+    <!-- ============================================================ -->
+    <section class="card" id="pitfalls">
+      <span class="section-tag">חלק 7 • לפני שנכנסים למבחן</span>
+      <h2>5 הטעויות הנפוצות ביותר וצ'ק-ליסט של 30 שניות</h2>
+
+      <div class="checklist">
+        <div class="check-card">
+          <h4>🚫 1. בלבול בין קמורה ($f''>0$) לקעורה ($f''<0$)</h4>
+          <p>אל תסמכו על תחושת בטן מילולית בעברית! זכרו: <strong>קמורה ($\cup$, $f''>0$)</strong> $\implies$ המיתר <strong>מעל</strong> הגרף ($f(x_k^{rf})<0$). <strong>קעורה ($\cap$, $f''<0$)</strong> $\implies$ המיתר <strong>מתחת</strong> לגרף ($f(x_k^{rf})>0$). שרטטו $\cup$ או $\cap$ עם קו ישר בשנייה.</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 2. שימוש ב-$|b-a| < 2\delta$ ברגולה פלסי</h4>
+          <p>רק בשיטת החצייה אורך הקטע מצטמצם בפקטור $2$ בכל צעד. ברגולה פלסי קצה אחד לרוב נתקע ואורך הקטע לא שואף ל-$0$ — לכן תנאי העצירה הוא $|f(x_i)| < \delta$ ואי אפשר לחזות $n_{\min}$ מראש.</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 3. טעות ב-$b-a$ או עיגול למטה ב-$n_{\min}$</h4>
+          <p>בקטע כמו $[-2, 6]$, האורך הוא $6 - (-2) = 8$ ולא $4$. בנוסף, את $\log_2\!\left(\frac{b-a}{\delta}\right)$ חובה לעגל תמיד <strong>כלפי מעלה</strong> ($\lceil \cdot \rceil$), ולזכור שהשגיאה האמיתית $|z - c_n|$ אינה בהכרח יורדת מונוטונית.</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 4. הנחה שהמיתר שומר כליאה או שהחצייה מוצאת כל שורש</h4>
+          <p>שיטת המיתר אינה בודקת סימנים ועלולה להתבדר גם אם $f(x_0)f(x_1)<0$. שיטת החצייה מחמיצה שורשים מריבוי זוגי וגם את כל השורשים האי-זוגיים ($r_1, r_3, \dots$) בקטע עם מספר אי-זוגי של שורשים פשוטים.</p>
+        </div>
+        <div class="check-card">
+          <h4>✅ 5. בדיקת שפיות של 30 שניות לפני סימון תשובה</h4>
+          <p>(א) בדקו $2^{n_{\min}-1} < \frac{b-a}{\delta} \le 2^{n_{\min}}$. (ב) בכל שאלת קמירות/קעירות הציבו פרבולה פשוטה ($-x^2+3x-1$ או $x^2+x-1$) ובדקו צעד 1 ו-2 בראש. (ג) ודאו שהקצה שנתקע ברגולה פלסי מקיים $f(p)f''>0$.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    נוצר כמדריך לימוד אינטראקטיבי לקורס מבוא לאנליזה נומרית (תרגול 3) • ניתן להדפיס או לשמור כ-PDF ישירות מהדפדפן
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. Scroll progress & active nav highlight
+    // ============================================================
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+
+      const sections = document.querySelectorAll('section.card[id]');
+      const links = document.querySelectorAll('#navLinks a');
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 130) current = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // ============================================================
+    // 2. Tabs & Practice Quiz
+    // ============================================================
+    function openTab(evt, tabId) {
+      const card = evt.currentTarget.closest('section.card') || document;
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      card.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      evt.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function checkQuiz(btn, isCorrect, qid) {
+      const card = document.querySelector(`[data-ex="${qid}"]`);
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('fb-' + qid);
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.style.color = '#087f5b';
+        fb.textContent = '✅ מצוין! תשובה נכונה לגמרי.';
+      } else {
+        btn.classList.add('wrong');
+        fb.style.color = '#e03131';
+        fb.textContent = '❌ לא בדיוק — בדקו שוב או פתחו את הפתרון המפורט למטה.';
+      }
+    }
+
+    // ============================================================
+    // 3. KaTeX Helper
+    // ============================================================
+    function renderLatexInside(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ============================================================
+    // 4. Safe Recursive-Descent Math Expression Parser
+    // ============================================================
+    function parseMathExpression(input) {
+      const cleaned = input
+        .replace(/−/g, '-')
+        .replace(/²/g, '^2')
+        .replace(/³/g, '^3')
+        .replace(/π/g, 'pi')
+        .trim();
+      if (!cleaned) throw new Error('יש להזין ביטוי מתמטי עבור f(x).');
+
+      // Tokenize
+      const tokens = [];
+      let i = 0;
+      while (i < cleaned.length) {
+        const ch = cleaned[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        if (/[0-9.]/.test(ch)) {
+          let numStr = '';
+          let dots = 0;
+          while (i < cleaned.length && /[0-9.]/.test(cleaned[i])) {
+            if (cleaned[i] === '.') dots++;
+            numStr += cleaned[i++];
+          }
+          if (dots > 1 || numStr === '.') throw new Error('מספר לא תקין בביטוי: ' + numStr);
+          tokens.push({ type: 'num', value: parseFloat(numStr) });
+          continue;
+        }
+        if (/[a-zA-Z]/.test(ch)) {
+          let id = '';
+          while (i < cleaned.length && /[a-zA-Z]/.test(cleaned[i])) id += cleaned[i++];
+          tokens.push({ type: 'id', value: id.toLowerCase() });
+          continue;
+        }
+        if ('+-*/^()'.includes(ch)) {
+          tokens.push({ type: 'op', value: ch });
+          i++;
+          continue;
+        }
+        throw new Error('תו לא מזוהה בביטוי: "' + ch + '"');
+      }
+
+      // Insert implicit multiplication (e.g. 2x, 2cos(x), 2(x+1), x(x+1), )( )
+      const expanded = [];
+      const isFuncName = name => ['sin', 'cos', 'tan', 'exp', 'ln', 'log', 'sqrt', 'abs', 'asin', 'acos', 'atan'].includes(name);
+      for (let t = 0; t < tokens.length; t++) {
+        const cur = tokens[t];
+        expanded.push(cur);
+        if (t + 1 < tokens.length) {
+          const nxt = tokens[t + 1];
+          const curEndsValue = cur.type === 'num' || (cur.type === 'id' && !isFuncName(cur.value)) || (cur.type === 'op' && cur.value === ')');
+          const nxtStartsValue = nxt.type === 'num' || nxt.type === 'id' || (nxt.type === 'op' && nxt.value === '(');
+          if (curEndsValue && nxtStartsValue) {
+            expanded.push({ type: 'op', value: '*' });
+          }
+        }
+      }
+
+      let pos = 0;
+      const peek = () => expanded[pos];
+      const consume = () => expanded[pos++];
+
+      function parseAddSub() {
+        let node = parseMulDiv();
+        while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+          const op = consume().value;
+          const right = parseMulDiv();
+          const left = node;
+          node = op === '+' ? (x => left(x) + right(x)) : (x => left(x) - right(x));
+        }
+        return node;
+      }
+
+      function parseMulDiv() {
+        let node = parseUnary();
+        while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+          const op = consume().value;
+          const right = parseUnary();
+          const left = node;
+          node = op === '*' ? (x => left(x) * right(x)) : (x => left(x) / right(x));
+        }
+        return node;
+      }
+
+      function parseUnary() {
+        if (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+          const op = consume().value;
+          const inner = parseUnary();
+          return op === '-' ? (x => -inner(x)) : inner;
+        }
+        return parsePow();
+      }
+
+      function parsePow() {
+        const base = parsePrimary();
+        if (peek() && peek().type === 'op' && peek().value === '^') {
+          consume();
+          const exp = parseUnary();
+          return x => Math.pow(base(x), exp(x));
+        }
+        return base;
+      }
+
+      function parsePrimary() {
+        const tok = peek();
+        if (!tok) throw new Error('ביטוי לא שלם.');
+        if (tok.type === 'num') {
+          consume();
+          const v = tok.value;
+          return () => v;
+        }
+        if (tok.type === 'op' && tok.value === '(') {
+          consume();
+          const inner = parseAddSub();
+          if (!peek() || peek().type !== 'op' || peek().value !== ')') {
+            throw new Error('חסר סוגר סוגר ")" בביטוי.');
+          }
+          consume();
+          return inner;
+        }
+        if (tok.type === 'id') {
+          consume();
+          const name = tok.value;
+          if (name === 'x') return x => x;
+          if (name === 'e') return () => Math.E;
+          if (name === 'pi') return () => Math.PI;
+          const funcs = {
+            sin: Math.sin, cos: Math.cos, tan: Math.tan,
+            exp: Math.exp, ln: Math.log, log: Math.log,
+            sqrt: Math.sqrt, abs: Math.abs,
+            asin: Math.asin, acos: Math.acos, atan: Math.atan
+          };
+          if (funcs[name]) {
+            let arg;
+            if (peek() && peek().type === 'op' && peek().value === '(') {
+              consume();
+              arg = parseAddSub();
+              if (!peek() || peek().type !== 'op' || peek().value !== ')') {
+                throw new Error('חסר סוגר סוגר לאחר הפונקציה ' + name);
+              }
+              consume();
+            } else {
+              arg = parseUnary();
+            }
+            const fn = funcs[name];
+            return x => fn(arg(x));
+          }
+          throw new Error('מזהה לא מוכר בביטוי: "' + name + '". השתמשו במשתנה x.');
+        }
+        throw new Error('שגיאת תחביר סביב "' + tok.value + '".');
+      }
+
+      const fn = parseAddSub();
+      if (pos < expanded.length) {
+        throw new Error('תווים מיותרים בסוף הביטוי סביב "' + expanded[pos].value + '".');
+      }
+      return fn;
+    }
+
+    // ============================================================
+    // 5. Interactive Visualization Canvas (Section 1)
+    // ============================================================
+    const canvas = document.getElementById('vizCanvas');
+    const ctx = canvas.getContext('2d');
+    const paramSlider = document.getElementById('paramSlider');
+
+    const VIZ_PRESETS = {
+      concave: {
+        name: 'f(x) = -x² + 3x - 1',
+        desc: 'קעורה ממש (f\'\'<0), עולה ממש, f(0)=-f(1). הקצה a=0 נתקע ברגולה פלסי!',
+        f: x => -x * x + 3 * x - 1,
+        a: 0, b: 1,
+        root: (3 - Math.sqrt(5)) / 2
+      },
+      convex: {
+        name: 'f(x) = x² + x - 1',
+        desc: 'קמורה ממש (f\'\'>0), עולה ממש, f(0)=-f(1). הקצה b=1 נתקע ברגולה פלסי!',
+        f: x => x * x + x - 1,
+        a: 0, b: 1,
+        root: (-1 + Math.sqrt(5)) / 2
+      },
+      asym: {
+        name: 'f(x) = eˣ - 2',
+        desc: 'קמורה ואסימטרית (|f(0)| < |f(1.5)|). לכן x₁ʳᶠ < x₁ᵇ ו-b=1.5 נתקע!',
+        f: x => Math.exp(x) - 2,
+        a: 0, b: 1.5,
+        root: Math.log(2)
+      },
+      slowrf: {
+        name: 'f(x) = x³ - 0.2',
+        desc: 'קמורה בחדות: רגולה פלסי זוחלת עם b=1 תקוע; המיתר קופץ ומנצח!',
+        f: x => x * x * x - 0.2,
+        a: 0, b: 1,
+        root: Math.cbrt(0.2)
+      }
+    };
+
+    let currentPresetKey = 'concave';
+
+    function runVizMethods(preset, targetK) {
+      const { f, a, b } = preset;
+
+      // Bisection (1..targetK)
+      let ba = a, bb = b, bStep = null;
+      for (let k = 1; k <= targetK; k++) {
+        const c = 0.5 * (ba + bb);
+        bStep = { k, a: ba, b: bb, x: c, fx: f(c), bound: (b - a) / Math.pow(2, k) };
+        if (f(ba) * f(c) < 0) bb = c;
+        else ba = c;
+      }
+
+      // Regula Falsi (1..targetK)
+      let ra = a, rb = b, rStep = null;
+      for (let k = 1; k <= targetK; k++) {
+        const fa = f(ra), fb = f(rb);
+        const x = Math.abs(fb - fa) < 1e-15 ? 0.5 * (ra + rb) : rb - fb * (rb - ra) / (fb - fa);
+        const fx = f(x);
+        rStep = { k, a: ra, b: rb, fa, fb, x, fx };
+        if (fa * fx < 0) rb = x;
+        else if (fx !== 0) ra = x;
+      }
+
+      // Secant (x_{-1}=a, x_0=b, 1..targetK)
+      let sPrev2 = a, sPrev1 = b, sStep = null, sConverged = false;
+      for (let k = 1; k <= targetK; k++) {
+        const f2 = f(sPrev2), f1 = f(sPrev1);
+        if (Math.abs(f1 - f2) < 1e-14 || Math.abs(f1) < 1e-13) {
+          sStep = { k, p2: sPrev2, p1: sPrev1, f2, f1, x: sPrev1, fx: f1, done: true };
+          sConverged = true;
+          break;
+        }
+        const x = sPrev1 - f1 * (sPrev1 - sPrev2) / (f1 - f2);
+        const fx = f(x);
+        sStep = { k, p2: sPrev2, p1: sPrev1, f2, f1, x, fx, done: false };
+        sPrev2 = sPrev1;
+        sPrev1 = x;
+      }
+      return { bStep, rStep, sStep, sConverged };
+    }
+
+    function drawViz(k) {
+      k = Math.max(1, Math.min(6, Math.round(k)));
+      document.getElementById('paramValLabel').textContent = k;
+
+      const preset = VIZ_PRESETS[currentPresetKey];
+      const { f, a, b, root } = preset;
+      const { bStep, rStep, sStep } = runVizMethods(preset, k);
+
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Compute viewport with comfortable margins
+      const span = b - a;
+      const xMin = a - 0.14 * span;
+      const xMax = b + 0.16 * span;
+
+      let yMin = Infinity, yMax = -Infinity;
+      for (let i = 0; i <= 120; i++) {
+        const xv = xMin + (i / 120) * (xMax - xMin);
+        const yv = f(xv);
+        if (yv < yMin) yMin = yv;
+        if (yv > yMax) yMax = yv;
+      }
+      yMin = Math.min(yMin, -0.35);
+      yMax = Math.max(yMax, 0.35);
+      const yPad = 0.14 * (yMax - yMin);
+      yMin -= yPad;
+      yMax += yPad;
+
+      const padL = 48, padR = 20, padT = 26, padB = 38;
+      const toX = x => padL + ((x - xMin) / (xMax - xMin)) * (W - padL - padR);
+      const toY = y => padT + ((yMax - y) / (yMax - yMin)) * (H - padT - padB);
+
+      // Subtle background grid
+      ctx.strokeStyle = '#eef2f9';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 5; g++) {
+        const gx = padL + (g / 5) * (W - padL - padR);
+        ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, H - padB); ctx.stroke();
+      }
+      for (let g = 0; g <= 4; g++) {
+        const gy = padT + (g / 4) * (H - padT - padB);
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+      }
+
+      // Highlight current Bisection bracket band near x-axis
+      const y0 = toY(0);
+      ctx.fillStyle = 'rgba(47, 84, 235, 0.09)';
+      ctx.fillRect(toX(bStep.a), padT, toX(bStep.b) - toX(bStep.a), H - padT - padB);
+
+      // Axes (x=0 and y=0)
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      if (y0 >= padT && y0 <= H - padB) {
+        ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
+      }
+      const x0 = toX(0);
+      if (x0 >= padL && x0 <= W - padR) {
+        ctx.beginPath(); ctx.moveTo(x0, padT); ctx.lineTo(x0, H - padB); ctx.stroke();
+      }
+
+      // Tick labels along x-axis
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      [a, 0.5 * (a + b), b].forEach(xv => {
+        const px = toX(xv);
+        ctx.beginPath(); ctx.moveTo(px, y0 - 4); ctx.lineTo(px, y0 + 4); ctx.stroke();
+        ctx.fillText(xv.toFixed(2).replace(/\.00$/, ''), px, H - 14);
+      });
+
+      // Exact root vertical guide
+      const rx = toX(root);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(23, 32, 51, 0.45)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(rx, padT); ctx.lineTo(rx, H - padB); ctx.stroke();
+      ctx.restore();
+
+      // Curve y = f(x)
+      ctx.strokeStyle = '#172033';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const xv = xMin + (i / 180) * (xMax - xMin);
+        const px = toX(xv), py = toY(f(xv));
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Regula Falsi chord (red solid)
+      ctx.strokeStyle = '#e03131';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(toX(rStep.a), toY(rStep.fa));
+      ctx.lineTo(toX(rStep.b), toY(rStep.fb));
+      ctx.stroke();
+
+      // Regula Falsi endpoints on curve
+      ctx.fillStyle = '#e03131';
+      [ [rStep.a, rStep.fa], [rStep.b, rStep.fb] ].forEach(([px, py]) => {
+        ctx.beginPath(); ctx.arc(toX(px), toY(py), 4, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Secant line (emerald dashed, extended to include x_k^{sec})
+      if (sStep && !sStep.done) {
+        const sxMin = Math.min(sStep.p2, sStep.p1, sStep.x);
+        const sxMax = Math.max(sStep.p2, sStep.p1, sStep.x);
+        const slope = (sStep.f1 - sStep.f2) / (sStep.p1 - sStep.p2);
+        const lineY = xv => sStep.f1 + slope * (xv - sStep.p1);
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#0ca678';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(toX(sxMin), toY(lineY(sxMin)));
+        ctx.lineTo(toX(sxMax), toY(lineY(sxMax)));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw x-axis markers: exact root, Bisection, Regula Falsi, Secant
+      const drawMarker = (xVal, color, radius, label, yOffset) => {
+        const px = toX(xVal);
+        if (px < padL - 10 || px > W - padR + 10) return;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(px, y0, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, px, y0 + yOffset);
+      };
+
+      drawMarker(root, '#172033', 5.5, 'α', -12);
+      drawMarker(bStep.x, '#2f54eb', 5, 'xᵇ', 18);
+      drawMarker(rStep.x, '#e03131', 5, 'xʳᶠ', -25);
+      if (sStep) drawMarker(sStep.x, '#0ca678', 5, 'xˢᵉᶜ', 31);
+
+      // Top-left title badge inside canvas
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillRect(padL + 6, padT + 4, 178, 22);
+      ctx.fillStyle = '#172033';
+      ctx.font = '700 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(preset.name, padL + 12, padT + 19);
+
+      // Update live metrics panel
+      document.getElementById('metricExact').textContent = root.toFixed(6);
+      document.getElementById('metricFuncDesc').textContent = preset.desc;
+
+      document.getElementById('metricBis').textContent = bStep.x.toFixed(6);
+      document.getElementById('metricBisErr').textContent = Math.abs(bStep.x - root).toExponential(2);
+      document.getElementById('metricBisBound').textContent = bStep.bound.toFixed(5);
+
+      document.getElementById('metricRF').textContent = rStep.x.toFixed(6);
+      document.getElementById('metricRFErr').textContent = Math.abs(rStep.x - root).toExponential(2);
+      document.getElementById('metricRFBracket').textContent = `[${rStep.a.toFixed(3)}, ${rStep.b.toFixed(3)}]`;
+
+      document.getElementById('metricSec').textContent = sStep.x.toFixed(6);
+      document.getElementById('metricSecErr').textContent = Math.abs(sStep.x - root).toExponential(2);
+      const secSide = sStep.x < root ? 'משמאל ל-α' : (sStep.x > root ? 'מימין ל-α' : 'מדויק!');
+      document.getElementById('metricSecNote').textContent = sStep.done ? 'התכנס לדיוק מכונה!' : secSide;
+    }
+
+    function setVizPreset(key) {
+      currentPresetKey = key;
+      document.querySelectorAll('#vizPresetBtns button').forEach(btn => {
+        btn.classList.toggle('active-preset', btn.dataset.preset === key);
+      });
+      drawViz(parseFloat(paramSlider.value));
+    }
+
+    paramSlider.addEventListener('input', e => drawViz(parseFloat(e.target.value)));
+
+    // ============================================================
+    // 6. Interactive Solver Lab (Section 5)
+    // ============================================================
+    function fmtNum(v, digits = 6) {
+      if (v === null || v === undefined || Number.isNaN(v)) return '—';
+      if (!Number.isFinite(v)) return '∞';
+      return v.toFixed(digits);
+    }
+
+    function fmtSci(v) {
+      if (v === null || v === undefined || Number.isNaN(v)) return '—';
+      if (Math.abs(v) === 0) return '0';
+      if (Math.abs(v) < 1e-3 || Math.abs(v) >= 1e4) return v.toExponential(2);
+      return v.toFixed(5);
+    }
+
+    function runSolver() {
+      const out = document.getElementById('labOutput');
+      const mode = document.getElementById('labSelect').value;
+      const exprRaw = document.getElementById('labExpr').value.trim();
+      const paramsRaw = document.getElementById('labParams').value.trim();
+
+      let f;
+      try {
+        f = parseMathExpression(exprRaw);
+        // Probe once to ensure valid math
+        const testVal = f(0.5);
+        if (typeof testVal !== 'number') throw new Error('הביטוי לא מחזיר ערך מספרי.');
+      } catch (err) {
+        out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ שגיאה בביטוי הפונקציה</div><div>${err.message}</div></div>`;
+        return;
+      }
+
+      const parts = paramsRaw.split(/[\s,;]+/).filter(Boolean).map(Number);
+      if (parts.length < 3 || parts.some(v => Number.isNaN(v))) {
+        out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ קלט פרמטרים חסר או שגוי</div><div>יש להזין 3 מספרים מופרדים בפסיק: <code>a, b, delta</code> — למשל <code>0, 1, 0.01</code>.</div></div>`;
+        return;
+      }
+
+      const [a0, b0, delta] = parts;
+      if (a0 === b0) {
+        out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ קצוות זהים</div><div>הקצוות $a$ ו-$b$ חייבים להיות שונים זה מזה.</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+      if (delta <= 0 || delta >= 100) {
+        out.innerHTML = `<div class="callout warn"><div class="callout-title">⚠️ ערך דיוק לא תקין</div><div>הדיוק $\\delta$ חייב להיות מספר חיובי קטן (למשל $0.01$ או $0.0001$).</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+
+      const fa0 = f(a0), fb0 = f(b0);
+      if (!Number.isFinite(fa0) || !Number.isFinite(fb0)) {
+        out.innerHTML = `<div class="callout danger"><div class="callout-title">❌ ערך לא מוגדר בקצוות</div><div>הפונקציה אינה מוגדרת באחד מנקודות ההתחלה ($f(a)=${fa0}, f(b)=${fb0}$).</div></div>`;
+        renderLatexInside(out);
+        return;
+      }
+
+      const hasBracket = fa0 * fb0 < 0;
+      const hitEndpoint = fa0 === 0 || fb0 === 0;
+      const len = Math.abs(b0 - a0);
+      const exactLog = Math.log2(len / delta);
+      const nMin = Math.max(1, Math.ceil(exactLog));
+      const maxRows = 15;
+
+      // Run Bisection
+      const bisRows = [];
+      let bisRoot = null;
+      if (hasBracket) {
+        let a = Math.min(a0, b0), b = Math.max(a0, b0);
+        for (let k = 1; k <= Math.min(maxRows, Math.max(nMin, 8)); k++) {
+          const c = 0.5 * (a + b);
+          const fc = f(c);
+          const bound = len / Math.pow(2, k);
+          bisRows.push({ k, a, b, x: c, fx: fc, bound });
+          bisRoot = c;
+          if (Math.abs(fc) === 0 || bound <= delta) break;
+          if (f(a) * fc < 0) b = c;
+          else a = c;
+        }
+      }
+
+      // Run Regula Falsi
+      const rfRows = [];
+      let rfRoot = null, rfConverged = false;
+      let leftStuckCount = 0, rightStuckCount = 0;
+      if (hasBracket) {
+        let a = Math.min(a0, b0), b = Math.max(a0, b0);
+        for (let k = 1; k <= maxRows; k++) {
+          const fa = f(a), fb = f(b);
+          if (Math.abs(fb - fa) < 1e-15) break;
+          const x = b - fb * (b - a) / (fb - fa);
+          const fx = f(x);
+          rfRows.push({ k, a, b, x, fx });
+          rfRoot = x;
+          if (Math.abs(fx) < delta) { rfConverged = true; break; }
+          if (fa * fx < 0) { b = x; leftStuckCount++; }
+          else { a = x; rightStuckCount++; }
+        }
+      }
+
+      // Run Secant (always runs from x_{-1}=a0, x_0=b0!)
+      const secRows = [];
+      let secRoot = null, secConverged = false, secFailed = '';
+      {
+        let p2 = a0, p1 = b0;
+        for (let k = 1; k <= maxRows; k++) {
+          const f2 = f(p2), f1 = f(p1);
+          if (!Number.isFinite(f2) || !Number.isFinite(f1)) { secFailed = 'חריגה מתחום הגדרה'; break; }
+          if (Math.abs(f1 - f2) < 1e-15) {
+            if (Math.abs(f1) < delta) { secConverged = true; secRoot = p1; }
+            else secFailed = 'חלוקה באפס ($f(x_{i-1}) = f(x_{i-2})$)';
+            break;
+          }
+          const x = p1 - f1 * (p1 - p2) / (f1 - f2);
+          const fx = f(x);
+          if (!Number.isFinite(x) || !Number.isFinite(fx)) { secFailed = 'התבדרות ל-∞'; break; }
+          secRows.push({ k, x, fx });
+          secRoot = x;
+          if (Math.abs(fx) < delta) { secConverged = true; break; }
+          p2 = p1; p1 = x;
+        }
+      }
+
+      // Numerical check of monotonicity & concavity on [a0, b0]
+      let geomNote = '';
+      if (hasBracket) {
+        const lo = Math.min(a0, b0), hi = Math.max(a0, b0);
+        const h = (hi - lo) / 20;
+        let allInc = true, allDec = true, allConv = true, allConc = true;
+        for (let s = 1; s < 20; s++) {
+          const xs = lo + s * h;
+          const d1 = (f(xs + 0.5 * h) - f(xs - 0.5 * h)) / h;
+          const d2 = (f(xs + h) - 2 * f(xs) + f(xs - h)) / (h * h);
+          if (d1 <= 1e-9) allInc = false;
+          if (d1 >= -1e-9) allDec = false;
+          if (d2 <= 1e-7) allConv = false;
+          if (d2 >= -1e-7) allConc = false;
+        }
+        const monoTxt = allInc ? 'עולה ממש ($f\' > 0$)' : (allDec ? 'יורדת ממש ($f\' < 0$)' : 'לא מונוטונית בקטע');
+        const curvTxt = allConv ? 'קמורה ממש ($f\'\' > 0$, מיתר מעל הגרף)' : (allConc ? 'קעורה ממש ($f\'\' < 0$, מיתר מתחת לגרף)' : 'מחליפה קמירות / כמעט ליניארית');
+        let stuckTxt = '';
+        if (leftStuckCount >= 2 && rightStuckCount === 0) stuckTxt = `הקצה השמאלי $a=${lo}$ נתקע לאורך כל האיטרציות!`;
+        else if (rightStuckCount >= 2 && leftStuckCount === 0) stuckTxt = `הקצה הימני $b=${hi}$ נתקע לאורך כל האיטרציות!`;
+        geomNote = `<div class="callout tip"><div class="callout-title">📐 ניתוח גאומטרי אוטומטי בקטע $[${lo}, ${hi}]$</div><div>הפונקציה ${monoTxt} ו-${curvTxt}. ${stuckTxt}</div></div>`;
+      }
+
+      // Build badges & summary box
+      let html = '';
+      if (hitEndpoint) {
+        html += `<div class="callout tip"><div class="callout-title">🎯 אחד הקצוות הוא כבר השורש המדויק!</div><div>מתקיים $f(${fa0 === 0 ? a0 : b0}) = 0$.</div></div>`;
+      } else if (!hasBracket) {
+        html += `<div class="callout warn"><div class="callout-title">⚠️ אין כליאה ($f(a)\\cdot f(b) = ${(fa0*fb0).toFixed(4)} > 0$)</div><div>לנקודות ההתחלה $a=${a0}$ ו-$b=${b0}$ יש <strong>אותו סימן</strong>, ולכן שיטת החצייה ורגולה פלסי אינן יכולות לרוץ! <strong>שיטת המיתר</strong>, שאינה דורשת כליאה, רצה בכל זאת:</div></div>`;
+      }
+
+      html += `<div class="badge-row">`;
+      html += `<span class="badge ${hasBracket ? 'badge-green' : 'badge-amber'}">$f(${a0}) = ${fmtSci(fa0)},\\; f(${b0}) = ${fmtSci(fb0)}$</span>`;
+      if (hasBracket) {
+        html += `<span class="badge badge-blue">חצייה: $n_{\\min} = ${nMin}$ צעדים</span>`;
+        html += `<span class="badge badge-violet">רגולה פלסי: ${rfConverged ? rfRows.length + ' צעדים עד $|f|<\\delta$' : 'מעל ' + maxRows + ' צעדים (קצה תקוע!)'}</span>`;
+      }
+      html += `<span class="badge badge-green">מיתר: ${secConverged ? secRows.length + ' צעדים עד $|f|<\\delta$' : (secFailed || 'לא התכנס ב-' + maxRows + ' צעדים')}</span>`;
+      html += `</div>`;
+
+      // Summary formula box
+      if (hasBracket) {
+        const bestRoot = secConverged ? secRoot : (rfConverged ? rfRoot : bisRoot);
+        html += `<div class="formula-box success">$$ n_{\\min}^{\\text{bis}} = \\left\\lceil \\log_2\\!\\left(\\frac{${len}}{${delta}}\\right) \\right\\rceil = \\lceil ${exactLog.toFixed(3)} \\rceil = ${nMin} \\qquad | \\qquad \\tilde{z} \\approx ${fmtNum(bestRoot, 6)} $$</div>`;
+      } else if (secConverged) {
+        html += `<div class="formula-box success">$$ \\text{שיטת המיתר התכנסה ללא כליאה בתוך } ${secRows.length} \\text{ צעדים:} \\quad \\tilde{z} \\approx ${fmtNum(secRoot, 6)} $$</div>`;
+      }
+
+      // Build table according to mode
+      const totalRows = Math.max(
+        mode !== 'rf_secant' ? bisRows.length : 0,
+        mode !== 'bisection' ? rfRows.length : 0,
+        mode !== 'bisection' ? secRows.length : 0
+      );
+
+      if (totalRows > 0) {
+        html += `<div class="table-wrap"><table><thead><tr><th>$k$</th>`;
+        if (mode === 'bisection') {
+          html += `<th>קטע $[a,b]$</th><th>$x_k^b$</th><th>$f(x_k^b)$</th><th>חסם $\\frac{b-a}{2^k}$</th>`;
+        } else if (mode === 'rf_secant') {
+          html += `<th>קטע רגולה פלסי</th><th>$x_k^{rf}$</th><th>$|f(x_k^{rf})|$</th><th>$x_k^{sec}$</th><th>$|f(x_k^{sec})|$</th>`;
+        } else {
+          html += `<th>חצייה $x_k^b$</th><th>חסם חצייה</th><th>רגולה פלסי $x_k^{rf}$</th><th>$|f(x_k^{rf})|$</th><th>מיתר $x_k^{sec}$</th><th>$|f(x_k^{sec})|$</th>`;
+        }
+        html += `</tr></thead><tbody>`;
+
+        for (let idx = 0; idx < totalRows; idx++) {
+          const bR = bisRows[idx], rR = rfRows[idx], sR = secRows[idx];
+          html += `<tr><td><strong>${idx + 1}</strong></td>`;
+          if (mode === 'bisection') {
+            html += `<td class="mono">[${fmtNum(bR.a, 4)}, ${fmtNum(bR.b, 4)}]</td><td class="mono">${fmtNum(bR.x, 6)}</td><td class="mono">${fmtSci(bR.fx)}</td><td class="mono">${fmtSci(bR.bound)}</td>`;
+          } else if (mode === 'rf_secant') {
+            html += rR
+              ? `<td class="mono">[${fmtNum(rR.a, 4)}, ${fmtNum(rR.b, 4)}]</td><td class="mono">${fmtNum(rR.x, 6)}</td><td class="mono">${fmtSci(Math.abs(rR.fx))}</td>`
+              : `<td>—</td><td>—</td><td>—</td>`;
+            html += sR
+              ? `<td class="mono">${fmtNum(sR.x, 6)}</td><td class="mono">${fmtSci(Math.abs(sR.fx))}</td>`
+              : `<td>—</td><td>—</td>`;
+          } else {
+            html += bR
+              ? `<td class="mono">${fmtNum(bR.x, 6)}</td><td class="mono">${fmtSci(bR.bound)}</td>`
+              : `<td>—</td><td>—</td>`;
+            html += rR
+              ? `<td class="mono">${fmtNum(rR.x, 6)}</td><td class="mono">${fmtSci(Math.abs(rR.fx))}</td>`
+              : `<td>—</td><td>—</td>`;
+            html += sR
+              ? `<td class="mono">${fmtNum(sR.x, 6)}</td><td class="mono">${fmtSci(Math.abs(sR.fx))}</td>`
+              : `<td>—</td><td>—</td>`;
+          }
+          html += `</tr>`;
+        }
+        html += `</tbody></table></div>`;
+      }
+
+      html += geomNote;
+      out.innerHTML = html;
+      renderLatexInside(out);
+    }
+
+    function loadPreset(modeVal, exprVal, paramsVal) {
+      document.getElementById('labSelect').value = modeVal;
+      document.getElementById('labExpr').value = exprVal;
+      document.getElementById('labParams').value = paramsVal;
+      runSolver();
+    }
+
+    document.getElementById('solveBtn').addEventListener('click', runSolver);
+    document.getElementById('labExpr').addEventListener('keydown', e => { if (e.key === 'Enter') runSolver(); });
+    document.getElementById('labParams').addEventListener('keydown', e => { if (e.key === 'Enter') runSolver(); });
+    document.getElementById('labSelect').addEventListener('change', runSolver);
+
+    // ============================================================
+    // 7. Boot & KaTeX Initialization
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      drawViz(parseFloat(paramSlider.value));
+      runSolver();
+      let tries = 0;
+      const waitKatex = setInterval(() => {
+        tries++;
+        if (typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          renderLatexInside(document.body);
+        } else if (tries > 80) {
+          clearInterval(waitKatex);
+        }
+      }, 60);
+    });
+  </script>
+</body>
+</html>

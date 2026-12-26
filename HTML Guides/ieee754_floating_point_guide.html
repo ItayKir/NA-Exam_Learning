@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>המדריך המלא לאריתמטיקת נקודה צפה ותקן IEEE-754 | מבוא לאנליזה נומרית</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5fd;
+      --ink: #172033;
+      --muted: #52607a;
+      --border: #dfe6f2;
+      --primary: #2f54eb;
+      --primary-dark: #1d39c4;
+      --primary-light: #eef2ff;
+      --emerald: #0ca678;
+      --emerald-bg: #e6fcf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e03131;
+      --rose-bg: #fff5f5;
+      --violet: #7048e8;
+      --violet-bg: #f3f0ff;
+      --shadow: 0 8px 28px rgba(23, 32, 51, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16.5px;
+    }
+
+    /* Ensure math is always LTR so signs never flip in Hebrew */
+    .katex, .katex-display, .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 4px;
+      margin: 14px 0;
+    }
+
+    /* Progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--violet), var(--emerald));
+      z-index: 1001;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Nav */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    nav.nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    nav.nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    nav.nav-links a:hover,
+    nav.nav-links a.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 45%, #3730a3 100%);
+      color: #fff;
+      padding: 54px 20px 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(99, 102, 241, 0.35), transparent 40%),
+        radial-gradient(circle at 82% 75%, rgba(16, 185, 129, 0.22), transparent 45%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.9rem, 3.8vw, 2.8rem);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .hero p.lead {
+      margin: 0 0 26px;
+      max-width: 760px;
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .stat-chip strong {
+      color: #a5f3fc;
+      margin-left: 4px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1020px;
+      margin: -28px auto 64px;
+      padding: 0 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 34px;
+      margin-bottom: 28px;
+      scroll-margin-top: 78px;
+    }
+
+    @media (max-width: 680px) {
+      section.card {
+        padding: 22px 18px;
+      }
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .muted-note {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 18px 0;
+      border-right: 4px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .callout.tip {
+      border-right-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .callout.warn {
+      border-right-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .callout.danger {
+      border-right-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .callout.violet {
+      border-right-color: var(--violet);
+      background: var(--violet-bg);
+    }
+
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    /* Formula Highlight Box */
+    .formula-box {
+      background: linear-gradient(180deg, #f8faff 0%, #eff4ff 100%);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .formula-box.success {
+      background: linear-gradient(180deg, #f2fdf9 0%, #e6fcf5 100%);
+      border-color: #96f2d7;
+    }
+
+    /* Golden Rule Highlight Box */
+    .golden-rule {
+      margin-top: 26px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+      border-radius: 14px;
+      padding: 22px 24px;
+      scroll-margin-top: 86px;
+    }
+
+    .golden-rule h3 {
+      margin-top: 0;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .golden-rule .formula-box {
+      background: #fff;
+      border-color: #fcd34d;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .var-card {
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .var-card .var-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5fd;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-highlight td {
+      background: #eef2ff;
+      font-weight: 600;
+    }
+
+    /* Recipe Steps */
+    .steps-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 16px;
+      background: #fbfcff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .step-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Interactive Canvas Section */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #fcfdff;
+    }
+
+    .controls-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .slider-row {
+      margin-bottom: 16px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .metric-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 3px;
+      gap: 8px;
+    }
+
+    .metric-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-left: 6px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(47, 84, 235, 0.25);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Solver Lab */
+    .lab-controls {
+      display: grid;
+      grid-template-columns: 220px 1fr auto;
+      gap: 14px;
+      align-items: end;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .lab-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .field select,
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"] {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .field select:focus,
+    .field input[type="text"]:focus,
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 84, 235, 0.14);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(47, 84, 235, 0.28);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid #c7d7fe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lab-output {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: #fff;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: var(--emerald-bg); color: #087f5b; }
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-amber { background: var(--amber-bg); color: #b45309; }
+    .badge-violet { background: var(--violet-bg); color: var(--violet); }
+
+    /* IEEE Bit Strip Display */
+    .bit-strip-wrap {
+      direction: ltr;
+      overflow-x: auto;
+      padding: 12px 10px;
+      background: #f8faff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 14px 0;
+    }
+
+    .bit-groups {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .bit-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .bit-group-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      direction: rtl;
+    }
+
+    .bit-cells {
+      display: flex;
+      gap: 2px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .bit-cell {
+      width: 22px;
+      height: 28px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .bit-cell.sign { background: var(--rose-bg); color: var(--rose); border-color: #ffc9c9; }
+    .bit-cell.exp { background: var(--primary-light); color: var(--primary-dark); border-color: #bac8ff; }
+    .bit-cell.frac { background: var(--emerald-bg); color: #087f5b; border-color: #96f2d7; }
+    .bit-cell.frac.lsb { box-shadow: 0 0 0 2px #f59e0b; }
+
+    /* Practice Quiz Cards */
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      background: #fcfdff;
+      scroll-margin-top: 86px;
+    }
+
+    .exercise-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .exercise-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quiz-opt {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #087f5b;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
+    .quiz-feedback {
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin: 8px 0 10px;
+      min-height: 24px;
+    }
+
+    details.solution-toggle {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    details.solution-toggle summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f8faff;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.solution-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.solution-toggle summary::after {
+      content: "▼";
+      font-size: 0.78rem;
+      transition: transform 0.2s ease;
+    }
+
+    details.solution-toggle[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .solution-body {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Mistakes & Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .check-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .check-card h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 20px 40px;
+    }
+
+    @media print {
+      header.topbar, #scroll-progress, .presets, .btn, .btn-outline, input[type="range"] {
+        display: none !important;
+      }
+      body { background: #fff; }
+      section.card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">fl(x)</span>
+        <span>נקודה צפה ו-IEEE-754</span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#intuition">1. אינטואיציה</a>
+        <a href="#toolkit">2. תקן IEEE ו-ulp</a>
+        <a href="#recipe">3. המתכון המלא</a>
+        <a href="#examples">4. דוגמאות פתורות</a>
+        <a href="#lab">5. מעבדה אינטראקטיבית</a>
+        <a href="#practice">6. תרגול עצמי</a>
+        <a href="#pitfalls">7. מלכודות למבחן</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-pill">מבוא לאנליזה נומרית • תרגול 2 • הכנה מלאה למבחן</div>
+      <h1>איך פותרים כל תרגיל באריתמטיקת נקודה צפה ותקן IEEE-754 — מאפס עד מאה</h1>
+      <p class="lead">
+        למה המספר $0.1$ אינו מדויק במחשב, מתי מספרים שלמים "נבלעים" בחיבור, איך פועל שובר השוויון לזוגי (Round to Nearest Even), ואיך פותרים במהירות ובאפס טעויות כל שאלה על IEEE-754 Single, מרווחי $\text{ulp}$, אי-אסוציאטיביות ולולאות חיבור.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-chip"><strong>5 מתוך 12 מבחנים</strong> (6 שאלות סה"כ — נושא פתיחה קלאסי!)</div>
+        <div class="stat-chip"><strong>הכלי המרכזי:</strong> פורמט IEEE Single, מרווח $\text{ulp}(x)=2^{e-23}$ וכללי עיגול</div>
+        <div class="stat-chip"><strong>כולל:</strong> הדמיית 32 ביטים וצפיפות + ממיר IEEE בדיוק אינסופי</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================================================ -->
+    <!-- SECTION 1: INTUITION & VISUAL LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="intuition">
+      <span class="section-tag">חלק 1 • האינטואיציה</span>
+      <h2>למה המספרים במחשב צפופים ליד האפס ודלילים כשהם גדלים?</h2>
+      <p>
+        במתמטיקה יש אינסוף מספרים ממשיים בין $0$ ל-$1$, אך למחשב יש זיכרון סופי (למשל 32 ביטים ב-Single). כדי לייצג גם מספרים זעירים וגם ענקיים, המחשב משתמש ב<strong>כתיב מדעי בנקודה צפה</strong> — מערכת $F(\beta, t, L, U)$ המוגדרת (כפי שלמדנו בתרגול 2) כך:
+      </p>
+
+      <div class="formula-box">
+        $$ F(\beta, t, L, U) = \left\{\, x \;\middle|\; x = \pm b_1 . b_2 \dots b_t \cdot \beta^e,\;\; b_i \in \{0,\dots,\beta-1\},\;\; L \le e \le U \,\right\} $$
+      </div>
+
+      <p>
+        בקורס מתמקדים ב<strong>ייצוג נורמלי</strong>, שבו הספרה המובילה שונה מאפס ($b_1 > 0$). בבינארי ($\beta = 2$) הספרה המובילה היא תמיד <strong>$1$</strong> — ולכן המחשב <em>חוסך ביט</em> ולא שומר אותה בזיכרון! שימו לב לשתי תופעות גאומטריות קריטיות שנובעות מהייצוג הזה:
+        (1) <strong>צפיפות משתנה:</strong> בכל מקבץ $[2^e, 2^{e+1})$ יש בדיוק אותה כמות של מספרים ניתנים לייצוג, ולכן בכל פעם שחוצים חזקה של $2$, המרחק בין מספרים עוקבים <strong>מכפיל את עצמו</strong>;
+        (2) <strong>ריווח סביב האפס:</strong> המספר החיובי המנורמל הקטן ביותר הוא $x_s = 1.00\dots 0 \cdot 2^L = 2^L$, כך שנוצר "חור" $(-2^L, 2^L)$ סביב $0$ (שבו נדרשים מספרים לא-מנורמלים).
+      </p>
+
+      <h3>מעבדה ויזואלית: פירוק 32 ביטים, צפיפות המקבצים ותקריב $\text{ulp}$</h3>
+      <p class="muted-note">
+        הזיזו את הסליידר או לחצו על הדוגמאות המוכנות כדי לראות בזמן אמת: (למעלה) 32 הביטים ב-IEEE Single, (באמצע) פיזור המספרים הלא-אחיד על ציר המספרים, ו-(למטה) תקריב של $x$ בין שני שכניו המיוצגים — השוואה בין <strong>קטימה</strong> ל<strong>עיגול לקרוב ביותר</strong>.
+      </p>
+
+      <div class="viz-grid">
+        <div class="canvas-box">
+          <canvas id="vizCanvas" class="viz-canvas" width="560" height="350"></canvas>
+        </div>
+        <div class="controls-panel">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>המספר האמיתי $x$:</span>
+              <span class="mono" id="paramValLabel" style="color: var(--primary); font-size: 1.05rem;">0.10</span>
+            </div>
+            <input type="range" id="paramSlider" min="0.10" max="15.90" step="0.01" value="0.10" />
+            <div class="btn-group">
+              <button class="btn-outline" onclick="setVizParam(0.1)">0.1 (עולה)</button>
+              <button class="btn-outline" onclick="setVizParam(1.3)">1.3 (יורד)</button>
+              <button class="btn-outline" onclick="setVizParam(1.5)">1.5 (מדויק)</button>
+              <button class="btn-outline" onclick="setVizParam(12.6)">12.6 (מקבץ $2^3$)</button>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#172033"></span>מקבץ ומרווח $\text{ulp}$</span>
+              <span class="mono" id="metricExact"></span>
+            </div>
+            <div class="metric-sub" id="metricBinadeSub"></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#e03131"></span>קטימה (Chopping)</span>
+              <span class="mono" id="metricA"></span>
+            </div>
+            <div class="metric-sub">שגיאה מוחלטת: <span class="mono" id="metricAErr" style="color:#e03131; font-weight:700;"></span></div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span><span class="dot" style="background:#0ca678"></span>עיגול לקרוב (IEEE)</span>
+              <span class="mono" id="metricB"></span>
+            </div>
+            <div class="metric-sub">שגיאה מוחלטת: <span class="mono" id="metricBErr" style="color:#0ca678; font-weight:700;"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: CORE TOOLKIT & REFERENCE TABLE                    -->
+    <!-- ============================================================ -->
+    <section class="card" id="toolkit">
+      <span class="section-tag">חלק 2 • ארגז הכלים</span>
+      <h2>תקן IEEE-754, מרווח $\text{ulp}$ וכללי עיגול מול קטימה</h2>
+      <p>
+        בתקן <strong>IEEE-754</strong>, כל מספר מנורמל נשמר בשלושה שדות — סימן ($\text{sign}$), אקספוננט מוזז ($\widehat{\text{exponent}}$), ושבר ($\text{fraction}$). האקספוננט האמיתי מתקבל מהחסרת ה-$\text{bias}$, כלומר $\widehat{\text{exponent}} = e + \text{bias}$:
+      </p>
+
+      <div class="formula-box">
+        $$ x = (-1)^{\text{sign}} \cdot (1.\text{fraction})_2 \cdot 2^{e}, \qquad e = \widehat{\text{exponent}} - \text{bias} $$
+      </div>
+
+      <p class="muted-note">
+        <strong>הערת סימון מתרגול 2:</strong> במערכת כללית $F(2, t, L, U)$ האות $t$ מציינת את סך הספרות המשמעותיות ($1.b_2\dots b_t$), אך כשעובדים ישירות עם שדה ה-<code>Fraction</code> ב-IEEE-754 (כמו בשאלה 1 בתרגול 2) נוח לסמן את אורך שדה השבר השמור ב-$f = 23$ ב-Single (ו-$f = 52$ ב-Double) — כך שבסה"כ יש $f+1 = 24$ ספרות בינאריות משמעותיות כולל ה-$1$ הנסתר!
+      </p>
+
+      <h3>טבלת השוואה מהירה: IEEE-754 Single מול Double</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>פורמט</th>
+              <th>Sign</th>
+              <th>Exponent</th>
+              <th>Fraction ($f$)</th>
+              <th>bias</th>
+              <th>טווח $e$ מנורמל</th>
+              <th>מרווח $\text{ulp}(x)$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-highlight">
+              <td><strong>Single (32 bit) — מוקד המבחנים!</strong></td>
+              <td>1 ביט <span class="mono">[31]</span></td>
+              <td>8 ביטים <span class="mono">[30–23]</span></td>
+              <td>23 ביטים <span class="mono">[22–0]</span></td>
+              <td>$127$</td>
+              <td>$-126 \le e \le 127$</td>
+              <td>$2^{e - 23}$</td>
+            </tr>
+            <tr>
+              <td>Double (64 bit)</td>
+              <td>1 ביט <span class="mono">[63]</span></td>
+              <td>11 ביטים <span class="mono">[62–52]</span></td>
+              <td>52 ביטים <span class="mono">[51–0]</span></td>
+              <td>$1023$</td>
+              <td>$-1022 \le e \le 1023$</td>
+              <td>$2^{e - 52}$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>ערכים שמורים, $\text{ulp}$ וכללי העיגול</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>מצב / כלל</th>
+              <th>הגדרה מדויקת (ב-Single)</th>
+              <th>משמעות מעשית למבחן</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ערכים מיוחדים באקספוננט</strong></td>
+              <td>$\widehat{e} = 0$ (הכל אפסים) <br/> $\widehat{e} = 255$ (הכל אחדות)</td>
+              <td>$\widehat{e}=0$: אפס (כש-$\text{fraction}=0$) או לא-מנורמל.<br/>$\widehat{e}=255$: $\pm\infty$ (כש-$\text{fraction}=0$) או $\text{NaN}$.</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong>הפרש בין עוקבים ($\text{ulp}$)</strong></td>
+              <td>$x_{\text{next}} - x = 2^{e - 23}$</td>
+              <td>נכון <strong>גם בתוך המקבץ</strong> וגם במעבר מקצה המקבץ $1.11\dots 1 \cdot 2^e$ ל-$1.00\dots 0 \cdot 2^{e+1}$! (שאלה 1 בתרגול 2).</td>
+            </tr>
+            <tr>
+              <td><strong>קטימה (Chopping)</strong></td>
+              <td>זורקים את השארית $r \in [0, \text{ulp})$</td>
+              <td>שגיאה מוחלטת $< 2^{e-23}$, שגיאה יחסית $< 2^{-23}$ (מעגל תמיד לכיוון $0$).</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong>עיגול לקרוב (Round to Even)</strong></td>
+              <td>משווים את $r$ למחצית $\frac{1}{2}\text{ulp} = 2^{e-24}$</td>
+              <td>$r < 2^{e-24} \Rightarrow$ מטה; $r > 2^{e-24} \Rightarrow$ מעלה; <strong>$r = 2^{e-24}$ (תיקו) $\Rightarrow$ למועמד שהביט האחרון שלו הוא $0$ (זוגי)</strong>. שגיאה יחסית $\le 2^{-24}$.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 הערה מתרגול 2: מתי עוד נופלת הדיוק? איבוד משמעות (Loss of Significance)</div>
+        <div>
+          למרות שהמבחנים בשנים האחרונות מתמקדים בעיקר בייצוג IEEE Single, מרווחי $\text{ulp}$, עיגול/קטימה וחיבור בלולאות, כדאי לזכור מהחלק השני של תרגול 2 ש<strong>חיסור שני מספרים קרובים מאוד</strong> מאפס ספרות מובילות במנטיסה ומקפיץ את השגיאה היחסית. שלושת השכתובים הקלאסיים למניעת LOS:
+          <ul style="margin: 8px 0 0; padding-right: 20px;">
+            <li><strong>צמוד (עבור $x \gg 1$):</strong> $\sqrt{x^2+1} - x = \dfrac{1}{\sqrt{x^2+1} + x}$</li>
+            <li><strong>לוגריתמים (עבור $x \approx y$):</strong> $\log(x) - \log(y) = \log\!\left(\dfrac{x}{y}\right)$</li>
+            <li><strong>טריגונומטריה (עבור $x \approx \pi k$):</strong> $\sin(x) - \tan(x) = \tan(x)(\cos(x)-1) = -\dfrac{\tan(x)\sin^2(x)}{\cos(x)+1}$ (האמצעי ל-$k$ אי-זוגי, הימני ל-$k$ זוגי).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: STEP-BY-STEP RECIPE + GOLDEN RULE                 -->
+    <!-- ============================================================ -->
+    <section class="card" id="recipe">
+      <span class="section-tag">חלק 3 • המתכון המנצח</span>
+      <h2>אלגוריתם 5 השלבים לפתרון כל תרגיל (עובד ב-100% מהמקרים!)</h2>
+      <p>בין אם נדרש לקודד מספר ל-32 ביטים, לבדוק ייצוג מדויק, להכריע אי-שוויון עם עיגול או לעקוב אחרי לולאה — פועלים בדיוק לפי הסדר הבא:</p>
+
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>נרמול לבינארי ומציאת האקספוננט האמיתי $e$</h4>
+            <p>
+              כתבו את המספר (או האיבר הדומיננטי בו) כסכום חזקות של $2$ והזיזו את הנקודה מיד ימינה מה-$1$ המוביל:
+              $$|x| = (1.b_1 b_2 \dots)_2 \cdot 2^e, \qquad e = \lfloor \log_2 |x| \rfloor \quad (\text{כלומר } 2^e \le |x| < 2^{e+1})$$
+              וודאו ש-$e$ בטווח המנורמל: $-126 \le e \le 127$ ב-Single (ואז האקספוננט השמור הוא $\widehat{e} = e + 127$).
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>חישוב המרווח המקומי $\text{ulp}(x)$ ומחציתו</h4>
+            <p>
+              מרגע שמצאתם את $e$, המרווח בין שני מספרים עוקבים במקבץ של $x$ הוא אוטומטית:
+              $$\text{ulp}(x) = 2^{e - 23}, \qquad \frac{1}{2}\text{ulp}(x) = 2^{e - 24}$$
+              (ב-Double מחליפים $23 \leftarrow 52$ ו-$24 \leftarrow 53$).
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>בדיקת ייצוג מדויק (או בידוד השארית המושמטת $r$)</h4>
+            <p>
+              אם ל-$x$ יש הרחבה בינארית סופית מהחזקה הגבוהה $2^e$ ועד הנמוכה $2^k$, הוא מיוצג <strong>במדויק</strong> ב-Single אם ורק אם:
+              $$e - k \le 23 \quad \text{וגם} \quad -126 \le e \le 127$$
+              אם יש ספרות מעבר לביט ה-23 (או שההרחבה אינסופית, כמו ב-$0.1$), פצלו את המספר ל-$x = x_{\text{chop}} + r$ כאשר $0 \le r < 2^{e-23}$.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>הפעלת כלל הקטימה או העיגול (ובשרשרת פעולות — שלב אחר שלב!)</h4>
+            <p>
+              <strong>בקטימה:</strong> משאירים $x_{\text{chop}}$.
+              <strong>בעיגול לקרוב (IEEE-754):</strong> משווים את $r$ ל-$2^{e-24}$. אם $r > 2^{e-24}$ מוסיפים $2^{e-23}$; אם $r < 2^{e-24}$ נשארים ב-$x_{\text{chop}}$; אם <strong>$r = 2^{e-24}$ בדיוק</strong> — בודקים את הביט ה-23 (LSB) של $x_{\text{chop}}$: אם הוא <code>0</code> נשארים, אם הוא <code>1</code> מעגלים מעלה (כדי שיהפוך ל-<code>0</code>).
+              בביטויים עם כמה פעולות, <strong>מפעילים $\text{fl}(\cdot)$ אחרי כל פעולה בודדת</strong>!
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>סגירה ובדיקת שפיות (כולל בדיקת שפיות)</h4>
+            <p>
+              בדקו שלושה דברים ב-20 שניות: (1) האם המכנה המצומצם של מספר שטענתם שהוא מדויק הוא חזקה של $2$? (אם יש גורם ראשוני אחר כמו $3$ או $5$ — הוא לעולם אינו מדויק!); (2) האם בקידוד 32 ביטים שובצו ספרות השבר ב<strong>שמאל</strong> שדה ה-<code>Fraction</code>?; (3) האם שגיאת העיגול אכן $\le 2^{e-24}$?
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout violet">
+        <div class="callout-title">🔄 הווריאנט שחוזר במבחנים: אי-אסוציאטיביות וחיבור חוזר בלולאות!</div>
+        <div>
+          מכיוון שכל פעולה עוברת עיגול בנפרד, חיבור בנקודה צפה <strong>אינו אסוציאטיבי</strong>:
+          $$(a \oplus b) \oplus c \neq a \oplus (b \oplus c)$$
+          <strong>דוגמה קלאסית ללולאה שנתקעת:</strong> אם מאתחלים $S = 1$ ומוסיפים בכל איטרציה $\delta = 2^{-24}$, כבר באיטרציה הראשונה $1 + 2^{-24}$ נמצא בדיוק בחצי המרווח בין $1$ (ביט תחתון <code>0</code>, זוגי) ל-$1 + 2^{-23}$ (ביט תחתון <code>1</code>, אי-זוגי), ולכן $\text{fl}(1 + 2^{-24}) = 1$! גם אחרי מיליון איטרציות $S$ יישאר $1$.
+          <br/><strong>כלל זהב לסכימה:</strong> כשסוכמים מספרים בגדלים שונים — סוכמים תמיד <strong>מהקטן לגדול</strong>, כדי שהקטנים יצטברו מעל סף חצי ה-$\text{ulp}$ של המספר הגדול לפני שמחברים אותם אליו!
+        </div>
+      </div>
+
+      <!-- Golden Rule Box -->
+      <div class="golden-rule" id="golden-rule">
+        <h3>✨ כלל הזהב למבחן: חיזוי בזק של ייצוג מדויק וסף הבליעה $\text{fl}(2^e + \Delta) > 2^e$</h3>
+        <p>בשאלות אמריקאיות על IEEE-754 Single, שני התנאים הבאים פותרים $80\%$ מהשאלות ב-10 שניות בלי להמיר עשרות ספרות לבינארי:</p>
+
+        <div class="var-grid">
+          <div class="var-card">
+            <strong style="color: var(--primary); font-size: 1.05rem;">$e = \lfloor \log_2 |x| \rfloor$</strong>
+            <div class="var-desc">האקספוננט האמיתי של המספר (קובע מיד $\text{ulp} = 2^{e-23}$ וחצי-מרווח $2^{e-24}$).</div>
+          </div>
+          <div class="var-card">
+            <strong style="color: var(--violet); font-size: 1.05rem;">$k$ או $\Delta$</strong>
+            <div class="var-desc">$2^k$ היא החזקה הנמוכה ביותר שאינה אפס במספר; $\Delta > 0$ היא התוספת הקטנה שמוסיפים ל-$2^e$.</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          $$
+          \begin{aligned}
+          &\text{1. ייצוג מדויק ב-Single:} && x = \pm \frac{m}{2^a}\;(m\text{ אי-זוגי}) \iff m < 2^{24}\;\;(\text{שקול ל- } e - k \le 23) \;\text{ וגם }\; -126 \le e \le 127 \\[6pt]
+          &\text{2. סף שינוי בעיגול (IEEE):} && \text{fl}_{\text{round}}(2^e + \Delta) > 2^e \iff \Delta > 2^{e - 24} \qquad (\text{אי-שוויון חד!}) \\[6pt]
+          &\text{3. סף שינוי בקטימה (Chop):} && \text{fl}_{\text{chop}}(2^e + \Delta) > 2^e \iff \Delta \ge 2^{e - 23}
+          \end{aligned}
+          $$
+        </div>
+
+        <div class="callout tip" style="margin: 14px 0; background: #fff;">
+          <div class="callout-title">🏆 למה האי-שוויון ב-Round הוא חד ($\Delta > 2^{e-24}$ ולא $\ge$)?</div>
+          <div>
+            לכל חזקה של שתיים $2^e = 1.\underbrace{00\dots 0}_{23}\cdot 2^e$, הביט התחתון (LSB) הוא <strong><code>0</code> (זוגי)</strong>! לכן בדיוק בשוויון $\Delta = 2^{e-24}$, כלל שובר השוויון לזוגי מחזיר אותנו <strong>מטה אל $2^e$</strong>, ורק עבור $\Delta$ הגדול <em>ממש</em> מ-$2^{e-24}$ מתבצע עיגול מעלה ל-$2^e + 2^{e-23}$.
+          </div>
+        </div>
+
+        <p style="font-size: 0.92rem; color: #92400e; margin: 12px 0 0;">
+          <strong>⚠️ סייג חשוב למבחן:</strong> האי-שוויון החד $\Delta > 2^{e-24}$ נכון עבור מספר בסיס בעל <strong>LSB = <code>0</code></strong> (כמו $2^e$ או $1$). אם מספר הבסיס הוא בעל <strong>LSB = <code>1</code></strong> (למשל $x = 1 + 2^{-23}$), אז בנקודת האמצע $\Delta = 2^{e-24}$ העיגול לזוגי דווקא קופץ <strong>מעלה</strong> — ואז התנאי הוא $\Delta \ge 2^{e-24}$!
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: WORKED EXAMPLES (3 TABS)                          -->
+    <!-- ============================================================ -->
+    <section class="card" id="examples">
+      <span class="section-tag">חלק 4 • דוגמאות פתורות מלאות</span>
+      <h2>3 דוגמאות מפתח — מהתרגול ומסגנון המבחנים</h2>
+      <p>עברו בין הטאבים כדי לראות איך אותו מתכון פותר בצורה חלקה קידוד ביטים, ייצוג מדויק, סף עיגול ואי-אסוציאטיביות בלולאות:</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" onclick="openTab(event, 'ex1')">דוגמה 1: קידוד וייצוג מדויק (תרגול 2)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex2')">דוגמה 2: סף עיגול $2^n+n^2 > 2^n$ (תרגול 2)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex3')">דוגמה 3: אי-אסוציאטיביות ולולאה (סגנון מבחן)</button>
+      </div>
+
+      <!-- EXAMPLE 1 -->
+      <div class="tab-pane active" id="ex1">
+        <div class="callout">
+          <div class="callout-title">📌 מהתרגול (תרגול 2 — דוגמת קידוד + שאלה 2)</div>
+          <div>
+            <strong>א.</strong> מצאו את ייצוג ה-32 ביטים בתקן IEEE-754 Single של $x = -17$.<br/>
+            <strong>ב.</strong> נתון $y = 2^m + 2^{-m}$ כאשר $m$ מספר שלם חיובי. מהו הערך המקסימלי של $m$ שעבורו ניתן לייצג את $y$ באופן מדויק ב-IEEE Single?
+          </div>
+        </div>
+
+        <h3>סעיף א': קידוד $x = -17$ ב-32 ביטים</h3>
+        <p><strong>שלב 1 — סימן ונרמול לבינארי:</strong> מכיוון ש-$x < 0$, ביט הסימן הוא $\text{sign} = 1$. נמיר את $17$ לבינארי וננרמל:</p>
+        $$17 = 16 + 1 = (10001)_2 = (1.0001)_2 \cdot 2^4 \implies e = 4$$
+        <p><strong>שלב 2 — חישוב האקספוננט המנורמל ($\widehat{e} = e + \text{bias}$):</strong> ב-Single מתקיים $\text{bias} = 127$, ולכן:</p>
+        $$\widehat{e} = 4 + 127 = 131 = 128 + 2 + 1 = (10000011)_2$$
+        <p><strong>שלב 3 — שיבוץ שדה ה-Fraction (23 ביטים, צמוד לשמאל!):</strong> הספרות מימין לנקודה הן <code>0001</code>, ומרפדים ב-19 אפסים מימין:</p>
+        <div class="bit-strip-wrap">
+          <div class="bit-groups">
+            <div class="bit-group">
+              <div class="bit-group-label">Sign (1)</div>
+              <div class="bit-cells"><span class="bit-cell sign">1</span></div>
+            </div>
+            <div class="bit-group">
+              <div class="bit-group-label">Exponent (8) = 131</div>
+              <div class="bit-cells">
+                <span class="bit-cell exp">1</span><span class="bit-cell exp">0</span><span class="bit-cell exp">0</span><span class="bit-cell exp">0</span><span class="bit-cell exp">0</span><span class="bit-cell exp">0</span><span class="bit-cell exp">1</span><span class="bit-cell exp">1</span>
+              </div>
+            </div>
+            <div class="bit-group">
+              <div class="bit-group-label">Fraction (23)</div>
+              <div class="bit-cells">
+                <span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">1</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac">0</span><span class="bit-cell frac lsb">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3>סעיף ב': $m$ מקסימלי עבור $y = 2^m + 2^{-m}$</h3>
+        <p>נכתוב את $y$ בצורה בינארית מנורמלת: החזקה המובילה היא $e = m$ והחזקה הנמוכה היא $k = -m$:</p>
+        $$y = 2^m + 2^{-m} = 2^m \cdot (1 + 2^{-2m}) = (1.\underbrace{00\dots 0}_{2m-1}1)_2 \cdot 2^m$$
+        <p>הספרה <code>1</code> האחרונה נמצאת במקום ה-$2m$ מימין לנקודה. כדי שכל הספרות ייכנסו ל-23 ביטי ה-<code>Fraction</code> (שלב 3 במתכון), נדרוש:</p>
+        $$e - k \le 23 \iff m - (-m) \le 23 \iff 2m \le 23 \iff m \le 11.5$$
+        <p>מכיוון ש-$m$ שלם (וגם $e = 11 \in [-126, 127]$ תקין לחלוטין), נקבל:</p>
+
+        <div class="formula-box success">
+          $$ \text{א. } \texttt{1 | 10000011 | 00010000000000000000000} \qquad\qquad \text{ב. } m_{\max} = 11 $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות:</strong> בסעיף א', $(-1)^1 \cdot (1 + 2^{-4}) \cdot 2^{131-127} = -(1 + \frac{1}{16})\cdot 16 = -17$ ✓. בסעיף ב', עבור $m=11$ מתקיים $\text{ulp}(2^{11}) = 2^{11-23} = 2^{-12}$, ואילו $2^{-11} = 2 \cdot \text{ulp}$ (מיוצג במדויק!); עבור $m=12$ מתקיים $\text{ulp}(2^{12}) = 2^{-11}$, ולכן $2^{-12} = \frac{1}{2}\text{ulp}$ כבר לא נכנס למנטיסה ✓.
+        </p>
+      </div>
+
+      <!-- EXAMPLE 2 -->
+      <div class="tab-pane" id="ex2">
+        <div class="callout">
+          <div class="callout-title">📌 מהתרגול (תרגול 2 — שאלה 3)</div>
+          <div>
+            עובדים במערכת IEEE-754 Single עם עיגול לקרוב ביותר (שובר שוויון לזוגי). מהו ה-$n$ הגדול ביותר מבין האפשרויות $\{30,\; 33,\; 34,\; 37\}$ שעבורו מתקיים במחשב:
+            $$\text{fl}(2^n + n^2) > 2^n$$
+          </div>
+        </div>
+
+        <h3>שלבים 1–3: שימוש בכלל הזהב ($\text{ulp}$ וחצי-$\text{ulp}$)</h3>
+        <p>
+          עבור כל $n$ מבין האפשרויות, $n^2 \ll 2^n$, ולכן $2^n + n^2$ שייך למקבץ של $e = n$.
+          המספר $2^n = 1.\underbrace{00\dots 0}_{23}\cdot 2^n$ הוא בעל ביט תחתון <strong><code>0</code> (זוגי)</strong>, המרווח במקבץ הוא $\text{ulp}(2^n) = 2^{n-23}$, ומחצית המרווח היא $2^{n-24}$.
+          לכן לפי <a href="#golden-rule" style="color: var(--primary); font-weight: 700;">כלל הזהב</a>, האי-שוויון מתקיים אם ורק אם התוספת $\Delta = n^2$ גדולה <em>ממש</em> ממחצית המרווח:
+        </p>
+        $$\text{fl}(2^n + n^2) > 2^n \iff n^2 > 2^{n - 24}$$
+
+        <h3>שלב 4: בדיקת כל ארבע האפשרויות בטבלה</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>$n$</th>
+                <th>התוספת $\Delta = n^2$</th>
+                <th>$\text{ulp} = 2^{n-23}$</th>
+                <th>סף חצי-$\text{ulp} = 2^{n-24}$</th>
+                <th>השוואה והכרעה בעיגול</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>$30$</td>
+                <td>$900$</td>
+                <td>$2^7 = 128$</td>
+                <td>$2^6 = 64$</td>
+                <td>$900 > 64$ (וגם $> \text{ulp}$) $\Rightarrow$ <strong>מתקיים ✓</strong></td>
+              </tr>
+              <tr>
+                <td>$33$</td>
+                <td>$1089$</td>
+                <td>$2^{10} = 1024$</td>
+                <td>$2^9 = 512$</td>
+                <td>$1089 > 512$ (וגם $> \text{ulp}$) $\Rightarrow$ <strong>מתקיים ✓</strong></td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>$34$</strong></td>
+                <td><strong>$1156$</strong></td>
+                <td><strong>$2^{11} = 2048$</strong></td>
+                <td><strong>$2^{10} = 1024$</strong></td>
+                <td><strong>$1156 > 1024$ $\Rightarrow$ מתעגל מעלה ל-$2^{34}+2048$! מתקיים ✓</strong></td>
+              </tr>
+              <tr>
+                <td>$37$</td>
+                <td>$1369$</td>
+                <td>$2^{14} = 16384$</td>
+                <td>$2^{13} = 8192$</td>
+                <td>$1369 < 8192$ $\Rightarrow$ מתעגל מטה ל-$2^{37}$ ✗</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <strong>שימו לב למלכודת ב-$n = 34$:</strong> המנטיסה לפני העיגול כולה אפסים (כי $1156 < 2048 = \text{ulp}$), כך שבקטימה התנאי <em>לא</em> היה מתקיים! אבל מכיוון ש-$34^2 = 1156 > 1024 = 2^{10}$, החלק המושמט עובר את קו האמצע וגורם לעיגול <strong>כלפי מעלה</strong> אל $1.\underbrace{0\dots 01}_{23}\cdot 2^{34}$.
+        </p>
+
+        <div class="formula-box success">
+          $$ n_{\max} = 34 $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות:</strong> נבדוק גם את $n = 35$: $35^2 = 1225 < 2^{35-24} = 2048$, כך שכבר ב-$n=35$ הסכום מתעגל מטה ל-$2^{35}$. לכן $n=34$ הוא אכן המקסימלי גם מבין כל השלמים (ולא רק מהאפשרויות הנתונות)!
+        </p>
+      </div>
+
+      <!-- EXAMPLE 3 -->
+      <div class="tab-pane" id="ex3">
+        <div class="callout">
+          <div class="callout-title">📌 שאלה בסגנון מבחן: אי-אסוציאטיביות, שובר שוויון וחיבור בלולאה</div>
+          <div>
+            עובדים במערכת IEEE-754 Single עם עיגול לקרוב ביותר (שובר שוויון לזוגי). מגדירים $a = 2^{25}$, $b = 2$ ו-$c = 2$.<br/>
+            <strong>א.</strong> חשבו את $(a \oplus b) \oplus c$ לעומת $a \oplus (b \oplus c)$.<br/>
+            <strong>ב.</strong> מה יהיה ערך המשתנה <code>S</code> (מסוג <code>float</code> Single) בסיום הלולאה:
+            <span class="mono" style="background:#fff; padding:2px 8px; border-radius:6px; border:1px solid #dfe6f2;">S = 2^25; for k = 1 to 1000: S = S + 2;</span>
+          </div>
+        </div>
+
+        <h3>שלב 1 + 2: מציאת $\text{ulp}$ וספי העיגול של $a = 2^{25}$</h3>
+        <p>
+          עבור $a = 2^{25}$, האקספוננט הוא $e = 25$, ולכן:
+          $$\text{ulp}(2^{25}) = 2^{25 - 23} = 2^2 = 4, \qquad \frac{1}{2}\text{ulp}(2^{25}) = 2^{25 - 24} = 2$$
+          כלומר המספר העוקב אחרי $2^{25}$ הוא $2^{25} + 4$. בנוסף, המנטיסה של $2^{25}$ היא $1.\underbrace{00\dots 00}_{23}$ — הביט התחתון שלה הוא <strong><code>0</code> (זוגי)</strong>, בעוד של-$2^{25} + 4$ הביט התחתון הוא <strong><code>1</code> (אי-זוגי)</strong>.
+        </p>
+
+        <h3>שלב 3 + 4: חישוב שתי הדרכים בסעיף א'</h3>
+        <ul style="margin: 8px 0 14px; padding-right: 20px;">
+          <li>
+            <strong>חישוב $(a \oplus b) \oplus c$:</strong>
+            הסכום המדויק $a + b = 2^{25} + 2$ יושב <strong>בדיוק באמצע</strong> בין $2^{25}$ (זוגי) ל-$2^{25} + 4$ (אי-זוגי).
+            לפי כלל שובר השוויון לזוגי, $a \oplus b = \text{fl}(2^{25} + 2) = 2^{25}$.
+            בפעולה השנייה אנו שוב מחשבים $\text{fl}(2^{25} + 2) = 2^{25}$.
+          </li>
+          <li>
+            <strong>חישוב $a \oplus (b \oplus c)$:</strong>
+            קודם מחשבים $b \oplus c = \text{fl}(2 + 2) = 4$ (מדויק!).
+            לאחר מכן מחשבים $a \oplus 4 = \text{fl}(2^{25} + 4) = 2^{25} + 4$ (מדויק, כי $4 = \text{ulp}(2^{25})$!).
+          </li>
+        </ul>
+
+        <h3>סעיף ב': מעקב אחרי הלולאה</h3>
+        <p>
+          באיטרציה $k = 1$ מתבצע $S \leftarrow \text{fl}(2^{25} + 2) = 2^{25}$. מכיוון שערך <code>S</code> לא השתנה כלל, כל אחת מ-999 האיטרציות הבאות מבצעת בדיוק את אותה פעולה — והלולאה <strong>נתקעת לחלוטין</strong> ב-$2^{25}$!
+        </p>
+        <p class="muted-note">
+          <strong>תוספת מחכימה למבחן:</strong> ומה אם הלולאה הייתה מתחילה ב-$S = 2^{25} + 4$ (ביט תחתון <code>1</code>, אי-זוגי)? בצעד $k=1$ התיקו $2^{25}+6$ היה מתעגל <strong>מעלה</strong> לזוגי $2^{25}+8$, ומהצעד $k=2$ ואילך היא הייתה נתקעת ב-$2^{25}+8$!
+        </p>
+
+        <div class="formula-box success">
+          $$ \text{א. } (a \oplus b) \oplus c = 2^{25} \;\neq\; 2^{25} + 4 = a \oplus (b \oplus c) \qquad\qquad \text{ב. } S_{\text{final}} = 2^{25} $$
+        </div>
+        <p class="muted-note">
+          <strong>בדיקת שפיות:</strong> בסעיף א' רואים בעיניים שסכימה מהקטן לגדול ($b+c$ קודם) מנעה את הבליעה ונתנה תוצאה מדויקת, בעוד סכימה משמאל לימין איבדה את כל התוספת $4$ ✓.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: INTERACTIVE SOLVER LAB                            -->
+    <!-- ============================================================ -->
+    <section class="card" id="lab">
+      <span class="section-tag">חלק 5 • מעבדה אינטראקטיבית</span>
+      <h2>ממיר ומנתח IEEE-754 בדיוק מתמטי מלא (מנוע שברים מדויק)</h2>
+      <p>
+        הזינו כל מספר עשרוני, שבר או ביטוי בחזקות של $2$ (כמו <code>-17</code>, <code>0.1</code>, <code>2^34 + 34^2</code>, <code>1 + 2^-24</code> או <code>13/64</code>). המחשבון מנתח את המספר באמצעות אריתמטיקת שברים מדויקת (<code>BigInt</code> — ללא שגיאת חישוב של JS!), מציג את פירוק הביטים, בודק ייצוג מדויק ומשווה בין עיגול לקרוב (כולל שובר שוויון לזוגי) לבין קטימה.
+      </p>
+
+      <div class="lab-controls">
+        <div class="field">
+          <label for="labSelect">פורמט IEEE-754</label>
+          <select id="labSelect">
+            <option value="single" selected>Single (32-bit, f=23, bias=127)</option>
+            <option value="double">Double (64-bit, f=52, bias=1023)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="labInput">הזינו מספר או ביטוי (תומך ב-<code>+ - * / ^ ( )</code>)</label>
+          <input type="text" id="labInput" value="2^34 + 34^2" placeholder="למשל: -17, 0.1, 2^11 + 2^-11, 1 + 2^-24" />
+        </div>
+        <button class="btn" id="solveBtn">נתח והצג שלבים</button>
+      </div>
+
+      <div class="presets">
+        <span class="presets-label">תרגילים מוכנים לבדיקה:</span>
+        <button class="btn-outline" onclick="loadPreset('single', '-17')">תרגול 2: -17</button>
+        <button class="btn-outline" onclick="loadPreset('single', '2^11 + 2^-11')">מדויק: 2^11 + 2^-11</button>
+        <button class="btn-outline" onclick="loadPreset('single', '2^34 + 34^2')">תרגול 2: 2^34 + 34^2</button>
+        <button class="btn-outline" onclick="loadPreset('single', '1 + 2^-24')">תיקו (LSB=0): 1 + 2^-24</button>
+        <button class="btn-outline" onclick="loadPreset('single', '1 + 2^-23 + 2^-24')">תיקו (LSB=1): 1+2^-23+2^-24</button>
+        <button class="btn-outline" onclick="loadPreset('single', '0.1')">מחזורי: 0.1</button>
+      </div>
+
+      <div class="lab-output" id="labOutput">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: PRACTICE QUIZ (4 GRADED QUESTIONS)                -->
+    <!-- ============================================================ -->
+    <section class="card" id="practice">
+      <span class="section-tag">חלק 6 • תרגול עצמי</span>
+      <h2>4 שאלות מדורגות — בדקו את עצמכם!</h2>
+      <p>נסו לפתור קודם על דף בעזרת המתכון מחלק 3, בחרו תשובה, ופתחו את הפתרון המלא להשוואה.</p>
+
+      <!-- Exercise 1: Basic -->
+      <div class="exercise-card" data-ex="q1">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 1: מרווח $\text{ulp}$ וייצוג מדויק של מספר נתון</span>
+          <span class="badge badge-green">רמה: בסיסית</span>
+        </div>
+        <p>במערכת IEEE-754 Single (32 ביטים), מהו המרחק בין המספר $x = 12.5$ לבין המספר העוקב לו במערכת, והאם $x$ עצמו מיוצג במדויק?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">מיוצג במדויק, והמרחק לעוקב הוא $2^{-23}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q1')">מיוצג במדויק, והמרחק לעוקב הוא $2^{-20}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">מיוצג במדויק, והמרחק לעוקב הוא $2^{-19}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">אינו מיוצג במדויק, והמרחק לעוקב הוא $2^{-20}$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q1"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p><strong>שלב 1 — נרמול לבינארי:</strong></p>
+            $$12.5 = 8 + 4 + 0.5 = 2^3 + 2^2 + 2^{-1} = (1100.1)_2 = (1.1001)_2 \cdot 2^3$$
+            <p>לכן האקספוננט האמיתי הוא $e = 3$ (בדיקה: $2^3 = 8 \le 12.5 < 16 = 2^4$).</p>
+            <p><strong>שלב 2 — חישוב $\text{ulp}$:</strong></p>
+            $$\text{ulp}(12.5) = 2^{e - 23} = 2^{3 - 23} = 2^{-20}$$
+            <p><strong>שלב 3 — ייצוג מדויק:</strong> פער החזקות הוא $e - k = 3 - (-1) = 4 \le 23$ (רק 4 ביטי שבר <code>1001</code> נדרשים, והאקספוננט $e = 3$ בטווח המנורמל). לכן $12.5$ מיוצג <strong>במדויק</strong> וההפרש לעוקב הוא $2^{-20}$.</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 2: Medium / Trap -->
+      <div class="exercise-card" data-ex="q2">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 2: שובר שוויון לזוגי וחיבור חוזר</span>
+          <span class="badge badge-amber">רמה: בינונית (זהירות ממלכודת!)</span>
+        </div>
+        <p>במערכת IEEE-754 Single עם עיגול לקרוב ביותר (שובר שוויון לזוגי), מגדירים $x = 1 + 2^{-23}$ ו-$\delta = 2^{-24}$. מהו הערך המתקבל מחישוב ההוספה החוזרת $(((x \oplus \delta) \oplus \delta) \oplus \delta)$?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$1 + 2^{-23}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q2')">$1 + 2^{-22}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$1 + 2^{-22} + 2^{-23}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">$1 + 2^{-21}$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q2"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט והסבר למלכודת</summary>
+          <div class="solution-body">
+            <p>במקבץ $[1, 2)$ מתקיים $e = 0$, ולכן $\text{ulp} = 2^{-23}$ וחצי-$\text{ulp}$ הוא בדיוק $\delta = 2^{-24}$. נבצע פעולה אחת בכל פעם ונשים לב לביט התחתון (LSB):</p>
+            <ol style="margin: 8px 0; padding-right: 20px;">
+              <li>
+                <strong>חיבור ראשון:</strong> $x = 1 + 2^{-23} = (1.\underbrace{0\dots 01}_{23})_2$ בעל <strong>LSB = <code>1</code> (אי-זוגי!)</strong>.
+                הסכום $x + 2^{-24}$ נמצא בדיוק באמצע בין $1 + 2^{-23}$ (אי-זוגי) ל-$1 + 2\cdot 2^{-23} = 1 + 2^{-22}$ (בעל LSB = <code>0</code>, זוגי).
+                לפי כלל שובר השוויון לזוגי, הוא מתעגל <strong>מעלה</strong> ל-$s_1 = 1 + 2^{-22} = (1.\underbrace{0\dots 10}_{23})_2$!
+              </li>
+              <li>
+                <strong>חיבור שני:</strong> כעת ל-$s_1 = 1 + 2^{-22}$ יש <strong>LSB = <code>0</code> (זוגי!)</strong>.
+                הסכום $s_1 + 2^{-24}$ נמצא בדיוק באמצע בין $1 + 2^{-22}$ (זוגי) ל-$1 + 2^{-22} + 2^{-23}$ (אי-זוגי) — ולכן מתעגל <strong>מטה</strong> ונשאר $s_2 = 1 + 2^{-22}$!
+              </li>
+              <li>
+                <strong>חיבור שלישי:</strong> בדיוק כמו החיבור השני — $s_3 = \text{fl}(s_2 + 2^{-24}) = 1 + 2^{-22}$.
+              </li>
+            </ol>
+            <p><strong>המלכודת:</strong> מי שחשב ש-$2^{-24}$ תמיד נבלע סימן $1+2^{-23}$; מי שחשב שתיקו תמיד מתעגל מעלה קפץ 3 פעמים. בפועל קופצים פעם אחת לזוגי — ואז נתקעים בו!</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 3: Exam Level -->
+      <div class="exercise-card" data-ex="q3">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 3: זיהוי מספר שאינו מיוצג במדויק ב-IEEE Single</span>
+          <span class="badge badge-blue">רמה: מבחן</span>
+        </div>
+        <p>איזה מבין המספרים הבאים <strong>אינו</strong> ניתן לייצוג מדויק במשתנה מסוג IEEE-754 Single?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$2^{18} + 2^{-5}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$\dfrac{13}{64}$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q3')">$2^{24} + 1$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">$2^{24} + 2$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q3"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט שלב-אחר-שלב</summary>
+          <div class="solution-body">
+            <p>נבדוק עבור כל מספר את תנאי הייצוג המדויק מ<a href="#golden-rule" style="color: var(--primary); font-weight: 700;">כלל הזהב</a>: $e - k \le 23$ (וכמובן $-126 \le e \le 127$):</p>
+            <ul style="margin: 8px 0; padding-right: 20px;">
+              <li>$2^{18} + 2^{-5}$: כאן $e = 18$, $k = -5$, ולכן $e - k = 18 - (-5) = 23 \le 23$ — <strong>מדויק!</strong></li>
+              <li>$\dfrac{13}{64} = 13 \cdot 2^{-6} = (1101)_2 \cdot 2^{-6} = (1.101)_2 \cdot 2^{-3}$: כאן $e = -3$, $k = -6$, $e - k = 3 \le 23$ — <strong>מדויק!</strong></li>
+              <li><strong>$2^{24} + 1 = 2^{24} + 2^0$</strong>: כאן $e = 24$, $k = 0$, ולכן <strong>$e - k = 24 > 23$</strong>! במקבץ $[2^{24}, 2^{25})$ המרווח הוא $\text{ulp} = 2^{24-23} = 2$, כך שרק מספרים שלמים <em>זוגיים</em> מיוצגים בו, והמספר האי-זוגי $2^{24} + 1$ <strong>אינו ניתן לייצוג מדויק!</strong></li>
+              <li>$2^{24} + 2 = 2^{24} + 2^1$: כאן $e = 24$, $k = 1$, ולכן $e - k = 23 \le 23$ — <strong>מדויק!</strong></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <!-- Exercise 4: Exam Challenge -->
+      <div class="exercise-card" data-ex="q4" id="ex-q4">
+        <div class="exercise-header">
+          <span class="exercise-title">שאלה 4: הגבול הדק בין תיקו-לזוגי לעיגול מעלה</span>
+          <span class="badge badge-violet">רמה: אתגר מבחן</span>
+        </div>
+        <p>
+          במערכת IEEE-754 Single עם עיגול לקרוב ביותר (שובר שוויון לזוגי), מהו ה-$n$ השלם <strong>הגדול ביותר</strong> שעבורו מתקיים $\text{fl}(2^n + 2^{11}) > 2^n$, ומהו ה-$n$ השלם הגדול ביותר אילו החלפנו את התוספת ל-$2^{11} + 1$?
+        </p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">עבור $2^{11}$: $n=34$, ועבור $2^{11}+1$: $n=34$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">עבור $2^{11}$: $n=35$, ועבור $2^{11}+1$: $n=35$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, true, 'q4')">עבור $2^{11}$: $n=34$, ועבור $2^{11}+1$: $n=35$</button>
+          <button class="quiz-opt" onclick="checkQuiz(this, false, 'q4')">עבור $2^{11}$: $n=33$, ועבור $2^{11}+1$: $n=34$</button>
+        </div>
+        <div class="quiz-feedback" id="fb-q4"></div>
+        <details class="solution-toggle">
+          <summary>הצג פתרון מפורט (כולל פתרון בזק עם כלל הזהב!)</summary>
+          <div class="solution-body">
+            <div class="callout tip" style="margin-top: 0;">
+              <div class="callout-title">⚡ פתרון בזק באמצעות <a href="#golden-rule" style="color: #087f5b;">כלל הזהב</a></div>
+              <div>
+                ל-$2^n$ יש ביט תחתון <code>0</code> (זוגי), ולכן תנאי הסף הוא האי-שוויון החד:
+                $$\text{fl}(2^n + \Delta) > 2^n \iff \Delta > 2^{n - 24}$$
+              </div>
+            </div>
+            <p><strong>מקרה א' ($\Delta = 2^{11} = 2048$):</strong></p>
+            $$2^{11} > 2^{n - 24} \iff 11 > n - 24 \iff n < 35 \implies n_{\max} = 34$$
+            <p><strong>אימות מלא:</strong> עבור $n = 34$, מתקיים $\text{ulp}(2^{34}) = 2^{11} = 2048$, כך ש-$2^{34} + 2^{11}$ הוא ממש העוקב המדויק ($> 2^{34}$). לעומת זאת, עבור $n = 35$, מתקיים $\frac{1}{2}\text{ulp}(2^{35}) = 2^{11} = 2048$ — תיקו מושלם, ובגלל ש-$2^{35}$ זוגי (LSB=<code>0</code>), העיגול מחזיר $2^{35}$!</p>
+            <p><strong>מקרה ב' ($\Delta = 2^{11} + 1 = 2049$):</strong></p>
+            $$2049 > 2^{n - 24}$$
+            <p>עבור $n = 35$: $2^{35 - 24} = 2^{11} = 2048 < 2049$, כלומר התוספת עוברת את קו האמצע ב-$1$ ומתעגלת <strong>מעלה</strong> ל-$2^{35} + 4096 > 2^{35}$! עבור $n = 36$: $2^{36 - 24} = 4096 > 2049$, ולכן מתעגל מטה ל-$2^{36}$. מכאן $n_{\max} = 35$.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 7: PITFALLS & EXAM CHECKLIST                         -->
+    <!-- ============================================================ -->
+    <section class="card" id="pitfalls">
+      <span class="section-tag">חלק 7 • לפני שנכנסים למבחן</span>
+      <h2>5 הטעויות הנפוצות ביותר וצ'ק-ליסט של 30 שניות</h2>
+
+      <div class="checklist">
+        <div class="check-card">
+          <h4>🚫 1. בלבול בין 23 ביטי שבר ל-24 ספרות משמעותיות</h4>
+          <p>ב-IEEE Single הספרה <code>1</code> לפני הנקודה נסתרת. שדה ה-<code>Fraction</code> מכיל <strong>23 ביטים</strong> (לכן $\text{ulp} = 2^{e-23}$), ובסך הכול יש <strong>24 ספרות בינאריות משמעותיות</strong> (לכן $2^{24}$ מדויק אבל $2^{24}+1$ כבר לא!).</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 2. שכחת bias או הצמדת שבר לימין במקום לשמאל</h4>
+          <p>האקספוננט השמור ב-Single הוא תמיד $\widehat{e} = e + 127$ (לא $e$ עצמו!). בנוסף, ספרות השבר מימין לנקודה משובצות בצד ה<strong>שמאלי</strong> (הכי משמעותי) של שדה ה-<code>Fraction</code> ומשלימים אפסים מימין.</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 3. התעלמות מכלל שובר השוויון לזוגי</h4>
+          <p>כששארית העיגול שווה <em>בדיוק</em> ל-$\frac{1}{2}\text{ulp} = 2^{e-24}$, לא תמיד מעגלים מעלה! בודקים את הביט האחרון (LSB): אם הוא <code>0</code> (כמו ב-$1$ או $2^e$) מעגלים מטה; רק אם הוא <code>1</code> מעגלים מעלה.</p>
+        </div>
+        <div class="check-card">
+          <h4>🚫 4. הנחת אסוציאטיביות או שמספר עשרוני "יפה" הוא מדויק</h4>
+          <p>בנקודה צפה $(a \oplus b) \oplus c \neq a \oplus (b \oplus c)$, לולאה שמוסיפה קבוע קטן עלולה להיתקע, ומספרים כמו $0.1 = \frac{1}{10}$ הם מחזוריים בבינארי ואינם מדויקים. וגם: זכרו שחיסור מספרים קרובים גורם ל-LOS!</p>
+        </div>
+        <div class="check-card">
+          <h4>✅ 5. בדיקת שפיות של 30 שניות לפני שמסמנים תשובה</h4>
+          <p>בדקו: (1) האם $2^e \le |x| < 2^{e+1}$? (2) האם שגיאת העיגול $\le 2^{e-24}$? (3) אם קבעתם ששבר מצומצם $p/q$ מיוצג במדויק — האם $q = 2^a$ והמונה האי-זוגי קטן מ-$2^{24}$?</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    נוצר כמדריך לימוד אינטראקטיבי לקורס מבוא לאנליזה נומרית (תרגול 2 — פורמט IEEE ואיבוד משמעות) • ניתן להדפיס או לשמור כ-PDF ישירות מהדפדפן
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. Scroll progress & active nav highlight
+    // ============================================================
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      const pct = (h.scrollTop / denom) * 100;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+
+      const sections = document.querySelectorAll('section.card[id]');
+      const links = document.querySelectorAll('#navLinks a');
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 130) current = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // ============================================================
+    // 2. Tabs & Practice Quiz
+    // ============================================================
+    function openTab(evt, tabId) {
+      const card = evt.currentTarget.closest('section.card') || document;
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      card.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      evt.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function checkQuiz(btn, isCorrect, qid) {
+      const card = document.querySelector(`[data-ex="${qid}"]`);
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('fb-' + qid);
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.style.color = '#087f5b';
+        fb.textContent = '✅ מצוין! תשובה נכונה לגמרי.';
+      } else {
+        btn.classList.add('wrong');
+        fb.style.color = '#e03131';
+        fb.textContent = '❌ לא בדיוק — בדקו שוב או פתחו את הפתרון המפורט למטה.';
+      }
+    }
+
+    // ============================================================
+    // 3. KaTeX Helper
+    // ============================================================
+    function renderLatexInside(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ============================================================
+    // 4. Exact BigInt Rational Engine (Frac) & Expression Parser
+    // ============================================================
+    function bigAbs(a) { return a < 0n ? -a : a; }
+
+    function bigGcd(a, b) {
+      a = bigAbs(a);
+      b = bigAbs(b);
+      while (b !== 0n) {
+        const t = a % b;
+        a = b;
+        b = t;
+      }
+      return a;
+    }
+
+    function makeFrac(n, d = 1n) {
+      if (d === 0n) throw new Error('חלוקה באפס אינה מוגדרת.');
+      if (n === 0n) return { n: 0n, d: 1n };
+      if (d < 0n) { n = -n; d = -d; }
+      const g = bigGcd(n, d);
+      return { n: n / g, d: d / g };
+    }
+
+    function addFrac(a, b) { return makeFrac(a.n * b.d + b.n * a.d, a.d * b.d); }
+    function subFrac(a, b) { return makeFrac(a.n * b.d - b.n * a.d, a.d * b.d); }
+    function mulFrac(a, b) { return makeFrac(a.n * b.n, a.d * b.d); }
+    function divFrac(a, b) {
+      if (b.n === 0n) throw new Error('חלוקה באפס אינה מוגדרת.');
+      return makeFrac(a.n * b.d, a.d * b.n);
+    }
+
+    function powFrac(base, expFrac) {
+      if (expFrac.d !== 1n) throw new Error('המעריך בחזקה חייב להיות מספר שלם.');
+      const exp = Number(expFrac.n);
+      if (!Number.isSafeInteger(exp) || Math.abs(exp) > 1500) {
+        throw new Error('המעריך בחזקה גדול מדי לחישוב (הטווח הנתמך הוא עד ±1500).');
+      }
+      if (exp === 0) return { n: 1n, d: 1n };
+      const absExp = BigInt(Math.abs(exp));
+      if (exp > 0) {
+        return makeFrac(base.n ** absExp, base.d ** absExp);
+      } else {
+        if (base.n === 0n) throw new Error('לא ניתן להעלות 0 בחזקה שלילית.');
+        return makeFrac(base.d ** absExp, base.n ** absExp);
+      }
+    }
+
+    function parseDecimalLiteral(str) {
+      const m = str.match(/^(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/);
+      if (!m) throw new Error('פורמט מספר לא תקין: ' + str);
+      const intPart = m[1];
+      const fracPart = m[2] || '';
+      const exp10 = m[3] ? parseInt(m[3], 10) : 0;
+      if (Math.abs(exp10) > 400) throw new Error('חזקת 10 גדולה מדי (עד ±400).');
+      const digits = BigInt(intPart + fracPart);
+      const totalExp = exp10 - fracPart.length;
+      if (totalExp >= 0) {
+        return makeFrac(digits * (10n ** BigInt(totalExp)), 1n);
+      } else {
+        return makeFrac(digits, 10n ** BigInt(-totalExp));
+      }
+    }
+
+    function parseMathExpr(input) {
+      const s = input.trim().replace(/−/g, '-').replace(/×/g, '*');
+      if (!s) throw new Error('אנא הזינו מספר או ביטוי מתמטי.');
+      const tokens = [];
+      let i = 0;
+      while (i < s.length) {
+        const ch = s[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        if (/[0-9.]/.test(ch)) {
+          let start = i;
+          while (i < s.length && /[0-9.]/.test(s[i])) i++;
+          if (i < s.length && (s[i] === 'e' || s[i] === 'E')) {
+            i++;
+            if (i < s.length && (s[i] === '+' || s[i] === '-')) i++;
+            while (i < s.length && /[0-9]/.test(s[i])) i++;
+          }
+          tokens.push({ type: 'num', val: s.slice(start, i) });
+          continue;
+        }
+        if ('+-*/^()'.includes(ch)) {
+          tokens.push({ type: 'op', val: ch });
+          i++;
+          continue;
+        }
+        throw new Error(`תו לא מזוהה בקלט: "${ch}". ניתן להשתמש בספרות, נקודה עשרונית ובפעולות + - * / ^ ( ).`);
+      }
+
+      let pos = 0;
+      function peek() { return tokens[pos]; }
+      function consume() { return tokens[pos++]; }
+
+      function parseAddSub() {
+        let left = parseMulDiv();
+        while (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
+          const op = consume().val;
+          const right = parseMulDiv();
+          left = op === '+' ? addFrac(left, right) : subFrac(left, right);
+        }
+        return left;
+      }
+
+      function parseMulDiv() {
+        let left = parseUnary();
+        while (peek() && peek().type === 'op' && (peek().val === '*' || peek().val === '/')) {
+          const op = consume().val;
+          const right = parseUnary();
+          left = op === '*' ? mulFrac(left, right) : divFrac(left, right);
+        }
+        return left;
+      }
+
+      function parseUnary() {
+        if (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
+          const op = consume().val;
+          const val = parseUnary();
+          return op === '-' ? { n: -val.n, d: val.d } : val;
+        }
+        return parsePow();
+      }
+
+      function parsePow() {
+        let base = parsePrimary();
+        if (peek() && peek().type === 'op' && peek().val === '^') {
+          consume();
+          const exp = parseUnary();
+          base = powFrac(base, exp);
+        }
+        return base;
+      }
+
+      function parsePrimary() {
+        const tok = peek();
+        if (!tok) throw new Error('הביטוי נקטע לפני סיומו.');
+        if (tok.type === 'num') {
+          consume();
+          return parseDecimalLiteral(tok.val);
+        }
+        if (tok.type === 'op' && tok.val === '(') {
+          consume();
+          const val = parseAddSub();
+          if (!peek() || peek().val !== ')') throw new Error('חסרים סוגריים סוגרים ")".');
+          consume();
+          return val;
+        }
+        throw new Error('תחביר לא תקין ליד "' + tok.val + '".');
+      }
+
+      const result = parseAddSub();
+      if (pos < tokens.length) throw new Error('תו מיותר בסוף הביטוי: "' + tokens[pos].val + '".');
+      return result;
+    }
+
+    function bitLength(n) {
+      return n === 0n ? 0 : n.toString(2).length;
+    }
+
+    // Exact floor(log2(p/q)) for positive BigInts p, q
+    function floorLog2Frac(p, q) {
+      let e = bitLength(p) - bitLength(q);
+      // Verify 2^e <= p/q < 2^(e+1)
+      function cmpPow2(exp) {
+        if (exp >= 0) {
+          const rhs = q << BigInt(exp);
+          return p < rhs ? -1 : (p > rhs ? 1 : 0);
+        } else {
+          const lhs = p << BigInt(-exp);
+          return lhs < q ? -1 : (lhs > q ? 1 : 0);
+        }
+      }
+      while (cmpPow2(e) < 0) e--;
+      while (cmpPow2(e + 1) >= 0) e++;
+      return e;
+    }
+
+    // Convert positive Frac to scientific decimal string with sigFigs digits
+    function fracToSci(f, sigFigs = 9) {
+      if (f.n === 0n) return '0';
+      const sign = f.n < 0n ? '-' : '';
+      const p = bigAbs(f.n);
+      const q = f.d;
+      // Estimate base-10 exponent from bit length
+      const log2Est = floorLog2Frac(p, q);
+      let exp10 = Math.floor(log2Est * 0.3010299956639812);
+      function cmpPow10(k) {
+        if (k >= 0) {
+          const rhs = q * (10n ** BigInt(k));
+          return p < rhs ? -1 : (p > rhs ? 1 : 0);
+        } else {
+          const lhs = p * (10n ** BigInt(-k));
+          return lhs < q ? -1 : (lhs > q ? 1 : 0);
+        }
+      }
+      while (cmpPow10(exp10) < 0) exp10--;
+      while (cmpPow10(exp10 + 1) >= 0) exp10++;
+
+      // Scale p/q by 10^(sigFigs - 1 - exp10) and round half up
+      const shift = (sigFigs - 1) - exp10;
+      let num, den;
+      if (shift >= 0) {
+        num = p * (10n ** BigInt(shift));
+        den = q;
+      } else {
+        num = p;
+        den = q * (10n ** BigInt(-shift));
+      }
+      let scaled = (num * 2n + den) / (den * 2n);
+      let str = scaled.toString();
+      if (str.length > sigFigs) {
+        exp10++;
+        str = str.slice(0, sigFigs);
+      }
+      const trimmed = str.replace(/0+$/, '');
+      if (exp10 >= -4 && exp10 < sigFigs) {
+        // Plain decimal notation
+        if (exp10 >= 0) {
+          const intDigits = exp10 + 1;
+          if (trimmed.length <= intDigits) {
+            return sign + trimmed + '0'.repeat(intDigits - trimmed.length);
+          }
+          return sign + trimmed.slice(0, intDigits) + '.' + trimmed.slice(intDigits);
+        } else {
+          return sign + '0.' + '0'.repeat(-exp10 - 1) + trimmed;
+        }
+      }
+      const mant = trimmed.length === 1 ? trimmed : trimmed[0] + '.' + trimmed.slice(1);
+      return `${sign}${mant} × 10^${exp10}`;
+    }
+
+    function fracToLatexSci(f, sigFigs = 8) {
+      const s = fracToSci(f, sigFigs);
+      if (s.includes(' × 10^')) {
+        const [m, e] = s.split(' × 10^');
+        return `${m} \\cdot 10^{${e}}`;
+      }
+      return s;
+    }
+
+    function formatExactFracLatex(f) {
+      if (f.n === 0n) return '0';
+      const s = f.n < 0n ? '-' : '';
+      const p = bigAbs(f.n);
+      const q = f.d;
+      if (q === 1n) {
+        if (p.toString().length <= 16) return s + p.toString();
+        return fracToLatexSci(f, 10);
+      }
+      if (p.toString().length <= 12 && q.toString().length <= 12) {
+        return `${s}\\frac{${p.toString()}}{${q.toString()}}`;
+      }
+      return fracToLatexSci(f, 10);
+    }
+
+    // Core exact IEEE-754 analyzer
+    function analyzeIEEE(frac, format) {
+      const cfg = format === 'double'
+        ? { name: 'Double (64-bit)', totalBits: 64, expBits: 11, fracBits: 52, bias: 1023, eMin: -1022, eMax: 1023 }
+        : { name: 'Single (32-bit)', totalBits: 32, expBits: 8, fracBits: 23, bias: 127, eMin: -126, eMax: 127 };
+
+      if (frac.n === 0n) {
+        return {
+          cfg,
+          status: 'zero',
+          isNeg: false,
+          exact: true,
+          signBit: '0',
+          expBitStr: '0'.repeat(cfg.expBits),
+          fracBitStr: '0'.repeat(cfg.fracBits),
+          hexStr: '0x' + '0'.repeat(cfg.totalBits / 4)
+        };
+      }
+
+      const isNeg = frac.n < 0n;
+      const absP = bigAbs(frac.n);
+      const absQ = frac.d;
+      const e = floorLog2Frac(absP, absQ);
+
+      if (e > cfg.eMax) {
+        const signBit = isNeg ? '1' : '0';
+        const expBitStr = '1'.repeat(cfg.expBits);
+        const fracBitStr = '0'.repeat(cfg.fracBits);
+        const hexStr = '0x' + BigInt('0b' + signBit + expBitStr + fracBitStr).toString(16).toUpperCase().padStart(cfg.totalBits / 4, '0');
+        return { cfg, status: 'overflow', isNeg, e, exact: false, signBit, expBitStr, fracBitStr, hexStr };
+      }
+
+      if (e < cfg.eMin) {
+        const signBit = isNeg ? '1' : '0';
+        const expBitStr = '0'.repeat(cfg.expBits);
+        const fracBitStr = '0'.repeat(cfg.fracBits);
+        return { cfg, status: 'underflow', isNeg, e, exact: false, signBit, expBitStr, fracBitStr };
+      }
+
+      // Normalized number: scale |x| * 2^(f - e) = M + R/D
+      const f = cfg.fracBits;
+      const shift = f - e;
+      let N, D;
+      if (shift >= 0) {
+        N = absP << BigInt(shift);
+        D = absQ;
+      } else {
+        N = absP;
+        D = absQ << BigInt(-shift);
+      }
+      const M = N / D;
+      const R = N % D;
+      const exact = (R === 0n);
+
+      // Chopped value
+      const chopM = M;
+      const chopE = e;
+      const chopAbsFrac = shift >= 0
+        ? makeFrac(chopM, 1n << BigInt(shift))
+        : makeFrac(chopM << BigInt(-shift), 1n);
+      const chopFrac = isNeg ? { n: -chopAbsFrac.n, d: chopAbsFrac.d } : chopAbsFrac;
+
+      // Rounding decision (Round to Nearest Even)
+      const twoR = R * 2n;
+      let roundM = M;
+      let roundE = e;
+      let roundDir = 'exact'; // exact | down | up | tie-down | tie-up
+      const lsbWasEven = (M % 2n === 0n);
+
+      if (!exact) {
+        if (twoR < D) {
+          roundDir = 'down';
+        } else if (twoR > D) {
+          roundM = M + 1n;
+          roundDir = 'up';
+        } else {
+          if (lsbWasEven) {
+            roundDir = 'tie-down';
+          } else {
+            roundM = M + 1n;
+            roundDir = 'tie-up';
+          }
+        }
+      }
+
+      // Check carry-out past 2^(f+1)
+      let carriedOverflow = false;
+      const limit = 1n << BigInt(f + 1);
+      if (roundM === limit) {
+        roundM = 1n << BigInt(f);
+        roundE = e + 1;
+        if (roundE > cfg.eMax) carriedOverflow = true;
+      }
+
+      const signBit = isNeg ? '1' : '0';
+      let expBitStr, fracBitStr;
+      if (carriedOverflow) {
+        expBitStr = '1'.repeat(cfg.expBits);
+        fracBitStr = '0'.repeat(cfg.fracBits);
+      } else {
+        expBitStr = (roundE + cfg.bias).toString(2).padStart(cfg.expBits, '0');
+        fracBitStr = (roundM - (1n << BigInt(f))).toString(2).padStart(cfg.fracBits, '0');
+      }
+
+      const fullBits = signBit + expBitStr + fracBitStr;
+      const hexStr = '0x' + BigInt('0b' + fullBits).toString(16).toUpperCase().padStart(cfg.totalBits / 4, '0');
+
+      const ulpExp = e - f;
+      const ulpFrac = ulpExp >= 0 ? makeFrac(1n << BigInt(ulpExp), 1n) : makeFrac(1n, 1n << BigInt(-ulpExp));
+      const halfUlpFrac = divFrac(ulpFrac, { n: 2n, d: 1n });
+
+      const roundShift = f - roundE;
+      const roundAbsFrac = carriedOverflow ? null : (
+        roundShift >= 0
+          ? makeFrac(roundM, 1n << BigInt(roundShift))
+          : makeFrac(roundM << BigInt(-roundShift), 1n)
+      );
+      const roundFrac = roundAbsFrac ? (isNeg ? { n: -roundAbsFrac.n, d: roundAbsFrac.d } : roundAbsFrac) : null;
+
+      // Exact errors
+      const absExactFrac = { n: absP, d: absQ };
+      const chopAbsErr = subFrac(absExactFrac, chopAbsFrac);
+      const chopRelErr = divFrac(chopAbsErr, absExactFrac);
+      const roundAbsErr = roundAbsFrac ? { n: bigAbs(subFrac(absExactFrac, roundAbsFrac).n), d: subFrac(absExactFrac, roundAbsFrac).d } : null;
+      const roundRelErr = roundAbsErr ? divFrac(roundAbsErr, absExactFrac) : null;
+
+      // Denominator power-of-2 check (for exactness explanation)
+      let tmpQ = absQ;
+      let denomPow2 = 0;
+      while (tmpQ % 2n === 0n) { tmpQ /= 2n; denomPow2++; }
+      const isDyadic = (tmpQ === 1n);
+
+      // Find lowest bit position k when dyadic
+      let bitSpan = null;
+      if (isDyadic) {
+        let tmpP = absP;
+        let trailZeros = 0;
+        while (tmpP % 2n === 0n) { tmpP /= 2n; trailZeros++; }
+        const k = trailZeros - denomPow2;
+        bitSpan = { k, span: e - k };
+      }
+
+      // Fraction of ulp (R/D as JS number for display)
+      const ulpFractionNum = Number((R * 10000n) / D) / 10000;
+
+      return {
+        cfg, status: carriedOverflow ? 'overflow-round' : 'normal',
+        isNeg, e, roundE, exact, lsbWasEven, roundDir,
+        signBit, expBitStr, fracBitStr, hexStr,
+        ulpExp, ulpFrac, halfUlpFrac, ulpFractionNum,
+        chopFrac, roundFrac, chopAbsErr, chopRelErr, roundAbsErr, roundRelErr,
+        isDyadic, bitSpan,
+        chopLSB: (chopM % 2n).toString(),
+        roundLSB: (roundM % 2n).toString()
+      };
+    }
+
+    // ============================================================
+    // 5. Interactive Visualization Canvas (Section 1)
+    // ============================================================
+    const canvas = document.getElementById('vizCanvas');
+    const ctx = canvas.getContext('2d');
+    const paramSlider = document.getElementById('paramSlider');
+
+    function drawViz(val) {
+      const valStr = val.toFixed(2);
+      document.getElementById('paramValLabel').textContent = valStr;
+
+      const exactFrac = parseDecimalLiteral(valStr);
+      const res = analyzeIEEE(exactFrac, 'single');
+
+      // Update Metric Cards
+      document.getElementById('metricExact').textContent = `2^(${res.e - 23}) ≈ ${fracToSci(res.ulpFrac, 4)}`;
+      document.getElementById('metricBinadeSub').textContent =
+        `מקבץ [2^${res.e}, 2^${res.e + 1}) = [${Math.pow(2, res.e)}, ${Math.pow(2, res.e + 1)}) • e = ${res.e}, ê = ${res.e + 127}`;
+
+      document.getElementById('metricA').textContent = fracToSci(res.chopFrac, 9);
+      document.getElementById('metricAErr').textContent =
+        res.exact ? '0 (מדויק!)' : `${fracToSci(res.chopAbsErr, 4)} (${(res.ulpFractionNum * 100).toFixed(1)}% ulp)`;
+
+      document.getElementById('metricB').textContent = fracToSci(res.roundFrac, 9);
+      const roundUlpPct = res.roundDir === 'up' || res.roundDir === 'tie-up'
+        ? ((1 - res.ulpFractionNum) * 100).toFixed(1)
+        : (res.ulpFractionNum * 100).toFixed(1);
+      document.getElementById('metricBErr').textContent =
+        res.exact ? '0 (מדויק!)' : `${fracToSci(res.roundAbsErr, 4)} (${roundUlpPct}% ulp)`;
+
+      // Clear canvas
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#fcfdff';
+      ctx.fillRect(0, 0, W, H);
+
+      // ----------------------------------------------------------
+      // PANEL 1 (Top): 32-bit IEEE-754 Single breakdown
+      // ----------------------------------------------------------
+      ctx.font = '700 12px Heebo, sans-serif';
+      ctx.fillStyle = '#172033';
+      ctx.textAlign = 'right';
+      ctx.fillText('1. פירוק ל-32 ביטים ב-IEEE-754 Single (אדום: Sign | כחול: Exponent | ירוק: Fraction)', W - 14, 22);
+
+      const allBits = res.signBit + res.expBitStr + res.fracBitStr;
+      const startX = 14;
+      const boxW = 15.5;
+      const gap = 1.1;
+      const boxY = 34;
+      const boxH = 24;
+
+      for (let i = 0; i < 32; i++) {
+        let extraGap = 0;
+        if (i >= 1) extraGap += 5;
+        if (i >= 9) extraGap += 5;
+        const bx = startX + i * (boxW + gap) + extraGap;
+
+        let bg = '#e6fcf5', fg = '#087f5b', brd = '#96f2d7';
+        if (i === 0) { bg = '#fff5f5'; fg = '#e03131'; brd = '#ffc9c9'; }
+        else if (i <= 8) { bg = '#eef2ff'; fg = '#1d39c4'; brd = '#bac8ff'; }
+
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = i === 31 ? '#f59e0b' : brd;
+        ctx.lineWidth = i === 31 ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.roundRect(bx, boxY, boxW, boxH, 3.5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = fg;
+        ctx.font = '700 11.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(allBits[i], bx + boxW / 2, boxY + 16);
+      }
+
+      // Labels under bit groups
+      ctx.font = '600 10.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#e03131';
+      ctx.textAlign = 'center';
+      ctx.fillText('S', startX + boxW / 2, boxY + 37);
+
+      ctx.fillStyle = '#1d39c4';
+      const expCenter = startX + 5 + 1 * (boxW + gap) + 4 * (boxW + gap);
+      ctx.fillText(`ê = ${res.roundE + 127} (e=${res.roundE})`, expCenter, boxY + 37);
+
+      ctx.fillStyle = '#087f5b';
+      const fracCenter = startX + 10 + 9 * (boxW + gap) + 11.5 * (boxW + gap);
+      ctx.fillText(`Fraction (23 bits) • Hex: ${res.hexStr}`, fracCenter, boxY + 37);
+
+      // Divider
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(14, 88);
+      ctx.lineTo(W - 14, 88);
+      ctx.stroke();
+
+      // ----------------------------------------------------------
+      // PANEL 2 (Middle): Non-uniform density on [0, 16] (Tutorial 2 style)
+      // ----------------------------------------------------------
+      ctx.font = '700 12px Heebo, sans-serif';
+      ctx.fillStyle = '#172033';
+      ctx.textAlign = 'right';
+      ctx.fillText('2. צפיפות המספרים בציר [0, 16] (מערכת F(2,3,-2,3) מתרגול 2 — המרווח מוכפל בכל חזקה של 2!)', W - 14, 110);
+
+      const axisY = 148;
+      const axisL = 26;
+      const axisR = W - 26;
+      const mapX = v => axisL + (v / 16) * (axisR - axisL);
+
+      // Highlight active binade on [0, 16]
+      const binLow = Math.max(0, Math.pow(2, res.e));
+      const binHigh = Math.min(16, Math.pow(2, res.e + 1));
+      ctx.fillStyle = 'rgba(47, 84, 235, 0.12)';
+      ctx.fillRect(mapX(binLow), axisY - 18, Math.max(4, mapX(binHigh) - mapX(binLow)), 36);
+
+      // Main axis line
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(axisL, axisY);
+      ctx.lineTo(axisR, axisY);
+      ctx.stroke();
+
+      // Draw F(2, 3, -2, 3) ticks (4 points per binade)
+      for (let ex = -2; ex <= 3; ex++) {
+        for (let m = 4; m <= 7; m++) {
+          const pt = (m / 4) * Math.pow(2, ex);
+          const px = mapX(pt);
+          ctx.strokeStyle = m === 4 ? '#2f54eb' : '#94a3b8';
+          ctx.lineWidth = m === 4 ? 1.8 : 1.1;
+          ctx.beginPath();
+          ctx.moveTo(px, axisY - (m === 4 ? 12 : 7));
+          ctx.lineTo(px, axisY + (m === 4 ? 12 : 7));
+          ctx.stroke();
+        }
+      }
+
+      // Power-of-2 labels
+      ctx.font = '600 10.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'center';
+      [0, 1, 2, 4, 8, 16].forEach(p => {
+        ctx.fillText(String(p), mapX(p), axisY + 27);
+      });
+
+      // Current x marker on Panel 2
+      const curPx = mapX(val);
+      ctx.fillStyle = '#7048e8';
+      ctx.beginPath();
+      ctx.arc(curPx, axisY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Divider
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(14, 192);
+      ctx.lineTo(W - 14, 192);
+      ctx.stroke();
+
+      // ----------------------------------------------------------
+      // PANEL 3 (Bottom): Microscopic Zoom inside [x_chop, x_chop + ulp]
+      // ----------------------------------------------------------
+      ctx.font = '700 12px Heebo, sans-serif';
+      ctx.fillStyle = '#172033';
+      ctx.textAlign = 'right';
+      ctx.fillText('3. תקריב מיקרוסקופי בין שני שכני IEEE Single (קטימה באדום מול עיגול לקרוב בירוק)', W - 14, 214);
+
+      const zL = 70;
+      const zR = W - 70;
+      const zY = 268;
+      const zMid = (zL + zR) / 2;
+
+      // Segment bar
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(zL, zY);
+      ctx.lineTo(zR, zY);
+      ctx.stroke();
+
+      // Midpoint dashed threshold (0.5 ulp)
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(zMid, zY - 28);
+      ctx.lineTo(zMid, zY + 26);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '600 10.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#b45309';
+      ctx.textAlign = 'center';
+      ctx.fillText('½ ulp (סף עיגול)', zMid, zY - 33);
+
+      // Left neighbor (chop) and Right neighbor (chop + ulp)
+      const roundedUp = (res.roundDir === 'up' || res.roundDir === 'tie-up');
+
+      // Left dot (x_chop)
+      ctx.fillStyle = !roundedUp ? '#0ca678' : '#e03131';
+      ctx.beginPath();
+      ctx.arc(zL, zY, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#172033';
+      ctx.fillText('fl_chop(x)', zL, zY + 26);
+      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#52607a';
+      ctx.fillText(`LSB=${res.chopLSB}`, zL, zY + 41);
+
+      // Right dot (x_chop + ulp)
+      ctx.fillStyle = roundedUp ? '#0ca678' : '#94a3b8';
+      ctx.beginPath();
+      ctx.arc(zR, zY, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#172033';
+      ctx.fillText('fl_chop(x) + ulp', zR, zY + 26);
+      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#52607a';
+      ctx.fillText(`LSB=${res.chopLSB === '0' ? '1' : '0'}`, zR, zY + 41);
+
+      // Exact x position inside [0, 1] ulp
+      const xPos = zL + res.ulpFractionNum * (zR - zL);
+
+      // Draw error arrows
+      if (!res.exact) {
+        // Chop error (red, to left)
+        ctx.strokeStyle = '#e03131';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(xPos, zY - 12);
+        ctx.lineTo(zL + 6, zY - 12);
+        ctx.stroke();
+
+        // Round error (green, to winner)
+        const targetX = roundedUp ? zR - 6 : zL + 6;
+        ctx.strokeStyle = '#0ca678';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(xPos, zY + 12);
+        ctx.lineTo(targetX, zY + 12);
+        ctx.stroke();
+      }
+
+      // Draw exact x diamond
+      ctx.fillStyle = '#172033';
+      ctx.beginPath();
+      ctx.moveTo(xPos, zY - 9);
+      ctx.lineTo(xPos + 7, zY);
+      ctx.lineTo(xPos, zY + 9);
+      ctx.lineTo(xPos - 7, zY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = '700 11px Heebo, sans-serif';
+      ctx.fillStyle = '#172033';
+      ctx.textAlign = 'center';
+      const labelX = Math.min(Math.max(xPos, 110), W - 110);
+      ctx.fillText(
+        res.exact ? `x = ${valStr} (יושב בדיוק על נקודת ייצוג!)` : `x = ${valStr} (${(res.ulpFractionNum * 100).toFixed(1)}% מ-ulp)`,
+        labelX,
+        zY + 62
+      );
+    }
+
+    function setVizParam(val) {
+      paramSlider.value = val;
+      drawViz(parseFloat(val));
+    }
+
+    paramSlider.addEventListener('input', e => drawViz(parseFloat(e.target.value)));
+
+    // ============================================================
+    // 6. Interactive Solver Lab (Section 5)
+    // ============================================================
+    function buildBitStripHTML(signBit, expBitStr, fracBitStr, expVal, bias) {
+      const signCell = `<span class="bit-cell sign">${signBit}</span>`;
+      const expCells = expBitStr.split('').map(b => `<span class="bit-cell exp">${b}</span>`).join('');
+      const fracArr = fracBitStr.split('');
+      const fracCells = fracArr.map((b, idx) =>
+        `<span class="bit-cell frac${idx === fracArr.length - 1 ? ' lsb' : ''}" title="${idx === fracArr.length - 1 ? 'LSB (ביט תחתון)' : ''}">${b}</span>`
+      ).join('');
+      const expLabel = expVal !== null ? `Exponent (${expBitStr.length}) = ${expVal}` : `Exponent (${expBitStr.length})`;
+      return `
+        <div class="bit-strip-wrap">
+          <div class="bit-groups">
+            <div class="bit-group">
+              <div class="bit-group-label">Sign (1)</div>
+              <div class="bit-cells">${signCell}</div>
+            </div>
+            <div class="bit-group">
+              <div class="bit-group-label">${expLabel}</div>
+              <div class="bit-cells">${expCells}</div>
+            </div>
+            <div class="bit-group">
+              <div class="bit-group-label">Fraction (${fracBitStr.length}) — מסגרת כתומה = LSB</div>
+              <div class="bit-cells">${fracCells}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function runSolver() {
+      const format = document.getElementById('labSelect').value;
+      const raw = document.getElementById('labInput').value;
+      const out = document.getElementById('labOutput');
+
+      let frac;
+      try {
+        frac = parseMathExpr(raw);
+      } catch (err) {
+        out.innerHTML = `
+          <div class="callout danger" style="margin:0;">
+            <div class="callout-title">⚠️ שגיאה בקלט</div>
+            <div>${err.message}</div>
+          </div>
+        `;
+        return;
+      }
+
+      const res = analyzeIEEE(frac, format);
+      const { cfg } = res;
+
+      if (res.status === 'zero') {
+        out.innerHTML = `
+          <div class="badge-row">
+            <span class="badge badge-green">✅ מיוצג במדויק (אפס)</span>
+            <span class="badge badge-blue">${cfg.name}</span>
+            <span class="badge badge-violet">Hex: ${res.hexStr}</span>
+          </div>
+          ${buildBitStripHTML(res.signBit, res.expBitStr, res.fracBitStr, 0, cfg.bias)}
+          <div class="formula-box success">$$ \\text{fl}(0) = 0 \\quad (\\widehat{e} = 0,\\; \\text{fraction} = 0) $$</div>
+        `;
+        renderLatexInside(out);
+        return;
+      }
+
+      if (res.status === 'overflow' || res.status === 'overflow-round') {
+        out.innerHTML = `
+          <div class="callout danger" style="margin:0 0 14px;">
+            <div class="callout-title">🚨 גלישה מעלה (Overflow) ב-${cfg.name}</div>
+            <div>האקספוננט האמיתי $e = ${res.e}$ חורג מהגבול העליון המנורמל $e_{\\max} = ${cfg.eMax}$ (או שהעיגול גרם לגלישה אליו), ולכן המערכת מייצגת את המספר כ-$${res.isNeg ? '-\\infty' : '+\\infty'}$ ($\\widehat{e} = ${2 * cfg.bias + 1}$, הכל אחדות).</div>
+          </div>
+          ${buildBitStripHTML(res.signBit, res.expBitStr, res.fracBitStr, 2 * cfg.bias + 1, cfg.bias)}
+        `;
+        renderLatexInside(out);
+        return;
+      }
+
+      if (res.status === 'underflow') {
+        out.innerHTML = `
+          <div class="callout warn" style="margin:0;">
+            <div class="callout-title">⚠️ גלישה מטה / תחום לא-מנורמל (Underflow)</div>
+            <div>
+              האקספוננט האמיתי $e = ${res.e}$ קטן מהגבול התחתון המנורמל $e_{\\min} = ${cfg.eMin}$!
+              המספר נופל ב"חור סביב האפס" $(-2^{${cfg.eMin}}, 2^{${cfg.eMin}})$ של המערכת המנורמלת (ב-IEEE מלא הוא יעבור לייצוג לא-מנורמל עם $\\widehat{e}=0$, או יתאפס ל-$0$ אם הוא קטן מדי).
+            </div>
+          </div>
+        `;
+        renderLatexInside(out);
+        return;
+      }
+
+      // Normal number analysis
+      const decisionMap = {
+        'exact': { badge: 'badge-green', label: '✅ מיוצג במדויק (שגיאה = 0)', text: 'כל הספרות הבינאריות נכנסות לשדה ה-Fraction — אין צורך בעיגול או בקטימה!' },
+        'down': { badge: 'badge-amber', label: '⬇️ עיגול מטה (r < ½ ulp)', text: `השארית המושמטת מהווה ${(res.ulpFractionNum * 100).toFixed(2)}% מ-$\\text{ulp}$ (קטנה מ-50%), ולכן מתעגלים מטה אל ערך הקטימה.` },
+        'up': { badge: 'badge-amber', label: '⬆️ עיגול מעלה (r > ½ ulp)', text: `השארית המושמטת מהווה ${(res.ulpFractionNum * 100).toFixed(2)}% מ-$\\text{ulp}$ (גדולה מ-50%), ולכן מתעגלים מעלה ומוסיפים $\\text{ulp}$.` },
+        'tie-down': { badge: 'badge-violet', label: '⚖️ שובר שוויון לזוגי → מטה (LSB=0)', text: 'השארית שווה <strong>בדיוק</strong> ל-$\\frac{1}{2}\\text{ulp}$! מכיוון שהביט התחתון (LSB) של $x_{\\text{chop}}$ הוא <code>0</code> (זוגי), נשארים בו.' },
+        'tie-up': { badge: 'badge-violet', label: '⚖️ שובר שוויון לזוגי → מעלה (LSB=1)', text: 'השארית שווה <strong>בדיוק</strong> ל-$\\frac{1}{2}\\text{ulp}$! מכיוון שהביט התחתון (LSB) של $x_{\\text{chop}}$ הוא <code>1</code> (אי-זוגי), מעגלים מעלה למועמד הזוגי.' }
+      };
+
+      const dec = decisionMap[res.roundDir];
+      const fracPreview = res.fracBitStr.length > 26
+        ? res.fracBitStr.slice(0, 14) + '\\dots' + res.fracBitStr.slice(-6)
+        : res.fracBitStr;
+
+      const exactReason = res.exact
+        ? `כן! המכנה הוא חזקה של $2$, ופער החזקות $e - k = ${res.bitSpan.span} \\le ${cfg.fracBits}$.`
+        : (!res.isDyadic
+          ? 'לא! בשבר המצומצם המכנה אינו חזקה של $2$ — ההרחבה הבינארית היא אינסופית מחזורית.'
+          : `לא! למרות שהמכנה חזקה של $2$, פער החזקות $e - k = ${res.bitSpan.span} > ${cfg.fracBits}$ חורג מאורך ה-Fraction.`);
+
+      out.innerHTML = `
+        <div class="badge-row">
+          <span class="badge ${dec.badge}">${dec.label}</span>
+          <span class="badge badge-blue">${cfg.name}</span>
+          <span class="badge badge-blue">e = ${res.roundE} | ê = ${res.roundE + cfg.bias}</span>
+          <span class="badge badge-violet">Hex: ${res.hexStr}</span>
+        </div>
+
+        ${buildBitStripHTML(res.signBit, res.expBitStr, res.fracBitStr, res.roundE + cfg.bias, cfg.bias)}
+
+        <div class="formula-box success">
+          $$ \\text{fl}(x) = ${res.isNeg ? '-' : ''}(1.${fracPreview})_2 \\cdot 2^{${res.roundE}} = ${formatExactFracLatex(res.roundFrac)} \\approx ${fracToLatexSci(res.roundFrac, 10)} $$
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>שלב / מדד</th>
+                <th>ערך מתמטי מדויק</th>
+                <th>הסבר ובדיקה</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. הערך המדויק $x$</strong></td>
+                <td>$${formatExactFracLatex(frac)}$$</td>
+                <td>עשרוני: <span class="mono">${fracToSci(frac, 11)}</span></td>
+              </tr>
+              <tr>
+                <td><strong>2. אקספוננט אמיתי ומנורמל</strong></td>
+                <td>$e = ${res.e},\\;\\; \\widehat{e} = ${res.roundE + cfg.bias}$</td>
+                <td>מקבץ $[2^{${res.e}}, 2^{${res.e + 1}})$ • $\\widehat{e} = e + ${cfg.bias}$${res.roundE !== res.e ? ' (גדל ב-1 בגלל נשיאה בעיגול!)' : ''}</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>3. מרווח $\\text{ulp}$ וחצי-מרווח</strong></td>
+                <td>$\\text{ulp} = 2^{${res.ulpExp}},\\;\\; \\tfrac{1}{2}\\text{ulp} = 2^{${res.ulpExp - 1}}$</td>
+                <td>$\\text{ulp} \\approx ${fracToLatexSci(res.ulpFrac, 5)}$ • סף העיגול: $\\approx ${fracToLatexSci(res.halfUlpFrac, 5)}$</td>
+              </tr>
+              <tr>
+                <td><strong>4. האם מיוצג במדויק?</strong></td>
+                <td>${res.exact ? '<strong>כן ✓</strong>' : '<strong>לא ✗</strong>'}</td>
+                <td>${exactReason}</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>5. עיגול לקרוב (IEEE)</strong></td>
+                <td>$${fracToLatexSci(res.roundFrac, 10)}$$</td>
+                <td>שגיאה מוחלטת: $${fracToLatexSci(res.roundAbsErr, 4)}$$ • יחסית: $${fracToLatexSci(res.roundRelErr, 4)}$$</td>
+              </tr>
+              <tr>
+                <td><strong>6. קטימה (Chopping)</strong></td>
+                <td>$${fracToLatexSci(res.chopFrac, 10)}$$</td>
+                <td>שגיאה מוחלטת: $${fracToLatexSci(res.chopAbsErr, 4)}$$ • יחסית: $${fracToLatexSci(res.chopRelErr, 4)}$$</td>
+              </tr>
+              <tr>
+                <td><strong>7. נימוק החלטת העיגול</strong></td>
+                <td>LSB לפני עיגול: <code>${res.chopLSB}</code></td>
+                <td>${dec.text}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+      renderLatexInside(out);
+    }
+
+    function loadPreset(optVal, inputVal) {
+      document.getElementById('labSelect').value = optVal;
+      document.getElementById('labInput').value = inputVal;
+      runSolver();
+    }
+
+    document.getElementById('solveBtn').addEventListener('click', runSolver);
+    document.getElementById('labSelect').addEventListener('change', runSolver);
+    document.getElementById('labInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') runSolver();
+    });
+
+    // ============================================================
+    // 7. Boot & KaTeX Initialization
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      drawViz(parseFloat(paramSlider.value));
+      runSolver();
+      let tries = 0;
+      const waitKatex = setInterval(() => {
+        tries++;
+        if (typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          renderLatexInside(document.body);
+        } else if (tries > 80) {
+          clearInterval(waitKatex);
+        }
+      }, 60);
+    });
+  </script>
+</body>
+</html>
